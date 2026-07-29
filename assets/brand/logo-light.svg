@@ -1,0 +1,19 @@
+<svg width="760" height="180" viewBox="0 0 760 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="annealLogoLightTitle">
+  <title id="annealLogoLightTitle">Anneal — habits, tasks &amp; study, one zero-friction system</title>
+  <defs>
+    <linearGradient id="annealGradientLight" x1="0" y1="160" x2="160" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+  </defs>
+  <line x1="16" y1="146" x2="152" y2="146" stroke="#D0D7DE" stroke-width="2" stroke-linecap="round"/>
+  <rect x="20" y="94" width="26" height="52" rx="6" fill="url(#annealGradientLight)"/>
+  <rect x="58" y="64" width="26" height="82" rx="6" fill="url(#annealGradientLight)"/>
+  <rect x="96" y="26" width="26" height="120" rx="6" fill="url(#annealGradientLight)"/>
+  <path d="M33 94 L71 64 L109 26" stroke="url(#annealGradientLight)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="109" cy="26" r="8" fill="#0D9488"/>
+  <circle cx="109" cy="26" r="8" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <text x="176" y="102" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1" fill="#1F2328">Anneal</text>
+  <text x="178" y="132" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#59636E">Habits, tasks &amp; study — one zero-friction system.</text>
+</svg>
