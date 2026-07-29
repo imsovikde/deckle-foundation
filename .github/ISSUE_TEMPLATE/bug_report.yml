@@ -1,0 +1,50 @@
+name: Bug report
+description: Something behaves differently from the PRD or TRD
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Actual behaviour, and what you expected instead.
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations: { required: true }
+  - type: input
+    id: rule
+    attributes:
+      label: Rule violated
+      description: The PRD/TRD rule ID this contradicts, if you know it.
+      placeholder: "ZF-3 / AR-02 / FE-09 / DM-05"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Habits, Tasks, Study, Insights, Partners, Settings, Import/Export, Auth, Deploy, Tooling, Other]
+    validations: { required: true }
+  - type: dropdown
+    id: target
+    attributes:
+      label: Where
+      options: [Vercel, Cloudflare Workers, Local dev, All]
+    validations: { required: true }
+  - type: input
+    id: viewport
+    attributes:
+      label: Viewport
+      description: Width in px, and device if relevant. 320px issues are high priority.
+      placeholder: "375px, iPhone SE, Safari"
+  - type: checkboxes
+    id: security
+    attributes:
+      label: Security
+      options:
+        - label: This is NOT a security vulnerability. (If it is, close this and file a private advisory instead.)
+          required: true

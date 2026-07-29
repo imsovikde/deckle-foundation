@@ -1,0 +1,19 @@
+# Default owner for everything.
+*                       @imsovikde
+
+# Governing documents — changes here ripple through the whole codebase.
+/PRD_Anneal.md          @imsovikde
+/TRD_Anneal.md          @imsovikde
+
+# Agent instructions and deep reference.
+/CLAUDE.md              @imsovikde
+/AGENTS.md              @imsovikde
+/.claude/               @imsovikde
+
+# Security-critical surfaces.
+/packages/policy/       @imsovikde
+/apps/api/              @imsovikde
+/scripts/               @imsovikde
+/vercel.json            @imsovikde
+/apps/web/public/_headers @imsovikde
+/.github/workflows/     @imsovikde

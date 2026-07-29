@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "anneal-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-07-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "anneal-web"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "DEPLOY_TARGET": "cloudflare"
+  },
+  // TRD 4.3: the web tier is a Backend-for-Frontend only. Never bind a
+  // database, an object-storage write key, or an email-provider key here.
+  "r2_buckets": [
+    // {
+    //   "binding": "NEXT_INC_CACHE_R2_BUCKET",
+    //   "bucket_name": "anneal-next-inc-cache"
+    // }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  }
+}

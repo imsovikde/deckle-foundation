@@ -1,0 +1,36 @@
+{
+  "name": "anneal",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Anneal — a zero-friction personal operating system for habits, tasks, and study retention.",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": ">=22.11.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:agents-sync": "node scripts/check-agents-sync.mjs",
+    "check:no-native-dialogs": "node scripts/check-no-native-dialogs.mjs",
+    "check:domain-boundary": "node scripts/check-domain-boundary.mjs",
+    "verify": "pnpm run check:agents-sync && pnpm run check:domain-boundary && pnpm run check:no-native-dialogs && pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
+    "cf:preview": "pnpm --filter @anneal/web run cf:preview",
+    "cf:deploy": "pnpm --filter @anneal/web run cf:deploy"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.18.0",
+    "eslint": "^9.39.5",
+    "prettier": "^3.9.6",
+    "turbo": "^2.10.7",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.65.0"
+  }
+}

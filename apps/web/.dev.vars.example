@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local `wrangler`/`opennextjs-cloudflare preview` runs.
+# .dev.vars is gitignored. Never put a production secret here.
+NEXTJS_ENV=development
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8787

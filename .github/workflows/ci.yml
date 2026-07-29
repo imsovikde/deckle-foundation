@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  guards:
+    name: Structural guards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # CLAUDE.md and AGENTS.md must never drift.
+      - run: pnpm run check:agents-sync
+
+      # PRD AR-02/AR-04 — the React Native promise dies quietly without this.
+      - run: pnpm run check:domain-boundary
+
+      # PRD F-11 / TRD FE-18.
+      - run: pnpm run check:no-native-dialogs
+
+      # TRD FE-03 — banned with no exceptions, checked outside the lint config too.
+      - name: Ban dangerouslySetInnerHTML
+        run: |
+          if grep -rn --include="*.tsx" --include="*.ts" \
+               --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=.open-next \
+               "dangerouslySetInnerHTML" apps packages 2>/dev/null | grep -v "eslint"; then
+            echo "::error::TRD FE-03 — dangerouslySetInnerHTML is banned with no exceptions."
+            exit 1
+          fi
+          echo "OK    no dangerouslySetInnerHTML"
+
+  quality:
+    name: Format, lint, typecheck, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run format:check
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm run test
+
+  build-vercel:
+    name: Build (Vercel target)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=@anneal/web...
+        env:
+          DEPLOY_TARGET: vercel
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8787
+
+      # TRD FE-12 — no secret may reach the client bundle.
+      - name: Scan client bundle for secrets
+        run: |
+          if grep -rIn -E "(DATABASE_URL|SECRET_ACCESS_KEY|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{20,})" \
+               apps/web/.next/static 2>/dev/null; then
+            echo "::error::TRD FE-12 — secret pattern found in the client bundle."
+            exit 1
+          fi
+          echo "OK    no secret patterns in client bundle"
+
+  build-cloudflare:
+    name: Build (Cloudflare Workers target)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @anneal/web run cf:build
+        env:
+          DEPLOY_TARGET: cloudflare
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8787
+
+  build-react-native-target:
+    name: Domain package — React Native target (PRD AR-03)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Runs before any mobile client exists, on purpose. Without this,
+      # "mostly portable" stops being portable within weeks and nobody notices.
+      - run: pnpm --filter @anneal/domain run build:rn
+      - run: pnpm --filter @anneal/domain run test

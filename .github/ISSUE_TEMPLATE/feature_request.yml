@@ -1,0 +1,41 @@
+name: Feature request
+description: Propose a change to scope or behaviour
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is the user unable to do today?
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations: { required: true }
+  - type: textarea
+    id: friction
+    attributes:
+      label: Zero-friction impact
+      description: |
+        Zero friction outranks feature richness (PRD 1.3). How many interactions
+        does this add to a primary flow? If it adds any, justify it.
+    validations: { required: true }
+  - type: textarea
+    id: mobile
+    attributes:
+      label: How this works at 320px
+      description: Mobile is the reference implementation, not an afterthought.
+    validations: { required: true }
+  - type: input
+    id: prd
+    attributes:
+      label: Related PRD/TRD section
+      placeholder: "PRD 8.4 / TRD 15.2"
+  - type: checkboxes
+    id: nongoals
+    attributes:
+      label: Non-goals check
+      options:
+        - label: This is not a public feed, group sharing, monetisation, or an AI feature (PRD NG6-NG8).
+          required: true
