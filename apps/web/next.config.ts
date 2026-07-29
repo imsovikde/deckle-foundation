@@ -11,7 +11,9 @@ const nextConfig: NextConfig = {
   // Required by @opennextjs/cloudflare; harmless (and unset) on Vercel.
   ...(isCloudflare ? { output: "standalone" as const } : {}),
   typedRoutes: true,
-  eslint: { ignoreDuringBuilds: false },
+  // No `eslint` key: Next 16 removed `next lint` and dropped it from NextConfig.
+  // Linting is enforced by the standalone `eslint . --max-warnings=0` script and
+  // the CI quality job — never skipped, just no longer coupled to the build.
   typescript: { ignoreBuildErrors: false },
   transpilePackages: ["@anneal/domain", "@anneal/contracts", "@anneal/policy", "@anneal/sdk"],
 };

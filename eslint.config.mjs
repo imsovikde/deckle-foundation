@@ -46,8 +46,14 @@ export default tseslint.config(
         "error",
         {
           patterns: [
-            { group: ["fs", "node:*", "path", "crypto", "http", "https"], message: "PRD AR-02: @anneal/domain must not import Node built-ins." },
-            { group: ["react", "react-dom", "next/*"], message: "PRD AR-02: @anneal/domain must not import a framework." },
+            {
+              group: ["fs", "node:*", "path", "crypto", "http", "https"],
+              message: "PRD AR-02: @anneal/domain must not import Node built-ins.",
+            },
+            {
+              group: ["react", "react-dom", "next/*"],
+              message: "PRD AR-02: @anneal/domain must not import a framework.",
+            },
           ],
         },
       ],

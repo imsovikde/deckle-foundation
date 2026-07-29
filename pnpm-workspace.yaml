@@ -2,8 +2,20 @@ packages:
   - "apps/*"
   - "packages/*"
 
-onlyBuiltDependencies:
-  - "@tailwindcss/oxide"
-  - esbuild
-  - sharp
-  - workerd
+# Postinstall scripts are deny-by-default (TRD: fail closed). Only these four are
+# allowed to run, and only because each needs a native binary to function at all:
+# esbuild and unrs-resolver back the lint/build toolchain, sharp backs Next image
+# optimization, workerd is the Cloudflare Workers runtime itself.
+# NOTE: pnpm 11 honours `allowBuilds`, NOT the pnpm 10 `onlyBuiltDependencies`.
+# Silently ignored builds are how a green CI ships a broken binary.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  workerd: true
+
+# Written by pnpm 11's minimum-release-age gate. Pinned so installs stay
+# reproducible instead of re-prompting on a fresh clone.
+minimumReleaseAgeExclude:
+  - miniflare@4.20260722.1
+  - wrangler@4.115.0

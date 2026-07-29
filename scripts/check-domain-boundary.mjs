@@ -25,16 +25,23 @@ const hits = [];
 (function walk(dir) {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
-    if (statSync(full).isDirectory()) { walk(full); continue; }
+    if (statSync(full).isDirectory()) {
+      walk(full);
+      continue;
+    }
     if (!/\.tsx?$/.test(entry)) continue;
-    readFileSync(full, "utf8").split("\n").forEach((line, i) => {
-      const code = line.replace(/\/\/.*$/, "").replace(/\/\*.*?\*\//g, "");
-      if (!code.trim() || code.trimStart().startsWith("*")) return;
-      const where = `${relative(root, full)}:${i + 1}`;
-      if (FORBIDDEN_IMPORT.test(code)) hits.push(`${where}  platform import  ${code.trim()}`);
-      else if (FORBIDDEN_GLOBAL.test(code)) hits.push(`${where}  platform global  ${code.trim()}`);
-      else if (AMBIENT.test(code)) hits.push(`${where}  ambient clock/random — inject it instead  ${code.trim()}`);
-    });
+    readFileSync(full, "utf8")
+      .split("\n")
+      .forEach((line, i) => {
+        const code = line.replace(/\/\/.*$/, "").replace(/\/\*.*?\*\//g, "");
+        if (!code.trim() || code.trimStart().startsWith("*")) return;
+        const where = `${relative(root, full)}:${i + 1}`;
+        if (FORBIDDEN_IMPORT.test(code)) hits.push(`${where}  platform import  ${code.trim()}`);
+        else if (FORBIDDEN_GLOBAL.test(code))
+          hits.push(`${where}  platform global  ${code.trim()}`);
+        else if (AMBIENT.test(code))
+          hits.push(`${where}  ambient clock/random — inject it instead  ${code.trim()}`);
+      });
   }
 })(domain);
 

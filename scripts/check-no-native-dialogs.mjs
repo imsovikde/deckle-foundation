@@ -9,8 +9,17 @@ import { dirname, join, relative } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SKIP = new Set([
-  "node_modules", ".git", ".next", ".open-next", ".turbo",
-  "dist", "dist-rn", "coverage", ".wrangler", ".vercel", "scripts",
+  "node_modules",
+  ".git",
+  ".next",
+  ".open-next",
+  ".turbo",
+  "dist",
+  "dist-rn",
+  "coverage",
+  ".wrangler",
+  ".vercel",
+  "scripts",
 ]);
 const EXT = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
 const BAD = /(?:^|[^.\w])(?:window\s*\.\s*)?(alert|confirm|prompt)\s*\(/;
@@ -22,11 +31,13 @@ const hits = [];
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) walk(full);
     else if (EXT.test(entry)) {
-      readFileSync(full, "utf8").split("\n").forEach((line, i) => {
-        if (BAD.test(line) && !line.trimStart().startsWith("//") && !line.includes("eslint")) {
-          hits.push(`${relative(root, full)}:${i + 1}  ${line.trim()}`);
-        }
-      });
+      readFileSync(full, "utf8")
+        .split("\n")
+        .forEach((line, i) => {
+          if (BAD.test(line) && !line.trimStart().startsWith("//") && !line.includes("eslint")) {
+            hits.push(`${relative(root, full)}:${i + 1}  ${line.trim()}`);
+          }
+        });
     }
   }
 })(root);

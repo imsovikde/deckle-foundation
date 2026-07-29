@@ -1,6 +1,8 @@
 import next from "eslint-config-next";
 
-export default [
+// Named rather than exported anonymously: import/no-anonymous-default-export
+// is an error under --max-warnings=0, and this file lints itself.
+const config = [
   ...next,
   {
     rules: {
@@ -42,3 +44,5 @@ export default [
   },
   { ignores: [".next/**", ".open-next/**", "node_modules/**", "cloudflare-env.d.ts"] },
 ];
+
+export default config;

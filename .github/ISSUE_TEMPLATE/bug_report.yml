@@ -27,7 +27,20 @@ body:
     id: area
     attributes:
       label: Area
-      options: [Habits, Tasks, Study, Insights, Partners, Settings, Import/Export, Auth, Deploy, Tooling, Other]
+      options:
+        [
+          Habits,
+          Tasks,
+          Study,
+          Insights,
+          Partners,
+          Settings,
+          Import/Export,
+          Auth,
+          Deploy,
+          Tooling,
+          Other,
+        ]
     validations: { required: true }
   - type: dropdown
     id: target

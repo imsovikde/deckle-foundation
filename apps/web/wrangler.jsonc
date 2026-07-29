@@ -6,19 +6,19 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
   },
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "anneal-web"
-    }
+      "service": "anneal-web",
+    },
   ],
   "observability": {
-    "enabled": true
+    "enabled": true,
   },
   "vars": {
-    "DEPLOY_TARGET": "cloudflare"
+    "DEPLOY_TARGET": "cloudflare",
   },
   // TRD 4.3: the web tier is a Backend-for-Frontend only. Never bind a
   // database, an object-storage write key, or an email-provider key here.
@@ -29,6 +29,6 @@
     // }
   ],
   "images": {
-    "binding": "IMAGES"
-  }
+    "binding": "IMAGES",
+  },
 }
