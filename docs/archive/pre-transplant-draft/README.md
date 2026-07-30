@@ -9,12 +9,8 @@ tactile/material metaphor.
 **They were superseded** when the brief changed to require exact visual and interactive
 continuity with the source project ("the same UI, the exact same UI/UX placement"). The
 current, authoritative DRD is transplanted near-verbatim from that source instead of being
-original, and lives at:
+original, and lives at [`docs/design-system/`](../../design-system/README.md).
 
-```
-C:\Users\imsov\OneDrive\Desktop\Anneal-Design-System\
-```
-
-Start with its `README.md`. **Do not read these archived files for current design guidance —
+**Do not read these archived files for current design guidance —
 their colour tokens, type pairing, and material-metaphor decision directly contradict the
 current DRD.** They are kept only as a record of the earlier direction.

@@ -1,0 +1,586 @@
+# Anneal — Design Requirements Document: Data Visualization
+
+> **Provenance.** The chart idiom — bar geometry, entrance springs, stat-tile typography, the
+> ranked-breakdown row, the stacked composition bar, the calendar intensity grid — is
+> transplanted from a prior local project by the same author and reused exactly. What is
+> Anneal's own: the generic metric registry, the chart-type compatibility engine, the
+> statistical-honesty layer, and the partner-scoped variants. That project's data model,
+> content, and domain never appear here.
+
+**Document set:** [`README.md`](./README.md) · [`design.md`](./design.md) ·
+[`design-tokens.md`](./design-tokens.md) · [`motion.md`](./motion.md) ·
+[`UI-UX.md`](./UI-UX.md) · **`data-visualization.md`** (this file) ·
+[`platform-parity.md`](./platform-parity.md)
+
+---
+
+## Table of contents
+
+1. [The premise](#1-the-premise)
+2. [Chart-type selection logic](#2-chart-type-selection-logic)
+3. [Library & the FE-03 conflict](#3-library--the-fe-03-conflict)
+4. [The chart chrome](#4-the-chart-chrome)
+5. [Chart specimens](#5-chart-specimens)
+6. [The chart builder](#6-the-chart-builder)
+7. [Statistical honesty](#7-statistical-honesty)
+8. [Drill-down](#8-drill-down)
+9. [Dashboards & saved views](#9-dashboards--saved-views)
+10. [Historical data](#10-historical-data)
+11. [Partner-scoped charts](#11-partner-scoped-charts)
+12. [Accessibility](#12-accessibility)
+13. [Performance](#13-performance)
+
+---
+
+## 1. The premise
+
+`V-13` is the promise the whole product is built around:
+
+> **All historical data, from day one, remains queryable and plottable.** No summarisation, no
+> rollups that discard raw data, no lookback limit, no gated history.
+
+And `V-01`–`V-02` make it generic: **any registered metric × any compatible chart type**,
+with no new engineering work per metric. `V-14` extends it — a numeric custom field on any
+entity automatically becomes a chartable metric.
+
+This has one dominant design consequence:
+
+> **Nothing in the visualization layer may be hardcoded per module.** There is no "habit
+> chart" component and no "study chart" component. There is one chart renderer driven by a
+> metric descriptor. A design that requires a bespoke component per metric has already failed
+> `V-01`.
+
+The user's dashboard is therefore *composed*, not shipped. The default dashboard's presets are
+themselves ordinary saved views the user can edit or delete (`V-10`) — which is how the product
+proves the engine is genuinely generic rather than four hardcoded graphs with a builder bolted
+on.
+
+---
+
+## 2. Chart-type selection logic
+
+`V-02` requires sixteen chart types. `V-03` classifies every
+metric × aggregation × dimension × chart-type combination as one of three tiers — and this
+three-tier model is a resolved conflict in the PRD, so it is binding:
+
+| Tier | Meaning | UI treatment |
+|---|---|---|
+| `RECOMMENDED` | The chart answers the question well | Offered first, marked with a filled dot |
+| `ALLOWED_WITH_NOTE` | Permitted, but will mislead in a specific way | Selectable; an inline note states exactly what the chart will and will not show |
+| `UNSUPPORTED` | Structurally undefined | Disabled, **with the reason stated** — never silently absent |
+
+**Blocking freely violates zero friction; permitting silently produces misleading charts.**
+The three tiers keep the user in control while never letting them be misled without warning.
+
+### 2.1 The selection matrix
+
+Rows are metric shapes; the recommendation is what the builder offers first.
+
+| Metric shape | Example | `RECOMMENDED` | `ALLOWED_WITH_NOTE` | `UNSUPPORTED` |
+|---|---|---|---|---|
+| **Count over time** | completions/day, reviews/day | Bar · Line · Area · Cumulative | Scatter (*"shows spread, not trend"*) | Pie (no part-to-whole) |
+| **Rate / percentage over time** | adherence, on-time rate, retention | Line · Area | Bar (*"implies discrete totals"*) | Pie · Bubble |
+| **Duration over time** | minutes studied, timer totals | Bar · Area · Cumulative | Line | Pie |
+| **Composition at an instant** | occurrence-state mix, task-status mix | **Stacked bar (single)** · Donut | Pie (*"donut reads more accurately"*) | Line · Scatter |
+| **Composition over time** | state mix per week | Stacked bar · Stacked area (expand) | Grouped bar | Pie |
+| **Ranked comparison** | completions by habit, reviews by subject | **Horizontal ranked bars** · Bar | Radar (*"only ≤ 8 items"*) | Line (no continuum) |
+| **Distribution** | interval spread, session length | Histogram · Box plot | Bar (*"bins vs. categories"*) | Line · Pie |
+| **Two-metric relationship** | sleep vs. task completion | Scatter · Bubble | Line (*"implies causation"*) | Pie · Radar |
+| **Cyclical pattern** | by weekday, by hour-of-day | **Bar** · Radar · Heat map | Line (*"Sun→Mon is not continuous"*) | Cumulative |
+| **Daily intensity** | activity score (`H-49`) | **Calendar intensity grid** (`V-15`) | Bar · Line | Pie · Scatter |
+| **Single current value** | current streak, tokens left | **Stat tile** · Gauge | Bar (*"one bar is a number"*) | Line · Pie |
+| **Progress to a target** | monthly goal, subject coverage | **Gauge** · Progress rail · Bullet | Donut | Line |
+| **Raw records** | the log itself | **Table** | — | Every chart type |
+
+> **Two rules that are always true.** A time axis is never a pie. A category axis is never a
+> line. Both are `UNSUPPORTED` and disabled with a stated reason, everywhere.
+
+### 2.2 Sensible defaults per metric (`V-05`)
+
+The builder must open on something correct so the user never starts from a blank state:
+
+| Metric type | Default aggregation | Default bucket | Default chart |
+|---|---|---|---|
+| Counter | `sum` | day | Bar |
+| Rate | `average` | week | Line, 0–100 axis |
+| Duration | `sum` | day | Area |
+| Rating (0–5) | `average` | day | Line |
+| State | `count` grouped by state | week | Stacked bar |
+| Interval | `median` + `p90` | week | Line, two series |
+| Intensity | `last` | day | Calendar grid |
+
+### 2.3 Cross-module is the point (`V-07`, PRD §8.5)
+
+The worked example in the PRD is the capability the data model exists to provide:
+
+> *"Task completion rate on days I completed my morning routine, versus days I didn't, over
+> six months."*
+> → metric `task.completion_rate`; dimension `cross.habit_state[entityId=…]`;
+> granularity `day`; range `-180d`; chart `grouped bar`. **No new code.**
+
+The builder must therefore treat **cross-module dimensions as first-class**, listed alongside
+time, entity, tag, and priority — not hidden in an advanced panel. Grouping by
+`cross.habit_state` is what makes Anneal's unified log worth having, and burying it wastes the
+architecture.
+
+---
+
+## 3. Library & the `FE-03` conflict
+
+**Recharts 3.8.0, via `@shadcn/chart`.** The shadcn MCP server is configured and verified in
+this repo; `@shadcn/chart` pins `recharts@3.8.0` and depends on `card`.
+
+### 3.1 ⚠ `@shadcn/chart` cannot be installed unmodified
+
+**Verified against the live registry, not assumed.** The registry source for `@shadcn/chart`
+contains a `ChartStyle` component that injects per-chart CSS variables with:
+
+```tsx
+<style dangerouslySetInnerHTML={{ __html: … }} />
+```
+
+This violates two Anneal rules outright:
+
+- **`FE-03`** — `dangerouslySetInnerHTML` is banned by lint **with no exceptions**, enforced in
+  CI (`CLAUDE.md` non-negotiable rule 8).
+- **`FE-01`** — the CSP is nonce-based with no `unsafe-inline`.
+
+Installing it unmodified will fail `pnpm verify`.
+
+**Required modification.** Delete `ChartStyle` entirely. Anneal's series colours come from a
+**fixed token set, never from user input**, so no dynamic style injection is needed:
+
+```tsx
+// Declare the series palette once, statically, in globals.css:
+:root {
+  --chart-1: var(--accent-orange);
+  --chart-2: var(--accent-amber);
+  --chart-3: var(--accent-pink);
+  --chart-4: var(--accent-lilac);
+  --chart-5: var(--accent-blush);
+  --chart-6: var(--foreground-weak);
+}
+
+// Then reference them directly on the mark — no <style> tag anywhere:
+<Bar dataKey="value" fill="var(--chart-1)" />
+```
+
+For entity-coloured series (a chart broken down by habit, where each habit carries its own
+swatch from `design.md` §4), pass the resolved swatch as an **inline `style` prop on the
+element** — an inline `style` object is not `dangerouslySetInnerHTML` and is CSP-safe.
+
+Record this modification in the component file header so a future `shadcn` upgrade does not
+silently reintroduce it.
+
+### 3.2 What is used from Recharts, and what is not
+
+| Used | Not used |
+|---|---|
+| `BarChart` · `LineChart` · `AreaChart` · `ScatterChart` · `PieChart` · `RadarChart` · `ComposedChart` | Recharts' default `Legend` (replaced, §4.3) |
+| `ResponsiveContainer` | Recharts' default `Tooltip` styling (replaced, §4.4) |
+| `CartesianGrid` · `XAxis` · `YAxis` · `ReferenceLine` | Recharts animation (replaced by `motion`, §5) |
+
+### 3.3 What is **not** Recharts
+
+Three visualizations are hand-built, exactly as in the source, because Recharts would be
+heavier and worse:
+
+1. **The Activity Grid** ([`UI-UX.md`](./UI-UX.md) §6) — a `role="grid"` composite of SVG
+   glyphs. A charting library cannot produce the state overlays or the keyboard model.
+2. **The stat tile** (§5.1) — it is typography, not a chart.
+3. **The ranked breakdown, the stacked composition bar, and the small bar strips** (§5.2–5.4)
+   — flex + `motion` spans. Dozens of these render at once on a dashboard; Recharts instances
+   would cost far more for a simpler result.
+
+---
+
+## 4. The chart chrome
+
+Every chart, without exception, sits in this frame.
+
+```html
+<section>
+  <h2 class="text-foreground-faint mb-3 text-[11px] tracking-[0.18em] uppercase">
+    Reviews, last 30 days
+  </h2>
+  <div class="border-border bg-surface rounded-2xl border p-4">
+    <!-- plot -->
+    <!-- axis strip -->
+    <!-- notes -->
+  </div>
+</section>
+```
+
+### 4.1 Axis strip
+
+The source's minimal convention, carried: rather than a full axis, a two-ended caption strip.
+
+```html
+<div class="text-foreground-faint mt-2 flex justify-between text-[10px]">
+  <span>30 days ago</span>
+  <span>today</span>
+</div>
+```
+
+Used on every compact chart. Full `XAxis` / `YAxis` appear only in Insights, where the user has
+explicitly asked for an analytical view.
+
+### 4.2 Grid and axes (Insights only)
+
+- `CartesianGrid` horizontal only, `stroke: var(--border)`, `strokeDasharray: "2 4"`.
+- Axis ticks: `text-[10px]`, `--foreground-weak`, `tabular-nums`, mono.
+- Axis line: `stroke: var(--border)`.
+- Y axis starts at 0 by default; percentage metrics pin 0–100 (`V-30`).
+
+### 4.3 Legend
+
+Replaced. The source's convention, carried:
+
+```html
+<div class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+  <span class="text-foreground-weak flex items-center gap-1.5 text-xs">
+    <span class="size-2 rounded-full" style="background-color: var(--chart-1)"></span>
+    Completed
+    <span class="text-foreground-faint tabular-nums">128</span>
+  </span>
+</div>
+```
+
+**The value is part of the legend.** This is what lets a reader get exact numbers without
+hovering — which is the `V-21` and touch-parity answer in one.
+
+Series are additionally distinguished by **line style** (solid / dashed / dotted) or **fill
+pattern**, never by colour alone.
+
+### 4.4 Tooltip / readout
+
+- Chrome: `border-border bg-surface rounded-lg border px-2.5 py-1.5 text-xs shadow-xl`.
+- Values `font-mono tabular-nums`.
+- Appears on hover **and** on tap — on touch, tapping a mark pins the readout until the next
+  tap elsewhere. **Never hover-only.**
+- Updates on the same frame as the pointer, no spring (`motion.md` §5.5).
+
+### 4.5 Colour assignment
+
+| Series count | Palette |
+|---|---|
+| 1 | `--accent-orange`, or the gradient for bars (§5.2) |
+| 2–5 | `--chart-1` … `--chart-5` in order |
+| 6–20 (`V-06`) | The 10-swatch entity palette (`design.md` §4) cycled, **plus a distinct dash pattern per cycle** so the 11th series is not confusable with the 1st |
+| By entity | Each entity's own resolved swatch — a habit's chart colour is the same colour it wears everywhere |
+
+**Entity-coloured series are the default when grouping by entity.** It means a user learns each
+habit's colour once and reads every chart faster.
+
+---
+
+## 5. Chart specimens
+
+These five are transplanted exactly. They cover most of the product; build new charts in this
+idiom.
+
+### 5.1 Stat tile
+
+The single most recognisable data element.
+
+```html
+<div class="border-border bg-surface rounded-2xl border p-4">
+  <p class="text-foreground-faint text-[10px] tracking-[0.18em] uppercase">Streak</p>
+  <p class="mt-1.5 font-serif text-2xl tabular-nums">23</p>
+  <p class="text-foreground-faint mt-0.5 text-xs">days</p>
+</div>
+```
+
+Grid: `grid grid-cols-2 gap-3 sm:grid-cols-4`.
+
+**Quick Stats on the Dashboard** uses four: current streak · pending today · total logged ·
+best day. **Habit detail** uses: streak · longest · adherence · coverage. **Study** uses:
+retention · reviews due · calibration error · sessions this week.
+
+The `font-serif` numeral is deliberate and must not be swapped for a sans face — it is the
+signature.
+
+### 5.2 Daily bars (last N days)
+
+The workhorse. Any counter or duration metric bucketed by day.
+
+```html
+<div class="flex h-28 items-end gap-[3px]" role="img" aria-label="…">
+  <!-- one motion.span per day -->
+</div>
+```
+
+```ts
+pct = value === 0 ? 0 : Math.max(6, (value / max) * 100);   // 6% floor
+style.background = value === 0
+  ? "var(--border)"
+  : "linear-gradient(180deg, var(--accent-amber), var(--accent-orange))";
+className = "min-w-0 flex-1 rounded-t-[3px]";
+
+initial    = reduce ? false : { height: 0 };
+animate    = { height: value === 0 ? 3 : `${pct}%` };
+transition = reduce ? { duration: 0 }
+                    : { type: "spring", visualDuration: 0.5, bounce: 0.2, delay: i * 0.012 };
+```
+
+**Two details that matter and are easy to lose:**
+
+- **Zero renders as a 3 px stub in `--border`**, never as nothing. The absence is visible and
+  the baseline stays legible.
+- **Non-zero floors at 6 %.** A value of 1 against a max of 400 is still a visible mark. Without
+  this, sparse data looks like no data — which is `V-20`'s concern expressed in geometry.
+
+### 5.3 Stacked composition bar
+
+Part-to-whole at a single instant. In Anneal this is the **occurrence-state mix**, and it is
+where `V-32` bites hardest.
+
+```html
+<div class="bg-border flex h-3 w-full overflow-hidden rounded-full" role="img" aria-label="…">
+  <!-- motion.span per segment, animate width -->
+</div>
+```
+
+`transition: { visualDuration: 0.55, bounce: 0.15, delay: i * 0.06 }`.
+
+Segment order, fixed: `COMPLETED · PARTIAL · SKIPPED · FROZEN · PAUSED · MISSED`.
+Each segment carries its state colour **and** its shape overlay pattern from
+[`design.md`](./design.md) §5, so the six remain distinguishable in greyscale.
+Legend below per §4.3, with counts.
+
+**`V-32` is absolute: `SKIPPED`, `FROZEN`, and `PAUSED` may never be collapsed into a single
+"not done" segment with `MISSED`.** Doing so destroys the entire distinction §5.7 of the PRD
+establishes. Six segments, always.
+
+### 5.4 Ranked breakdown
+
+Comparison across entities — completions by habit, reviews by subject, tasks by list.
+
+```html
+<li>
+  <div class="mb-1 flex items-baseline justify-between gap-3 text-xs">
+    <span class="truncate">Morning run</span>
+    <span class="text-foreground-faint shrink-0 tabular-nums">
+      148 logs<span style="color: var(--accent-ink)"> · 3 due</span>
+    </span>
+  </div>
+  <div class="bg-border h-2 w-full overflow-hidden rounded-full">
+    <motion.span class="block h-full rounded-full"
+                 style="background-color: {entitySwatch.bg}" />
+  </div>
+</li>
+```
+
+`transition: { visualDuration: 0.5, bounce: 0.18, delay: i * 0.05 }`. Sorted descending.
+**Each bar wears its entity's own swatch**, so the chart is self-legending.
+
+Note the source uses raw accent colour for the trailing count; Anneal uses `--accent-ink`
+(`design.md` §3.4) so it passes AA. Visually near-identical at 12 px.
+
+### 5.5 Forecast bars
+
+Forward-looking workload — reviews due over the next 14 days, tasks due, scheduled occurrences.
+
+```
+container   flex h-24 items-end gap-1
+overdue     the leading bar, backgroundColor: var(--accent-pink)   ← always first, always distinct
+future      backgroundColor: value === 0 ? var(--border) : var(--accent-amber)
+transition  { visualDuration: 0.5, bounce: 0.2, delay: 0.03 + i * 0.02 }
+axis strip  "due now"  …  "in 14 days"
+```
+
+The overdue bar being a **different colour and always leftmost** is what makes review debt
+legible at a glance. Carried exactly.
+
+---
+
+## 6. The chart builder
+
+### 6.1 Layout
+
+| Width | Layout |
+|---|---|
+| < `fit` | Canvas full-width; builder in a bottom sheet, opened by a `Configure` pill |
+| ≥ `fit` | Two panes — builder rail `w-72` left, canvas right |
+| `tall` / `taller` | Two / three stacked canvases |
+
+`V-ZF-01`: opening a saved view is one interaction from Insights; opening the builder is one
+interaction from any chart.
+
+### 6.2 Builder controls, in order
+
+1. **Metric** (`V-01`) — a searchable selector over every registered metric across all three
+   modules, including auto-generated custom-field metrics (`V-14`). Grouped by module, with the
+   module initial as a prefix. **Search is required, not optional** — the registry grows without
+   bound as users add custom fields.
+2. **Aggregation** (`V-05`) — sum · average · count · distinct · min · max · median · p90 ·
+   rate · last · cumulative · streak-length.
+3. **Bucket** — day · week · month · quarter · year.
+4. **Chart type** (`V-02`) — a 16-cell icon grid with the three-tier treatment from §2.
+5. **Range** (`V-04`) — preset chips (today · week · month · quarter · year · all time) plus a
+   custom range.
+6. **Group by** (`V-07`) — up to two dimensions, cross-module dimensions listed inline (§2.3).
+7. **Filters** (`V-08`) — AND-combined chips on any allowed dimension.
+8. **Overlay** (`V-06`) — add a series, up to 20, each with its own aggregation and an optional
+   secondary axis. (`V-17`) Compare to the previous period or the same period last year.
+
+### 6.3 `V-ZF-02` — the rule that shapes the whole builder
+
+> Changing chart type, aggregation, or date range **re-renders in place** without losing the
+> rest of the configuration or the scroll position.
+
+Therefore: the canvas container **never unmounts**. Every control is a controlled input over
+one config object. No control resets another. The builder is not a wizard and has no steps, no
+"apply" button, and no modal confirmation — every change is live.
+
+### 6.4 Saving
+
+Any configuration is saveable as a named view, duplicable, and pinnable to a dashboard
+(`V-09`). Saving is one tap and never leaves the canvas.
+
+---
+
+## 7. Statistical honesty
+
+`PRD §8.6` exists because a productivity app's charts change behaviour, and misleading charts
+cause real harm. These are visual requirements, not disclaimers.
+
+| Rule | Design treatment |
+|---|---|
+| **`V-30`** Percentage axes default 0–100 | The 0–100 domain is the default and cannot be silently overridden. Truncating requires an explicit toggle, and a truncated axis renders a persistent `--caution`-tinted chip: `Axis starts at 40%` |
+| **`V-31`** Small denominators | When a bucket has < 7 scheduled occurrences, the mark renders at **50 % opacity with a dotted top edge**, and the chart carries an inline note: `3 scheduled days — too few to read as a percentage.` The volatile percentage is never presented as fact |
+| **`V-32`** State distinction | Six state colours **and** six shape overlays, never collapsed (§5.3). Verified by greyscale audit |
+| **`V-33`** Imported data | Imported spans render with a **diagonal hatch pattern** and a legend entry: `Reconstructed from import`. The user always knows which history was logged live |
+| **`V-34`** Trendlines | State their method in the legend (`linear · least squares`), render as a dashed line, and are **never extrapolated past the last data point by default.** Extending requires an explicit toggle and renders beyond the data in a lighter dash |
+| **`V-ZF-05`** Coarsening | When a range is too wide to plot point-by-point, granularity coarsens day → week → month and the chart **says so**: `Showing weekly totals — the range is too wide for daily.` It never silently drops or truncates data |
+| **`V-20`** Empty states | `No results — the "priority: high" filter excluded every row.` Never a blank canvas |
+
+**The bar-growth exception.** `motion.md` §5.5 keeps the source's mount animation where bars
+grow from zero. This is acceptable **only on mount, and only for absolute counts.** A
+percentage or rate chart animating up from zero visually implies growth that may not exist —
+those charts fade in at their final height instead. This is a `V-34`-adjacent honesty
+constraint, not a performance one.
+
+---
+
+## 8. Drill-down
+
+`V-11`: selecting any data point opens the underlying **raw event list** for that bucket, from
+which entries are directly editable and deletable. *Visualization and the log are not separate
+worlds.*
+
+`V-ZF-03`: drill-down → edit → return is **at most three interactions** and restores the chart
+exactly as it was.
+
+**Design:**
+
+- Tapping a mark opens a bottom sheet (centred dialog at `fit`) listing every raw event in that
+  bucket.
+- Each row shows time, entity, value, state glyph, and note — and is editable in place.
+- Editing writes a correction (a new row with `supersedesId`); the chart behind updates live.
+- Closing returns to the exact chart state, scroll position included. The chart never unmounts.
+- The sheet header names the bucket precisely: `Tuesday 29 July · 4 events`.
+
+**This is the feature that makes `V-13` real to a user.** Being able to reach a raw event from
+a chart of five-year-old data is the difference between "we keep your history" and "your
+history is useful".
+
+---
+
+## 9. Dashboards & saved views
+
+- The Dashboard is **Today + Activity Grid + Quick Stats** (`IA-01`), and below that the user's
+  pinned views.
+- Views are house cards in a responsive grid, reorderable by drag **and by keyboard** (`2.5.7`).
+- The default dashboard's presets are ordinary saved views the user can edit or delete
+  (`V-10`) — this is how the engine proves it is generic.
+- `V-19`: saved views **re-validate against the registry and re-authorize on every load.** A
+  view referencing a deleted entity fails gracefully with an explanation and offers to repair
+  or delete the view. It never renders a broken chart and never fails silently.
+- `V-18`: any rendered chart exports as an image, and its data as CSV — **by the data owner
+  only.** The export control is absent on partner views (§11).
+
+---
+
+## 10. Historical data
+
+The user asked specifically that all historical data be viewable. `V-13` guarantees it; these
+are the surfaces that expose it.
+
+| Surface | What it shows |
+|---|---|
+| **Activity Grid — rolling / year view** | Every day since account creation, scrollable, no lookback limit |
+| **Log history** (per habit / subject / task) | Every individual entry, at any age, independently viewable, editable, deletable, restorable (PRD principle 3) |
+| **Chart range → "all time"** | A preset, not a hidden option |
+| **Drill-down** (§8) | From any point on any chart to the raw events behind it |
+| **Trash** | 30 days of deleted items, grouped by deletion event, restorable |
+| **Export** | The complete raw log as JSON, never gated (`NG7`, `G6`) |
+
+**Two things the interface must never do:**
+
+- **Never show a "history limited to N months" state.** There is no such limit, and implying
+  one would be false.
+- **Never present a rollup as if it were the raw data.** Rollups and caches may exist for
+  performance but must be fully derivable from raw events (`V-13`), and any coarsened view says
+  so (`V-ZF-05`).
+
+---
+
+## 11. Partner-scoped charts
+
+The partner dashboard is **the same chart components with a permission-filtered registry**
+(`P-22`, [`UI-UX.md`](./UI-UX.md) §7). Chart-specific rules:
+
+| Rule | Treatment |
+|---|---|
+| `P-24` | The **full** visualization engine works on shared data — any permitted metric, any compatible chart type, any range within the window |
+| `P-25` | The metric selector lists **only** permitted metrics. Non-permitted ones do not appear at all — not greyed out |
+| `P-26` | Ranges clamp to the grant window. The chart says `limited to the last 90 days`; it never shows where the boundary would have revealed data |
+| `P-27` | Group-by dimensions compute from permitted rows only. A partner must never learn other entities exist |
+| `P-28` | **No "N items hidden" indicators.** No gaps in enumerations |
+| `P-31` | A partner may save views over shared data; they re-authorize on every load and **fail closed** if the grant narrowed (`V-19`) |
+| `P-32` | **No export, no chart image, no CSV.** The export control is absent, not disabled |
+| `V-16` | The viewer may overlay their own matching metric on the same axes — their series solid, the partner's dashed (`P-23`) |
+
+---
+
+## 12. Accessibility
+
+`V-21`: **every chart has an equivalent data-table view, and colour is never the sole carrier
+of meaning.**
+
+| Requirement | Implementation |
+|---|---|
+| Data table | A `Table` toggle in every chart card header — not buried in a menu. It renders the same data as a real `<table>` with `<caption>`, `<th scope>`, and mono tabular values |
+| Colour redundancy | Line style per series (solid/dashed/dotted); fill pattern per state; the mono module initial (`H`/`T`/`S`); values printed in the legend (§4.3) |
+| `role="img"` | Every compact chart carries `role="img"` and a descriptive `aria-label` — carried from the source |
+| Keyboard | Insights charts are focusable; arrows move between marks; `Enter` drills down. The Activity Grid is a full `role="grid"` composite ([`UI-UX.md`](./UI-UX.md) §6.6) |
+| Touch parity | Every hover readout is also a tap readout. No hover-only data |
+| `V-ZF-07` | **Every chart is fully legible and interactive at 320 px.** A chart that only works on desktop violates `G7` |
+| Contrast | Marks meet ≥ 3 : 1 against the plot background (`1.4.11`). Text in tooltips and legends meets 4.5 : 1 |
+| Motion | All chart animation is mount/change only and disappears under reduced motion (`motion.md` §9) |
+
+**320 px is the design target for charts, not an afterthought.** A 30-day bar chart at 320 px
+gives each bar ~7 px — which the source's `gap-[3px]` and `flex-1` geometry handles correctly.
+Charts that cannot survive that width coarsen their bucket rather than shrink (`V-ZF-05`).
+
+---
+
+## 13. Performance
+
+Budget from `V-ZF-04`: **a chart over 5 years of daily data renders within 2 seconds on a
+mid-range mobile device.**
+
+| Rule | Detail |
+|---|---|
+| `V-ZF-06` | Caps: **5,000 points per series, 20 series per chart.** Exceeding prompts coarser granularity rather than failing |
+| `V-ZF-05` | Coarsen day → week → month automatically, and say so |
+| Aggregation | Server-side, in `apps/api`. The client never receives 1,825 raw rows to reduce in the browser |
+| Filters | Applied server-side (`V-08`) |
+| Rendering | SVG below ~1,000 marks; above that, downsample before rendering. Never render 5,000 DOM nodes |
+| Animation | Mount and change only, never on scroll. The `height`-animation exception is audited in `motion.md` §11 note 1 and applies only to bounded mount animations |
+| Recompute | Derived stats recompute in the background and never block the interface (`H-51`). A stale value is always marked as recomputing |
+| Dashboards | Each pinned view mounts lazily with `content-visibility: auto` and a `contain-intrinsic-size` matching its final height, so a 12-view dashboard does not compute 12 charts at once |
+
+Cross-reference: the `vercel-react-best-practices` skill is installed — apply its render and
+memoisation rules to every chart component, and its list rules to the drill-down event list.

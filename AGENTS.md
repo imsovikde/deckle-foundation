@@ -3,9 +3,9 @@
 Zero-friction personal operating system: **habits + tasks + study retention**, one account, one event log, one chart engine, plus 1:1 accountability partnerships.
 
 Governing documents: `PRD_Anneal.md` (product), `TRD_Anneal.md` (security/technical), and the
-**Design Requirements Document** — `design.md`, `design-tokens.md`, `motion.md`, `UI-UX.md`,
-`data-visualization.md`, `platform-parity.md`, currently at
-`C:\Users\imsov\OneDrive\Desktop\Anneal-Design-System\` (start with its `README.md`).
+**Design Requirements Document** — `docs/design-system/design.md`, `design-tokens.md`,
+`motion.md`, `UI-UX.md`, `data-visualization.md`, `platform-parity.md` (start with
+`docs/design-system/README.md`).
 
 **Where they disagree on anything security-relevant, the TRD wins. Where the DRD disagrees with
 the PRD or TRD on anything, the DRD is wrong.**
