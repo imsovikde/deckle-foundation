@@ -18,7 +18,7 @@ Habits, tasks, and study retention — one account, one event log, one chart eng
 ![License](https://img.shields.io/badge/license-proprietary-lightgrey)
 ![Status](https://img.shields.io/badge/status-scaffold-orange)
 
-[**Product spec**](PRD_Anneal.md) · [**Security spec**](TRD_Anneal.md) · [**Architecture**](.claude/docs/architecture.md) · [**Deploy runbook**](.claude/docs/deploy.md) · [**Contributing**](CONTRIBUTING.md) · [**Security policy**](SECURITY.md)
+[**Product spec**](PRD_Anneal.md) · [**Security spec**](TRD_Anneal.md) · [**Architecture**](.claude/docs/architecture.md) · [**Deploy runbook**](.claude/docs/deploy.md) · [**Contributing**](docs/CONTRIBUTING.md) · [**Security policy**](SECURITY.md) · [**Design system**](docs/design-system/README.md)
 
 </div>
 
@@ -195,8 +195,9 @@ Runbook and the constraints that bite: [`.claude/docs/deploy.md`](.claude/docs/d
 | [`TRD_Anneal.md`](TRD_Anneal.md) | Technical & security requirements. **Governs on any security-relevant conflict.** |
 | [`CLAUDE.md`](CLAUDE.md) / [`AGENTS.md`](AGENTS.md) | Always-loaded agent brief. Kept deliberately lean. |
 | [`.claude/docs/`](.claude/docs/) | Architecture, security rules, product rules, deploy, conventions, memory protocol |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Workflow, signed commits, verification gate |
+| [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) | Workflow, signed commits, verification gate |
 | [`SECURITY.md`](SECURITY.md) | Vulnerability reporting and the security model |
+| [`docs/design-system/`](docs/design-system/README.md) | Design Requirements Document — tokens, motion, UI/UX, charts, platform parity |
 
 ## Security posture
 
