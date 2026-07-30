@@ -2,8 +2,16 @@
 
 Zero-friction personal operating system: **habits + tasks + study retention**, one account, one event log, one chart engine, plus 1:1 accountability partnerships.
 
-Governing documents: `PRD_Anneal.md` (product), `TRD_Anneal.md` (security/technical).
-**Where they disagree on anything security-relevant, the TRD wins.**
+Governing documents: `PRD_Anneal.md` (product), `TRD_Anneal.md` (security/technical), and the
+**Design Requirements Document** — `design.md`, `design-tokens.md`, `motion.md`, `UI-UX.md`,
+`data-visualization.md`, `platform-parity.md`, currently at
+`C:\Users\imsov\OneDrive\Desktop\Anneal-Design-System\` (start with its `README.md`).
+
+**Where they disagree on anything security-relevant, the TRD wins. Where the DRD disagrees with
+the PRD or TRD on anything, the DRD is wrong.**
+
+Security implementation and frictionless-security UX: `docs/security.md`.
+Vulnerability disclosure: `SECURITY.md`.
 
 > This file is loaded into context on every turn. Keep it under ~250 lines.
 > Depth lives in `.claude/docs/` — read those files only when the task needs them.
@@ -57,6 +65,7 @@ Violating any of these is a defect, not a trade-off.
 10. **UTC ISO-8601 + captured IANA zone.** `attributedDay` is frozen at write. Client-supplied times never drive a security decision.
 11. **The web tier holds no secret** beyond the requesting user's own scope. No DB URL, no object-storage write key, no email-provider key in `apps/web`. Every `NEXT_PUBLIC_*` value is public by definition.
 12. **Nothing is shared by default.** Accepting a partnership shares zero data until an explicit grant. Partner data is never persisted offline.
+13. **Android ships alongside web.** `apps/mobile` (Expo / React Native) is a first-class target, not a v2 plan — same UI, same placement, same feel. `AR-03` (domain builds and tests for the RN target in CI) is the gate that keeps this true and must never go red. See `platform-parity.md`. **Note:** this is broader than PRD `NG5`, which still places a native app out of v1 — that conflict is recorded in `platform-parity.md` §1 and needs a PRD/TRD amendment.
 
 Detail: `.claude/docs/product-rules.md`, `.claude/docs/security-rules.md`, `.claude/docs/architecture.md`.
 
@@ -100,6 +109,8 @@ Repository: **private**, GitHub CLI (`gh`) is installed and authenticated on Roh
 ## Working style
 
 - **Read `PRD_Anneal.md` / `TRD_Anneal.md` before implementing a feature.** Cite the rule ID (`ZF-3`, `AR-02`, `FE-09`, `DM-05`) in code comments and commit bodies so intent survives.
+- **Read the DRD before writing any UI.** Never invent a colour, spacing value, radius, spring, or sound — every one is already specified and tuned. `bg-[#...]` and inline spring literals fail review. The design is a deliberate transplant from a prior project of the author's: **do not "improve" a token.**
+- **`@shadcn/chart` cannot be installed unmodified** — its `ChartStyle` helper uses `dangerouslySetInnerHTML`, which `FE-03` bans with no exceptions. See `data-visualization.md` §3.1. The shadcn MCP server is configured in `.mcp.json`.
 - Prefer editing an existing file over creating a new one. No unrequested README or doc files.
 - If a PRD requirement and the zero-friction principle conflict, stop and raise it.
-- Do not add product UI or feature code unless asked. This repository is currently infrastructure scaffold only.
+- Do not add product UI or feature code unless asked. This repository is currently infrastructure scaffold only — the DRD specifies the UI but does not authorise building it.
