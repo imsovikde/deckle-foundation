@@ -2,7 +2,7 @@
 
 `TRD_Anneal.md` is the authoritative security document. Where it and any other document disagree on a security-relevant point, **the TRD governs**.
 
-This file is the public disclosure policy and threat-model summary. For **how the controls are built and how strict security is kept frictionless** — route manifests, authentication UX, step-up rules, CSP build-out, partner-sharing enforcement, Android security, and the day-one checklist — see [`docs/security.md`](docs/security.md).
+This file is the public disclosure policy and threat-model summary. For **how the controls are built and how strict security is kept frictionless** — route manifests, authentication UX, step-up rules, CSP build-out, partner-sharing enforcement, Android security, and the day-one checklist — see [`docs/internal-security.md`](docs/internal-security.md).
 
 ## Reporting a vulnerability
 

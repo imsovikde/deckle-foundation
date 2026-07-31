@@ -8,8 +8,10 @@
 > **`TRD_Anneal.md` governs.** Where this file and the TRD differ, the TRD is correct and this
 > file must be corrected. Nothing here relaxes a TRD control.
 >
-> *(Filed as `docs/security.md` rather than `security.md` because `SECURITY.md` already exists
-> at the root and the filesystem is case-insensitive.)*
+> *(Filed as `docs/internal-security.md`, not `docs/security.md`, because GitHub's community-health
+> file detection scans `docs/` as well as the repository root for a file named `security.md` —
+> case-insensitively — so a `docs/security.md` risked being picked up as, or confused with, the
+> public policy at the root. This file is an internal engineering reference, not a policy page.)*
 
 > **Companion documents.** Visual and interaction specifications live in the design document
 > set — `design.md`, `design-tokens.md`, `motion.md`, `UI-UX.md`, `data-visualization.md`,
