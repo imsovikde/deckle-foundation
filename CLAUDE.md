@@ -2,16 +2,55 @@
 
 Zero-friction personal operating system: **habits + tasks + study retention**, one account, one event log, one chart engine, plus 1:1 accountability partnerships.
 
-Governing documents: `PRD_Anneal.md` (product), `TRD_Anneal.md` (security/technical), and the
-**Design Requirements Document** — `docs/design-system/design.md`, `design-tokens.md`,
-`motion.md`, `UI-UX.md`, `data-visualization.md`, `platform-parity.md` (start with
-`docs/design-system/README.md`).
+## The governing documents — all of these bind every slice
 
-**Where they disagree on anything security-relevant, the TRD wins. Where the DRD disagrees with
-the PRD or TRD on anything, the DRD is wrong.**
+| Document | Binds |
+|---|---|
+| `PRD_Anneal.md` | Product: features, business logic, data rules, edge cases |
+| `TRD_Anneal.md` | Security and technical architecture. **Wins any security-relevant disagreement** |
+| `docs/internal-security.md` | How the controls are built, and how security stays frictionless |
+| `SECURITY.md` | Public vulnerability-disclosure policy |
+| `docs/design-system/` (7 files) + `packages/design/` | The DRD — every visual and motion decision. See the table below |
+| **`docs/roadmap.md`** | **The build programme.** What is built, in what order, and when a slice is done |
 
-Security implementation and frictionless-security UX: `docs/security.md`.
-Vulnerability disclosure: `SECURITY.md`.
+**Precedence: TRD > PRD > DRD.** Where the DRD disagrees with the PRD or TRD on anything, the DRD is
+wrong. Within the space the PRD and TRD leave open, the DRD is the authority on visual identity — it
+is Anneal's own design, authored there, not a transcription of anything.
+
+**Read the relevant sections before writing code, every time.** Cite the rule ID (`ZF-3`, `AR-02`,
+`FE-09`, `DM-05`) in code comments and commit bodies so intent survives.
+
+### The design surface — these eight, and there are no others
+
+| File | Authority over |
+|---|---|
+| `docs/design-system/README.md` | The map, reading order, the five governing rules, what is unverified |
+| `docs/design-system/design.md` | **Colour tokens, both themes.** Identity thesis, material motif, entity palette, typography, spacing, radii, elevation, signature surfaces, iconography, accessibility conformance, change control |
+| `docs/design-system/design-tokens.md` | The implementable artefact — the `packages/design` token module and the `globals.css` generated from it |
+| `docs/design-system/motion.md` | Springs, choreography, gesture, sound, haptics, reduced motion, performance |
+| `docs/design-system/UI-UX.md` | Screen-by-screen layout, the dock, the Activity Grid, overlays, responsive behaviour, PWA |
+| `docs/design-system/data-visualization.md` | Chart selection, chrome, specimens, the builder, statistical honesty |
+| `docs/design-system/platform-parity.md` | Web + Android parity; the token / layout / motion / sound bridges |
+| `packages/design/` | The runtime source of truth every one of the above compiles down to |
+
+**`design.md` is where colour lives.** Every one of its tokens is Anneal-original, authored
+against measured contrast and ΔE2000 floors and reformed for a habit tracker — **not inherited,
+not renamed from anywhere.** Start with `docs/design-system/README.md`.
+
+## The build programme — `docs/roadmap.md`
+
+Twenty-one vertical slices, S0→S20, each one feature built schema→UI and independently verifiable.
+**Work one slice at a time, in its own session.** Every rule ID defined in the PRD and TRD is
+assigned to exactly one slice or explicitly deferred, enforced by `pnpm check:roadmap-coverage`.
+Open decisions live there as `OD-1`–`OD-4` — most importantly that **`TRD_Anneal.md` ends at §24
+while its own contents list 39 sections**; slices needing the missing sections are `BLOCKED-ON-TRD`.
+
+**The manual-verification gate — never skip it.** `pnpm verify` going green does **not** finish a
+slice. Before starting the next one, **stop and ask Rohit whether he has manually verified this one
+himself** — walked the UI, run the dev server on localhost, tested it end to end. Only an explicit
+yes advances the roadmap; silence or a new instruction is not a yes. If he reports a problem it
+belongs to the *current* slice — fix it there, never carry it forward. **Claude never marks a slice
+`done`.** Claude may set `in progress` and `verify green`; only Rohit's yes sets `done`.
 
 > This file is loaded into context on every turn. Keep it under ~250 lines.
 > Depth lives in `.claude/docs/` — read those files only when the task needs them.
@@ -27,6 +66,7 @@ pnpm lint                   # eslint, zero warnings tolerated
 pnpm typecheck              # tsc --noEmit everywhere
 pnpm test                   # vitest
 pnpm verify                 # everything above + structural guards. Run before every commit.
+                            # NOTE: needs pnpm 11; this machine has 9.15.9. Slice S0 fixes it.
 pnpm cf:preview             # build + run apps/web in the real Workers runtime
 pnpm cf:deploy              # deploy apps/web to Cloudflare Workers
 ```
@@ -54,7 +94,7 @@ apps/worker          Background jobs. Own credentials, narrower grants.
 Violating any of these is a defect, not a trade-off.
 
 1. **Zero friction outranks everything** (PRD §1.3). One-tap primary log, two-tap secondary, never block on optional input, never confirm a reversible action, never lose in-progress work, every feature within three interactions. If a requirement fights this, escalate — never silently pick the heavier option.
-2. **Mobile is the reference implementation.** Design at 320px, expand to 2560px+. No feature hidden, disabled, or degraded on any viewport. No hover-only affordance. Must work with an on-screen keyboard open at 320px.
+2. **Mobile is the reference implementation, and mobile wins every trade-off.** Design at 320px, expand to 2560px+. No feature hidden, disabled, or degraded on any viewport. No hover-only affordance. Specifically: **320px with the on-screen keyboard open is a first-class layout**, not an edge case; every `ZF-1` primary action lands in the one-handed thumb arc; **all four** safe-area insets are handled in every orientation (landscape phone puts the non-zero one left or right); horizontal rails never swallow the Android back gesture; and the frame budget is stated for **mid-tier Android**, not a desktop browser, with a written degradation order. Desktop must still be complete.
 3. **The log is sacred.** Append-only. Corrections write a new row with `supersedesId`; deletions tombstone. Streaks, adherence, "overdue", and retention are **derived, never stored**.
 4. **No client-side authorization.** The frontend may hide things for usability; it may never be what prevents access. Every rule is re-enforced server-side in `apps/api`.
 5. **No raw DB access from route handlers.** Everything flows through repositories that require an `ActorContext`. Every query against a user-owned table carries `ownerId` in its predicate.
@@ -65,7 +105,8 @@ Violating any of these is a defect, not a trade-off.
 10. **UTC ISO-8601 + captured IANA zone.** `attributedDay` is frozen at write. Client-supplied times never drive a security decision.
 11. **The web tier holds no secret** beyond the requesting user's own scope. No DB URL, no object-storage write key, no email-provider key in `apps/web`. Every `NEXT_PUBLIC_*` value is public by definition.
 12. **Nothing is shared by default.** Accepting a partnership shares zero data until an explicit grant. Partner data is never persisted offline.
-13. **Android ships alongside web.** `apps/mobile` (Expo / React Native) is a first-class target, not a v2 plan — same UI, same placement, same feel. `AR-03` (domain builds and tests for the RN target in CI) is the gate that keeps this true and must never go red. See `platform-parity.md`. **Note:** this is broader than PRD `NG5`, which still places a native app out of v1 — that conflict is recorded in `platform-parity.md` §1 and needs a PRD/TRD amendment.
+13. **Android ships alongside web.** `apps/mobile` (Expo / React Native) is a first-class target, not a v2 plan — same UI, same placement, same feel. `AR-03` (domain builds and tests for the RN target in CI) is the gate that keeps this true and must never go red. See `platform-parity.md`. **Resolved 2026-07-31:** `NG5` is withdrawn and `AR-11` puts Android in v1 — see `PRD_Anneal.md` §2.3. The `platform-parity.md` §1 conflict is closed; that file's framing is now stale and should be corrected when S18 starts.
+14. **`packages/design` is the single source of truth for every design value** — every colour, spring, radius, spacing step, breakpoint and sound preset, as plain TypeScript with zero platform imports. Web CSS is **generated** from it (`pnpm verify` fails if `globals.css` drifts from the emitter's output); Expo consumes it directly via NativeWind. **A value written twice — once per platform — is a parity defect.** Never hand-edit `globals.css`; never write a hex, a spring constant or a radius inline in a component.
 
 Detail: `.claude/docs/product-rules.md`, `.claude/docs/security-rules.md`, `.claude/docs/architecture.md`.
 
@@ -109,7 +150,9 @@ Repository: **private**, GitHub CLI (`gh`) is installed and authenticated on Roh
 ## Working style
 
 - **Read `PRD_Anneal.md` / `TRD_Anneal.md` before implementing a feature.** Cite the rule ID (`ZF-3`, `AR-02`, `FE-09`, `DM-05`) in code comments and commit bodies so intent survives.
-- **Read the DRD before writing any UI.** Never invent a colour, spacing value, radius, spring, or sound — every one is already specified and tuned. `bg-[#...]` and inline spring literals fail review. The design is a deliberate transplant from a prior project of the author's: **do not "improve" a token.**
+- **Read the DRD before writing any UI.** Never invent a colour, spacing value, radius, spring, or sound — every one is already specified. `bg-[#...]` and inline spring literals fail review, without exception. Two different things are being protected, for two different reasons:
+  - **The visual identity is Anneal's own**, authored in `design.md` against measured contrast, ΔE2000 and colour-vision floors. Changing a value means changing `packages/design` and re-running the measurements — see `design.md` §16 (change control), not taste.
+  - **The motion physics and layout mechanics are inherited** from a shipped reference model and are **not to be re-derived**: spring constants, the z-index ladder, clearances, the grid intensity formula. Re-deriving them is how a tuned product becomes an untuned one.
 - **`@shadcn/chart` cannot be installed unmodified** — its `ChartStyle` helper uses `dangerouslySetInnerHTML`, which `FE-03` bans with no exceptions. See `data-visualization.md` §3.1. The shadcn MCP server is configured in `.mcp.json`.
 - Prefer editing an existing file over creating a new one. No unrequested README or doc files.
 - If a PRD requirement and the zero-friction principle conflict, stop and raise it.

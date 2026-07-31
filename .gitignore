@@ -50,3 +50,6 @@ desktop.ini
 # Local agent state (settings.json IS committed; local overrides are not)
 .claude/settings.local.json
 .claude/state/
+
+# Next.js generated ambient types — regenerated on every build, never hand-edited
+next-env.d.ts
