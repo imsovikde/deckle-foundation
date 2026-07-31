@@ -131,16 +131,42 @@ These are binding. Where a requirement is ambiguous, resolve it in favour of the
 | # | Non-Goal | Rationale |
 |---|---|---|
 | NG1 | No visual design specification — colours, typography, layout, component styling, motion. | Belongs in the Design Requirements Document. |
-| NG2 | No cloud sync design or implementation. | Deferred. Only forward-compatibility constraints are specified (§12.4). |
+| NG2 | No cloud sync design or implementation. | ~~Deferred. Only forward-compatibility constraints are specified (§12.4).~~ **SUPERSEDED 2026-07-31 — see §2.3 and D-19.** |
 | NG3 | No security implementation detail — auth mechanics, encryption, data isolation enforcement. | Belongs in the TRD. Product-level rules are stated here; technical enforcement is specified there. |
-| NG4 | No framework, library, or third-party dependency selection. | Implementation decision. |
-| NG5 | No native mobile app in this phase. | v1 is a responsive web application (G7). Architecture must not preclude it (G8). |
+| NG4 | No framework, library, or third-party dependency selection. | ~~Implementation decision.~~ **SUPERSEDED 2026-07-31 — see §2.3.** |
+| NG5 | No native mobile app in this phase. | ~~v1 is a responsive web application (G7). Architecture must not preclude it (G8).~~ **SUPERSEDED 2026-07-31 — see §2.3 and AR-11.** |
 | NG6 | No public social feed, groups, many-to-many sharing, or discovery among strangers. | Partnerships are pairwise and consented. Directly conflicts with Principle 5. |
 | NG7 | No monetisation, billing, plan tiers, entitlements, or premium-gated features. | Nothing in this document assumes a paywall. **Data export must never sit behind one.** |
 | NG8 | No AI features (auto-generated review items, coaching, summarisation). | Out of scope. The data model must not preclude it. |
 | NG9 | No wearable, calendar, or third-party integrations. | The JSON export is the only interoperability surface in v1. |
 | NG10 | No rich text, file attachments, or image uploads in notes. | Notes are plain text in v1, keeping the export schema portable. |
 | NG11 | No localisation. English-only v1. | Data model stores stable enum codes, never user-facing English strings, so i18n remains possible. |
+
+### 2.3 Superseded non-goals — amendment of 2026-07-31
+
+> **Why this amendment exists.** `NG1`–`NG11` were written to bound a *first* release before any
+> implementation existed. Three of them now block the production roadmap (`docs/roadmap.md`) and
+> are withdrawn. **The rows above are retained, never deleted** — `NG7` and `NG8` are cited by live
+> rules (`H-46`, `IE-10`, `TRD:DC-04`) and removing an ID other rules reference is how a
+> requirement set silently rots. Only the *position* changes.
+
+| Non-goal | Status | Replaced by | Reason |
+|---|---|---|---|
+| **`NG2`** — no cloud sync | **Withdrawn** | **`D-19`**, **`D-20`** | Real-time propagation is now a v1 requirement. §12.5 (`IE-30`–`IE-36`) already made the schema ready; only the prohibition was in the way. §17.1 is promoted from "future" to `D-19` |
+| **`NG4`** — no framework selection | **Withdrawn** | `TRD:C-1`–`C-5`, `CLAUDE.md` Stack | Factually obsolete. The stack is chosen: TypeScript 5.9, Node 22, Next.js 16 / React 19, PostgreSQL 15+ (Supabase-hosted), Zod, Vitest |
+| **`NG5`** — no native mobile app | **Withdrawn** | **`AR-11`** | Resolves the open conflict recorded in `docs/design-system/platform-parity.md` §1. `apps/mobile` is a v1 target, not a v2 plan |
+
+**Non-goals that remain binding, and what depends on them.** These were reviewed in the same
+amendment and deliberately kept:
+
+| Non-goal | Why it stays |
+|---|---|
+| `NG1`, `NG3` | Correct delegations to the DRD and TRD. Neither constrains implementation |
+| **`NG6`** — no public feed, groups, many-to-many, stranger discovery | Partnerships are pairwise by design. Every `P-01`–`P-61` rule assumes it, and it is the product-level control behind threat profiles `TRD:AT-3` and `TRD:AT-9` |
+| **`NG7`** — no monetisation | Reaffirmed by the product owner on 2026-07-31. `H-46` (freeze tokens are never premium) and `IE-10` (export never gated) both cite it |
+| **`NG8`** — no AI features | `TRD:DC-04` cites it directly: no feature may mine, index, classify or derive metrics from SENSITIVE free text |
+| **`NG10`** — plain-text notes only | `TRD:FE-04`, `TRD:IM-14` and `TRD:OS-07` all depend on it. Relaxing it requires a rich-text/upload threat model that does not exist |
+| `NG9`, `NG11` | Not blocking. Tracked in `docs/roadmap.md` under Deferred |
 
 ---
 
@@ -911,7 +937,7 @@ The visualization engine must be **generic and schema-driven, never hardcoded pe
 | **V-12** | **Interactivity.** Hover/tap for exact values, zoom and pan on time axes, toggle series, and adjust the range without leaving the view. | Must |
 | **V-13** | **All historical data, from day one, remains queryable and plottable.** No summarisation, no rollups that discard raw data, no lookback limit, no gated history. Rollups and caches may exist for performance but must be fully derivable from raw events. | Must |
 | **V-14** | **Custom fields become metrics automatically.** Creating a numeric custom field on any entity generates a registry entry, so "any data the user logs" is genuinely chartable with no engineering work. | Must |
-| **V-15** | **Activity Intensity Grid.** A calendar-style grid where each cell is one logical day and intensity is the activity score (H-49). Available combined, per module, and per individual habit/subject. It is an ordinary saved view, not a special case. | Must |
+| **V-15** | **Activity Intensity Grid.** A calendar-style grid where each cell is one logical day and intensity is the activity score (H-49). Available combined, per module, and per individual habit/subject. It is an ordinary saved view, not a special case. **Exception:** for period-scoped habits the cell is not the unit of evaluation — see V-36. | Must |
 | **V-16** | **Partner Comparison.** When viewing a partner's shared data, the viewer may overlay their own matching metric on the same axes (§9.4). | Must |
 | **V-17** | **Period Comparison.** Overlay the previous period or the same period last year. | Should |
 | **V-18** | **Export chart.** Any rendered chart is exportable as an image, and its underlying data as CSV, **by the data owner only**. | Must |
@@ -1045,6 +1071,9 @@ These exist because a productivity app's charts change behaviour, and misleading
 | **V-32** | `SKIPPED`, `FROZEN`, and `PAUSED` days are **visually distinct from `MISSED`** in every time series and intensity grid. Collapsing them into one "not done" category is prohibited — it destroys the entire distinction established in §5.7. | Must |
 | **V-33** | Imported data is visually distinguishable, so the user knows which history was reconstructed rather than logged live. | Must |
 | **V-34** | Trendlines state their method and are never extrapolated into the future by default. | Must |
+| **V-35** | **`NOT_SCHEDULED` is visually distinct from `MISSED`** in every intensity grid and time series. A day that carried no obligation and a day that was scheduled and missed must not render alike. This is the same class of requirement as V-32 and is stated separately because V-32 enumerates only `SKIPPED`/`FROZEN`/`PAUSED`: a rest day rendering as a failure is a false statement about the user's behaviour, and it is the most common defect in habit-tracking heatmaps. | Must |
+| **V-36** | **Period-scoped habits are rendered at period granularity.** For `TIMES_PER_WEEK` / `TIMES_PER_MONTH` habits (H-17), the Activity Intensity Grid and any chart bucketed finer than the evaluation period must render progress toward *N per period* — never a row of day cells that implies a daily obligation. Individual days within an unmet period are `NOT_SCHEDULED` or `COMPLETE`, never `MISSED` (H-17). A daily bucket for a period-scoped habit is not a valid chart configuration and the builder states why. | Must |
+| **V-37** | **Composite intensity normalises per module before combining.** Where the Activity Intensity Grid aggregates modules (V-15, combined mode), each module's contribution is normalised against **that module's own maximum** over the visible range, then combined with equal weight across the modules the user actually uses. Summing raw counts is prohibited: it lets a high-volume module drown a low-volume one, so the cell stops describing the user's day and starts describing which module they happen to use most. | Must |
 
 ### 8.7 Zero-Friction & performance requirements — Visualization
 
@@ -1125,6 +1154,7 @@ Once a partnership is active, **each user independently** configures what they s
 | **P-26** | Requested date ranges are **clamped** to the grant's historical range. The partner is told the view is limited, but never shown where the boundary would have revealed data. | Must |
 | **P-27** | Dimensions that could enumerate non-shared entities (group by tag, list, or subject) are computed **only from permitted rows**. A partner must never learn that other entities exist. | Must |
 | **P-28** | Partner views never reveal hidden-item counts, gaps in enumerations, or "N items hidden" indicators. | Must |
+| **P-61** | **Every derived value on a partner surface is computed from permitted rows alone.** Normalisation denominators, composite-grid module counts (V-37), axis maxima, "percent of total" and any other aggregate must be derived only from data the grant covers. P-27 and P-28 close enumeration and count leaks; this closes the **arithmetic** leak — a denominator that counts ungranted modules, or an axis scaled to ungranted magnitudes, discloses their existence and size without ever naming them. Enforced server-side: the client is never sent the ungranted rows to normalise against. | Must |
 | **P-29** | Access is strictly **read-only**. No partner can create, edit, complete, skip, or delete anything belonging to another user. There is no "log it for them" feature at any tier. | Must |
 | **P-30** | Where a partner holds different tiers for different entities in one view, the field mask is applied **per row**, not per response. | Must |
 | **P-31** | A partner may save chart views over shared data. Those views re-authorize on every load and fail closed if the grant has narrowed (V-19). | Must |
@@ -1537,7 +1567,9 @@ interface ShareGrant {
 | **D-15** | **Chart coarsening, never truncation.** Long ranges use pre-computed rollups for performance, with raw daily data always available on zoom. Rollups never replace or discard raw events (V-13, V-ZF-05). | Must |
 | **D-16** | **Background computation.** Streaks, retention, scores, and achievement checks recompute after each relevant write, in the background, never blocking the interface (H-51). | Must |
 | **D-17** | **Perceived-performance budget (ZF).** Primary log actions must reflect optimistically in the interface within **100 ms** of the interaction, independent of write confirmation, with reconciliation and rollback-on-failure handled silently. | Must |
-| **D-18** | **Offline-first.** All reads and writes operate against a local store. Network connectivity is never required for any core feature (§16). | Must |
+| **D-18** | **Offline-first.** ~~All reads and writes operate against a local store. Network connectivity is never required for any core feature (§16).~~ **AMENDED 2026-07-31 — superseded by D-20.** The literal reading (local store as the store of record, with no sync engine, while `TRD:TB-4` requires every read and write to be authorized server-side) is not satisfiable. `TRD:C-8` governs: *the client caches data locally.* Offline **reads** and optimistic offline **writes** remain required; the local store is a cache, not the source of truth. | Must |
+| **D-19** | **Real-time propagation.** A write committed on one client propagates to that account's other connected clients **without a manual refresh**, within a bounded window (target ≤ 2 s on a healthy connection). This replaces `NG2`, and promotes §17.1 from a future consideration to a v1 requirement. It does **not** weaken any authorization rule: propagation carries only rows the receiving session is already authorized to read, evaluated server-side per `TRD:AZ-04`, and **partner-shared data is never pushed to a partner's client** (`TRD:FE-11`, `TRD:SH-28`). Tombstones propagate, or deletions resurrect on stale clients — a privacy failure, not merely a bug. | Must |
+| **D-20** | **Store of record, and the local cache contract.** The **server is the store of record.** The client holds a per-user, application-encrypted local cache (`TRD:FE-10`), destroyed on logout and on user switch, which serves reads offline and accepts optimistic writes that reconcile on reconnect (D-17). All persistence sits behind the repository/adapter interface (`IE-36`, `AR-07`), so the backing adapter is swappable **without changing business logic or interface code** — this is what permits the roadmap to build and test every module against a local adapter first and introduce the hosted PostgreSQL adapter afterwards, with no rewrite. **Partner-shared data is never persisted to the local cache at any time** (`TRD:FE-11`). | Must |
 
 ---
 
@@ -1777,6 +1809,7 @@ Stating "we'll share the logic layer" is not a plan. These are the specific, enf
 | **AR-08** | **No local-only state that the server cannot reconstruct.** Anything a user would be upset to lose exists in the event log and syncs through the same path on every platform. |
 | **AR-09** | **Presentation is separated from logic.** Interface packages contain rendering and interaction only. Any logic found in a component that would need to exist on mobile is a defect, not a shortcut. |
 | **AR-10** | **API versioning from v1**, with an additive-only change policy within a version, because mobile clients cannot be force-upgraded and old versions persist in the wild for years. |
+| **AR-11** | **Android ships alongside web.** `apps/mobile` (Expo / React Native) is a **v1 target**, not a v2 plan — same features, same placement, same feel, no capability hidden or degraded on either platform. This supersedes `NG5` (§2.3) and resolves the conflict recorded in `docs/design-system/platform-parity.md` §1. `AR-03` — `packages/domain` building and passing its full suite for the React Native target in CI — is the gate that keeps this honest and must never go red. Web and Android consume the same `domain`, `contracts`, `policy` and `sdk` packages and the same `packages/design` token source; **a design or logic value written twice, once per platform, is a parity defect.** Mobile-specific security controls (`TRD:C-7`, keystore-held bearer tokens, no remote code loading, `Alert.alert()` banned on the same grounds as `F-11`) are specified in `docs/internal-security.md` §10 and require the TRD amendment noted there before the first authenticated mobile screen ships. |
 
 ---
 
@@ -1784,13 +1817,22 @@ Stating "we'll share the logic layer" is not a plan. These are the specific, enf
 
 Explicitly **out of scope** for the current version, but architecturally accounted for. Listed here as handoff notes.
 
-### 17.1 Cloud sync (v2)
+### 17.1 Cloud sync — **promoted to v1 on 2026-07-31, see `D-19`**
+
+> **No longer a future consideration.** `NG2` is withdrawn (§2.3) and real-time propagation is a v1
+> requirement under `D-19`. The readiness notes below remain accurate and are now the
+> implementation brief rather than a handoff note. The design cautions in particular still bind.
 
 - **What:** real-time multi-device synchronisation.
 - **Architectural readiness:** client-generatable UUID v7 identifiers, UTC timestamps with captured zones, soft-delete tombstones, monotonic revisions, schema versioning, the reserved `syncMeta` field, the data-layer abstraction (§16), the append-only event log, and the import conflict-resolution logic (§12.4) together form the foundation.
 - **Still needs design:** authentication integration, real-time listener architecture, bandwidth optimisation, and conflict resolution for genuinely concurrent edits — the current last-write-wins strategy may need strengthening for real-time scenarios. The server must remain authoritative for ownership, authorization, server timestamps, and conflict arbitration. **Tombstones must sync**, or deletions will resurrect on stale devices — a privacy failure, not merely a bug. Sync must not become a bulk-read bypass of the authorization model.
 
-### 17.2 Native mobile app (v2)
+### 17.2 Native mobile app — **promoted to v1 on 2026-07-31, see `AR-11`**
+
+> **No longer a future consideration.** `NG5` is withdrawn (§2.3). Android ships alongside web under
+> `AR-11`; iOS remains out of scope. The readiness notes and the "still needs design" list below are
+> now the implementation brief — in particular, **partner-shared data must not be persisted offline
+> on any platform**, which `D-20` restates as a binding cache rule.
 
 - **What:** a React Native (TypeScript) client for Android and iOS.
 - **Architectural readiness:** §16.1 in full. The `domain`, `contracts`, and `policy` packages are consumed unchanged; the repository adapter is reimplemented against a native store.
