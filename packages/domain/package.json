@@ -19,7 +19,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests",
-    "build:rn": "tsc -b --outDir dist-rn"
+    "build:rn": "tsc -b tsconfig.rn.json"
   },
   "dependencies": {},
   "devDependencies": {

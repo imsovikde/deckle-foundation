@@ -65,8 +65,11 @@ pnpm build                  # turbo build, dependency-ordered
 pnpm lint                   # eslint, zero warnings tolerated
 pnpm typecheck              # tsc --noEmit everywhere
 pnpm test                   # vitest
+pnpm build:rn               # AR-03 — packages/domain compiled for the React Native target
 pnpm verify                 # everything above + structural guards. Run before every commit.
-                            # NOTE: needs pnpm 11; this machine has 9.15.9. Slice S0 fixes it.
+                            # Green as of S0 (2026-07-31) on pnpm 11.17.0.
+                            # NOTE: this machine runs Node 25; CI and .nvmrc pin Node 22.
+                            # A local green is therefore strong evidence, not proof, of a CI green.
 pnpm cf:preview             # build + run apps/web in the real Workers runtime
 pnpm cf:deploy              # deploy apps/web to Cloudflare Workers
 ```
