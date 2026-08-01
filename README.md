@@ -1,10 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo-light.svg">
-  <img alt="Anneal" src="assets/brand/logo-light.svg" width="420">
-</picture>
+# Anneal
 
 **A zero-friction personal operating system for doing, finishing, and remembering.**
 
@@ -209,28 +205,16 @@ Details in [`TRD_Anneal.md`](TRD_Anneal.md) and [`.claude/docs/security-rules.md
 
 ## Brand
 
-<img src="assets/brand/mark.svg" width="72" align="right" alt="">
+**Anneal has no mark yet, deliberately.** The previous lockup and mark were withdrawn on
+2026-07-31: they carried baked hexes from an unrelated palette (a generic orange→teal gradient) that
+belonged to no part of Anneal's colour system, and nothing in the design system ever encoded them.
 
-The mark is three ascending bars smoothing into a single trend line, with a node marking "today" at the peak — read it either way: a small chart, since visualization is one of the two things that differentiate this product, or a tempering curve, since **anneal** is the metallurgical process of heating and slowly cooling a material until repeated cycles remove its internal stress and leave it stronger. Both readings are the point.
+The constraints a future mark must satisfy are specified — legibility at 16 / 24 / 32 / 512 px,
+clear space, a single-colour form that survives `forced-colors: active`, and colour resolved through
+tokens rather than baked into the file — in [`docs/design-system/design.md`](docs/design-system/design.md) §11.3.
 
-Original artwork, hand-authored as SVG, no external asset or font dependency. The logo renders adaptively — GitHub's `<picture>` element swaps `logo-light.svg` for `logo-dark.svg` based on the viewer's OS/browser colour scheme, since CSS custom properties don't cross the document boundary when an SVG is loaded as a standalone image. Each file hardcodes colours matched to GitHub's own Primer palette instead, so the wordmark sits flush with GitHub's chrome in either mode.
-
-| Asset | File | Use |
-|---|---|---|
-| Full lockup, light | [`assets/brand/logo-light.svg`](assets/brand/logo-light.svg) | Light backgrounds, print |
-| Full lockup, dark | [`assets/brand/logo-dark.svg`](assets/brand/logo-dark.svg) | Dark backgrounds, dark-mode READMEs |
-| Mark only | [`assets/brand/mark.svg`](assets/brand/mark.svg) | Favicon, avatar, square placements |
-
-| Role | Light | Dark |
-|---|---|---|
-| Gradient start (heat) | `#EA580C` | `#FB923C` |
-| Gradient mid (temper) | `#F59E0B` | `#FBBF24` |
-| Gradient end (cool/set) | `#0D9488` | `#2DD4BF` |
-| Wordmark | `#1F2328` | `#F0F6FC` |
-| Tagline | `#59636E` | `#9198A1` |
-| Baseline | `#D0D7DE` | `#30363D` |
-
-Usage: keep clear space of at least the mark's own bar-width on every side; never recolour, skew, or add effects to the gradient; never place the light lockup on a dark surface or vice versa — use the matching variant instead. Wordless placements (icon-only) should use `mark.svg`.
+**Brand colour resolves through tokens, never through an SVG**, and no layout may depend on a mark's
+aspect ratio. That is what makes the replacement a file swap rather than a refactor.
 
 ## License
 
