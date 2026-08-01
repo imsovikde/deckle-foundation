@@ -96,17 +96,56 @@ Fixes pnpm 9.15.9 vs the required `>=11` (`packageManager: pnpm@11.17.0`, corepa
 **DRD:** —
 **Depends on:** —
 **Done when:** `pnpm verify` exits 0; all four structural guards run; coverage script wired.
-**Status:** not started
+
+**Built 2026-07-31.** `pnpm verify` **exits 0**, and it does so with **0 cache hits** — 29 turbo
+tasks force-executed, not replayed. All four guards run and pass. What the slice actually found and
+fixed, beyond the pnpm bump:
+
+| Found | Fix |
+|---|---|
+| **`build:rn` was broken** — `tsc -b --outDir dist-rn` fails with `TS5094`. CI's `build-react-native-target` job runs exactly that command, so **the `AR-03` gate was red from day one**, which `CLAUDE.md` rule 13 says must never happen | A dedicated `packages/domain/tsconfig.rn.json`. It sets **`"types": []`**, so the RN target now compiles with **no ambient `@types/*` at all** — verified to bite by temporarily adding `process.env` and watching it fail. `AR-03` is now a real portability gate rather than a second copy of `build` |
+| `turbo.json` declared `test` outputs as `coverage/**`, which nothing produces — 7 warnings on every run | Key removed. Restore it in **S5**, when tests and coverage actually exist |
+| `build:rn` existed only in CI, so a developer could be green locally and red on push | Wired into `pnpm verify`, after `typecheck` so a portability break fails early |
+
+**Risk carried forward, deliberately:** this machine runs **Node 25.7.0**; CI and `.nvmrc` pin
+**Node 22**. `engines` (`>=22.11.0`) permits it, so nothing fails — but local and CI runtimes differ,
+and a local green is strong evidence rather than proof of a CI green. Node 25 is not an LTS line.
+Product owner's call, 2026-07-31. Revisit if CI and local ever disagree.
+
+**Still CI-only, not reachable from `pnpm verify`:** the `dangerouslySetInnerHTML` grep, the
+client-bundle secret scan (`TRD:FE-12`), and `cf:build`. The first two belong to **S2**, which owns
+`TRD:FE-01..FE-20`; the Cloudflare build needs a Workers toolchain run. Recorded so the gap is
+known rather than discovered later.
+
+**Status:** verify green — awaiting Rohit's manual verification
 
 ### S1 — `packages/design` — the token source of truth
 **Outcome:** every colour, spring, radius, spacing step and sound preset exists once, in TypeScript
 with zero platform imports; `globals.css` is **generated** and `pnpm verify` fails on drift.
 Includes the `/grain-field.svg` asset contract. Nothing visual may be built before this.
 **Rules:** `PRD:G7`
-**DRD:** `design.md` §3–§13, §16 · `design-tokens.md` §1–§6 · `platform-parity.md` §3
+**DRD:** `design.md` §3–§13, §16 · `design-tokens.md` §1–§6 · `platform-parity.md` §3 ·
+`data-visualization.md` §4.5 (the `--chart-*` ramp is a token, not a chart concern)
 **Depends on:** S0
 **Done when:** emitter output is byte-identical to `globals.css`; no inline hex, spring or radius
 anywhere; both themes emit; `design.md` §15 contrast figures reproduce from the emitted tokens.
+
+**Additionally, and these are new gates — see `docs/design-system/README.md` § Corrected:**
+- **`--chart-1` … `--chart-6` emit in both themes**, and `--frozen-ring` emits in both. These are
+  referenced by `data-visualization.md` §4.5 and `design.md` §5.2.1 respectively; before this
+  revision they were used but never emitted, which made S1 unbuildable as specified.
+- **A checked-in verification script** recomputes every contrast ratio, ΔE2000 distance and CVD
+  separation in `design.md` §3/§4/§15 and `data-visualization.md` §4.5 **from the emitted tokens**,
+  and fails CI on drift. The numbers in the DRD are currently trustworthy but only externally
+  verifiable by hand; this closes that gap permanently.
+- **The chart ramp's own gates hold from the emitted values:** monotonic L\* in both themes, every
+  stop ≥ 3 : 1 on its theme's `--surface`, at most one cool stop, and adjacent-series ΔE2000 ≥ 8
+  under deuteranopia and protanopia.
+
+> **Before starting S1, run the ember density test** (`docs/design-system/README.md`, the
+> highest-risk box). It is a standalone script that emits three SVGs and depends on nothing in this
+> slice. If ember moves, it must move *before* the token module is written, not after.
+
 **Status:** not started
 
 ### S2 — App shell, routing, and the overlay system
@@ -198,14 +237,24 @@ server-side; **shared scope never includes FSRS parameters or per-item memory st
 
 ### S9 — The Activity Grid and the metric registry
 **Outcome:** the day-cell primitive at every scale, the intensity score, and the server-side metric
-registry that makes "any metric" possible. `NOT_SCHEDULED` never renders as `MISSED`.
+registry that makes "any metric" possible. **Four scopes — Week, Month, Year, Rolling.**
+`NOT_SCHEDULED` never renders as `MISSED`.
 **Rules:** `PRD:H-49` · `PRD:V-15` · `PRD:V-35..V-37`
-**DRD:** `UI-UX.md` §6 · `design.md` §5.5, §3.7 · `design-tokens.md` §7, §8 ·
+**DRD:** `UI-UX.md` §6, **§6.1.1** · `design.md` §5.5, §3.7, **§3.7.1** · `design-tokens.md` §7, §8 ·
 `data-visualization.md` §4.5
 **Depends on:** S8
 **Done when:** period-scoped habits render at period granularity, never as daily failures
 (`PRD:V-36`); composite mode normalises per module before combining (`PRD:V-37`); the grid is
 greyscale-auditable; year view entrance stagger capped at 200 ms.
+
+**Amended 2026-07-31 — two additions, both binding:**
+- **Intensity divides by the day's own obligation**, never by the range's maximum
+  (`design.md` §3.7.1). A test must assert that a 3-of-5 day and a 5-of-5 day differ, that one bulk
+  backfill does not change any other day's rendering, and that a `SKIPPED` or `FROZEN` day never
+  darkens a cell. The inherited formula itself stays byte-for-byte unchanged.
+- **The Week scope is a matrix, not a short month** (`UI-UX.md` §6.1.1): 7 day columns × one row per
+  entity, `28px` cells, composite summary row with lanes always visible. The view control is
+  four-way and uses `.rail` below 480 px so every scope stays **one tap at every width**.
 **Status:** not started
 
 ### S10 — The chart builder and Insights
@@ -384,7 +433,7 @@ verification. Claude may set the first three. Only Rohit's explicit yes sets `do
 
 | Slice | Name | Status |
 |---|---|---|
-| S0 | Toolchain and the verification floor | not started |
+| S0 | Toolchain and the verification floor | **verify green** |
 | S1 | `packages/design` — token source of truth | not started |
 | S2 | App shell, routing, overlay system | not started |
 | S3 | Identity, session, step-up | not started |

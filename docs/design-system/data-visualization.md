@@ -280,26 +280,107 @@ pattern**, never by colour alone.
 | 7–20 (`V-06`) | The 10-swatch entity palette ([`design.md`](./design.md) §4) cycled, **plus a distinct dash pattern per cycle** so the 11th series is not confusable with the 1st |
 | By entity | Each entity's own resolved swatch — a habit's chart colour is the same colour it wears everywhere |
 
-**The six-series ramp is ordered by lightness, deliberately:**
+**The six-series ramp is a dedicated, independently authored token set — not a reuse of the accent
+family.** This is a correction; see the box below for what was wrong and why.
 
-| Token | Resolves to | L\* (light theme) |
+> ### ⚠ Correction — the accent-reuse ramp is withdrawn
+>
+> An earlier revision of this section defined `--chart-1…6` as aliases of
+> `--foreground` / `--accent-forge` / `--accent-ember` / `--accent-clay` / `--accent-slip` /
+> `--accent-celadon`, and published only the **light-theme** L\* ladder
+> (15.8 · 32.1 · 44.1 · 58.0 · 69.9 · 80.0) as evidence that the ramp was tonally separated.
+>
+> **That evidence did not hold in the dark theme, and the dark ladder was never published.**
+> Measured, the dark aliases run L\* 93.0 → 48.1 → 67.9 → 74.0 → 82.0 → 84.1: **not monotonic**
+> (`--chart-1` is the *lightest* value, inverting the ramp), and compressing to **2.1 L\*** between
+> `--chart-5` and `--chart-6`. Adjacent series `--chart-3` / `--chart-4` measured **ΔE2000 4.09
+> under deuteranopia** — barely above this document set's own 4.0 perceptibility floor — against
+> 9.49 in light. The claim that "every chart survives the greyscale audit by construction" was
+> therefore **false in the dark theme**, since greyscale is exactly the L\* axis.
+>
+> Root cause: the accent family is *one pigment at four values plus one counterweight*
+> ([`design.md`](./design.md) §3.4), authored for **signal**, where only one member is ever on
+> screen at a time. A multi-series chart needs six values legible **simultaneously**. Those are
+> different problems, and one token set cannot serve both. **Charts get their own tokens.**
+
+Both ramps below were found by constrained search and every figure was computed, not estimated —
+same method as [`design.md`](./design.md) §3.2. Constraints applied to both: **monotonic L\***,
+**≥ 3 : 1 against the theme's `--surface`** (`1.4.11`, since a series mark is a graphical object),
+**C\* ≤ 55** (the §3.4 subtlety ceiling), and **at most one cool stop** — the celadon hue is
+reserved for `FROZEN` / `PAUSED` semantics in the state alphabet, and more than one cool member
+would make the family incoherent.
+
+#### Light — on `--surface` `#fef7f0`
+
+| Token | Hex | L\* | C\* | h° | Contrast on `--surface` |
+|---|---|---|---|---|---|
+| `--chart-1` | `#2b2422` | 14.9 | 3.8 | 41.6 | **14.35 : 1** |
+| `--chart-2` | `#662405` | 24.0 | 43.1 | 49.1 | **10.87 : 1** |
+| `--chart-3` | `#674543` | 33.0 | 16.0 | 26.4 | **7.88 : 1** |
+| `--chart-4` | `#8f5430` | 41.8 | 37.6 | 55.9 | **5.69 : 1** |
+| `--chart-5` | `#478478` | 50.9 | 22.9 | 179.2 | **4.09 : 1** |
+| `--chart-6` | `#bc8156` | 59.0 | 37.0 | 60.9 | **3.08 : 1** |
+
+#### Dark — on `--surface` `#28211e`
+
+| Token | Hex | L\* | C\* | h° | Contrast on `--surface` |
+|---|---|---|---|---|---|
+| `--chart-1` | `#a85549` | 46.0 | 39.9 | 34.5 | **3.06 : 1** |
+| `--chart-2` | `#6b8a82` | 55.0 | 12.7 | 176.9 | **4.21 : 1** |
+| `--chart-3` | `#ca8d6a` | 63.9 | 33.8 | 55.6 | **5.68 : 1** |
+| `--chart-4` | `#cbaca7` | 72.9 | 12.4 | 32.9 | **7.54 : 1** |
+| `--chart-5` | `#ffbd95` | 81.7 | 35.0 | 57.4 | **9.77 : 1** |
+| `--chart-6` | `#f0e3d9` | 91.0 | 7.0 | 67.0 | **12.59 : 1** |
+
+**Note the polarity inverts between themes, exactly as `--accent-on` does** ([`design.md`](./design.md)
+§3.5): on light the ramp runs dark → mid, on dark it runs mid → light. In both, `--chart-1` is the
+series furthest from the surface and therefore the most legible one.
+
+#### Measured separation — the gate this ramp has to pass
+
+Minimum ΔE2000 between **adjacent** series (the pair a stacked bar actually asks a reader to tell
+apart), simulated with the Machado et al. (2009) severity-1.0 matrices:
+
+| Vision | Light | Dark | Previous dark ramp |
+|---|---|---|---|
+| Normal | **15.59** | **14.27** | 7.51 |
+| Deuteranopia | **14.68** | **13.56** | **4.09** |
+| Protanopia | **14.77** | **14.01** | 5.94 |
+| Tritanopia | **10.68** | **8.82** | 6.12 |
+
+**Worst case across both themes and all three dichromacies: 8.82** — against **4.09** before, a
+**3.3× improvement** on the binding constraint, and comfortably above the 4.0 perceptibility floor
+in every cell. Minimum adjacent L\* separation is **8.1** (light) and **8.9** (dark), so the
+greyscale audit now passes **by construction in both themes** — which is what the withdrawn
+version only claimed.
+
+> **A real constraint, recorded rather than hidden.** On the light surface the 3 : 1 non-text floor
+> caps a series at about **L\* 59** — above that a mark cannot clear `1.4.11` against `#fef7f0`.
+> That leaves roughly **44 L\*** of usable range for six series, which is why the light ramp's
+> steps are ~9 L\* rather than the ~16 the withdrawn version claimed at its widest. Six series is
+> the honest ceiling for a single-surface tonal ramp. **Beyond six, the pattern channel below is
+> not an enhancement — it is the primary carrier**, which is why §4.3's rule is mandatory rather
+> than advisory.
+
+#### Pattern is mandatory, not decorative
+
+`V-21` forbids colour as the sole carrier of meaning, and at six series on a small mobile plot the
+tonal channel alone is doing more work than it comfortably can. Therefore:
+
+| Series count | Colour | Required non-colour channel |
 |---|---|---|
-| `--chart-1` | `--foreground` | 15.8 |
-| `--chart-2` | `--accent-forge` | 32.1 |
-| `--chart-3` | `--accent-ember` | 44.1 |
-| `--chart-4` | `--accent-clay` | 58.0 |
-| `--chart-5` | `--accent-slip` | 69.9 |
-| `--chart-6` | `--accent-celadon` | 80.0 |
+| 1 | `--accent-ember`, flat | — |
+| 2–6 | `--chart-1…6` **in order** | **Line style** (solid · dashed `4 3` · dotted `1 3` · dash-dot `6 2 1 2` · long-dash `8 3` · solid+marker) for line/area; **fill pattern** (solid · 45° hatch · cross-hatch · dot · horizontal rule · vertical rule) for bar/stacked |
+| 7–20 (`V-06`) | Entity palette cycled ([`design.md`](./design.md) §4) | A distinct dash pattern **per cycle**, so series 11 is never confusable with series 1 |
+| By entity | The entity's own resolved swatch | The entity's texture, where the mark is large enough to carry it |
 
-**10–16 L\* between adjacent series** (16.3 · 11.9 · 14.0 · 11.9 · 10.0), spanning 15.8 → 80.0.
-**Lightness is the axis every
-form of colour-vision deficiency preserves**, which is the same principle that governs the entity
-palette ([`design.md`](./design.md) §4.1). A series ramp built from six hues at similar lightness —
-the conventional choice — collapses under deuteranopia; this one cannot, because the separation is
-tonal rather than chromatic.
+**The pattern is not applied only when a chart has many series.** It is applied from series 2
+onward, always, so that a reader who cannot separate two tones never has to. Patterns are declared
+as static SVG `<pattern>` defs keyed to the token index — **not injected at runtime**, which keeps
+them inside the `FE-03` / `FE-01` constraint described in §3.1.
 
-It also means **every chart survives the greyscale audit by construction**, and it is why `--chart-1`
-is an ink token rather than an accent: the darkest series should be the most legible one.
+**Entity-coloured series are the default when grouping by entity.** A user learns each habit's
+colour once and reads every chart faster.
 
 **Entity-coloured series are the default when grouping by entity.** A user learns each habit's
 colour once and reads every chart faster.

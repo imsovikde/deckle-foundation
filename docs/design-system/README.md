@@ -174,6 +174,34 @@ Stated plainly, because these documents will be used to build real software.
 - **Thumb-zone reachability** ([`UI-UX.md`](./UI-UX.md) §9.2) is derived from published reach
   models, not from user testing on Anneal's own layout.
 
+> ### ⚠ The highest-risk unverified decision — read this before S1
+>
+> **`--accent-ember` at density, in dark mode.** Ember is the primary signal: streak, today, active
+> nav, due state, the commit surface, and **every filled cell in the Activity Grid**. A year view at
+> high adherence is ~365 ember fills. **No one has ever seen that.**
+>
+> Two specific risks, both judgment rather than measurement, both stated so they can be disagreed
+> with:
+>
+> 1. **Light theme — does a wall of red-brown read as accomplishment or as errors?** Measured,
+>    `#b34242` sits ΔE2000 **7.62** from Bootstrap's danger red and **7.71** from Material's error
+>    red — closer to canonical error red than this document set's own "clearly different" threshold
+>    (4.0) is wide. Its defence is chroma: C\* 52.1 against Material's 68.2, a ratio of 0.76. That
+>    defence is real for **one chip** and untested for **365**.
+> 2. **Dark theme — does the signal survive the theme switch with its meaning intact?** Dark ember
+>    `#e48f87` is L\* 67.9 / C\* 36.0 — ΔE **6.12** from a generic dusty pink and ΔE **22.93** from
+>    its own light-theme counterpart. The "less colour, more light" derivation rule
+>    ([`design.md`](./design.md) §3.4) is sound optics, but the consequence is that the primary
+>    signal is a deep oxide in one theme and a dusty pink in the other. §3.4 says the two themes
+>    were "tuned by eye for equal perceived emphasis" — **that tuning cannot have happened, because
+>    no screen exists.** Treat that sentence as an intention, not a record.
+>
+> **The cheap test, to run before `packages/design` is built on top of these values:** render three
+> static images using only the tokens — a 365-cell year grid at ~80 % adherence in light, the same
+> in dark, and a Today screen with 8 of 9 complete. No app, no framework; a script that emits SVG
+> is sufficient. It either settles the highest-risk decision in the system or moves ember while
+> moving it is still free. **Do the dark one first.**
+
 **Not verified — needs checking at implementation:**
 
 - **That `next/font/google` exposes the `wdth` axis for Archivo and the `opsz` axis for Literata**
@@ -191,8 +219,29 @@ Stated plainly, because these documents will be used to build real software.
 **Verified:**
 
 - **Every colour measurement** in [`design.md`](./design.md) §3, §4 and §15 — computed as described
-  above, reproducible, and reported including the places where a stricter-than-required test does
-  not pass ([`design.md`](./design.md) §3.4).
+  above, reproducible, and reported including the places where the distinctiveness test does not
+  clear 18 ([`design.md`](./design.md) §3.4).
+- **The chart ramps** in [`data-visualization.md`](./data-visualization.md) §4.5 — both themes,
+  found by constrained search and verified for monotonic L\*, the 3 : 1 non-text floor, the
+  subtlety ceiling, and adjacent-series separation under all three dichromacies.
+- **The day cell's facet geometry** ([`design.md`](./design.md) §5.1.1) — area loss, chamfer
+  resolution at all four rendered sizes, and the fill's top-edge behaviour at every fraction.
+- **The four state/modifier collisions** ([`design.md`](./design.md) §5.2.1), including the
+  `--frozen-ring` token that resolves the `FROZEN`-over-fill case in both themes.
+
+**Corrected in this revision — recorded so the changes are auditable:**
+
+| Was | Now |
+|---|---|
+| `--chart-1…6` aliased the accent family; only the light L\* ladder published | A **dedicated ramp per theme**. The dark aliases were non-monotonic and collapsed to ΔE **4.09** under deuteranopia; the new worst case is **8.82** ([`data-visualization.md`](./data-visualization.md) §4.5) |
+| `--chart-*` used everywhere but **emitted nowhere** — an S1 blocker | Emitted in `color.ts`, the generated CSS, and the `@theme` bridge ([`design-tokens.md`](./design-tokens.md) §1.1, §2) |
+| The day cell was a plain rounded square | **The facet** — the grain motif at cell scale ([`design.md`](./design.md) §5.1.1) |
+| 7 of 28 state/modifier combinations collided or were undefined | All resolved normatively ([`design.md`](./design.md) §5.2.1) |
+| `--surface-raised` contrast published as 1.10 / 1.24 | Corrected to the measured **1.07 / 1.14** ([`design.md`](./design.md) §3.3) |
+| A "ΔE ≥ 18 vs the corresponding accent" gate with no definition of *corresponding* | **Withdrawn.** The all-five minimum table is now the test ([`design.md`](./design.md) §3.4) |
+| "Nothing animates at rest" readable as "nothing needs to feel alive" | The **liveness contract** ([`motion.md`](./motion.md) §1.1) |
+| Grid intensity divided by **the maximum count observed over the visible range** — so a 3-of-5 day read as perfect, and one bulk backfill permanently deflated the year | Divided by **the day's own obligation** ([`design.md`](./design.md) §3.7.1). The inherited formula is untouched; only the denominator's definition changed. `H-49` required this and the old reading satisfied neither of its clauses |
+| Three grid scopes — Month, Year, Rolling | **Four.** A **Week** scope, specified as a matrix of 7 day columns × one row per entity, answering *which habit* rather than *which day* ([`UI-UX.md`](./UI-UX.md) §6.1.1) |
 - **The `@shadcn/chart` / `FE-03` conflict** — confirmed by inspecting the live registry source,
   not assumed. The required modification is in
   [`data-visualization.md`](./data-visualization.md) §3.1.

@@ -66,6 +66,46 @@ There is a sixth constraint, and it is Anneal's own:
    directly from the identity thesis ([`design.md`](./design.md) §1), and it is also what buys the
    frame budget in §11.1: an idle Anneal screen costs zero compositing work.
 
+### 1.1 What constraint 6 does *not* mean — the liveness contract
+
+Constraint 6 is a rule about **idle frames**, not a rule about how much life the interface has. It
+is the single most misreadable line in this document, and misreading it produces a dead product:
+an interface where nothing moves at rest *and* nothing moves interestingly on contact is not calm,
+it is inert. The reference model buys its aliveness with a 24-second drifting aura that repaints
+forever; **Anneal has to buy the same aliveness on contact instead, and therefore has to spend
+more there, not less.**
+
+The trade, stated as a budget:
+
+| | Reference model | Anneal |
+|---|---|---|
+| Life at rest | Ambient — 3 drifting layers, permanent cost | **None.** Zero frames idle |
+| Life on contact | Modest — the surface was already moving | **Richer, and it has to be.** Every touched element responds with material behaviour, not just a state swap |
+
+**The liveness contract — three obligations that pay for the stillness:**
+
+1. **Every interactive element has a physical response, not a colour change.** A press that only
+   swaps a token is a dead press. Scale, translate, or settle — always via a spring from §4, always
+   interruptible. A state change with no motion is permitted **only** where §5.5 says so (tooltips,
+   pointer-tracked readouts).
+2. **The response is proportional to the weight of the action.** A nav tap is 80 ms and barely
+   moves. A log is the fill rise — the product's signature moment and its most-repeated one, so it
+   gets the most carefully tuned spring in the vocabulary. A milestone is the one expressive
+   moment (§7.1). **Anneal escalates by rarity, never by importance-as-asserted-by-the-designer.**
+3. **The grain field is the only static surface that must still read as material.** It carries the
+   whole material story when nothing is moving, and at the opacity specified in
+   [`design.md`](./design.md) §10.1 it is close to the threshold of perception on a mid-tier
+   Android in daylight. **This is a known risk and it is the first thing to check against a real
+   screen** — see [`README.md`](./README.md) § What has not been verified. If it does not read,
+   the correct fix is opacity and scale, never animation.
+
+> **The honest position.** Removing three animated surfaces is a defensible trade — it is cheaper,
+> it ports to React Native, and it fits the thesis. But **an absence is not automatically a
+> decision.** Stillness only reads as *composure* if what happens on contact is unusually good; if
+> the contact response is ordinary, the same stillness reads as *flat*. This document's job from
+> §4 onward is to make the contact response good enough to carry that weight, and whether it
+> succeeds is a question no specification can answer — only a rendered screen can.
+
 ---
 
 ## 2. Library

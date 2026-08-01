@@ -523,16 +523,53 @@ primitive at every scale** — which is what makes the rest of this section poss
 
 | View | Geometry |
 |---|---|
+| **Week** | A **matrix**, not a heatmap — 7 day columns × one row per entity in scope, plus a composite summary row. Cells at `28px`, `gap-1`, weekday header row, leading label column `flex-1 min-w-0 truncate` |
 | **Month** | 7 columns, week start per `H-18`. Cells at `18px`, `gap-y-1`, weekday header row |
 | **Year** | 12 month blocks, each a 7-column mini-grid at `8px`, `gap-[2px]`. 2-up at 320 px, 4-up at `md`, 6-up at `xl`, 12-up at `3xl` |
 | **Rolling 53 weeks** | 53 × 7 strip. Cell `clamp(6px, …, 14px)`. **Scrolls inside its own container**, anchored to today. The page never scrolls horizontally |
+
+#### 6.1.1 Week and Month are different pictures, on purpose
+
+A week view that is merely a month view with fewer cells earns nothing — seven cells in a row
+answers no question the month does not already answer better. **The two differ in what a cell
+*is*:**
+
+| | A cell is | Reads as | Answers |
+|---|---|---|---|
+| **Month** | one **day**, aggregated across everything in scope | a heatmap | *"how did my days go?"* |
+| **Week** | one **(entity, day)** pair | a matrix | *"which habit carried the week, and which one is slipping?"* |
+
+Month can only say a Tuesday was pale. **Week says *which* habit made it pale**, without the peek
+and without leaving the surface. That is the whole reason it exists, and it is why it is a matrix.
+
+Three things follow from the 28 px cell, and each of them is unavailable at month scale:
+
+- **The full mark alphabet renders at fidelity** ([`design.md`](./design.md) §5.2). At `18px` the
+  `FROZEN` inset ring and the *imported* corner notch are already tight; at `8px` §5.2.1 drops them
+  entirely. At `28px` every state and all four modifiers draw as specified, so Week is the
+  reference rendering of the alphabet and the natural surface for the greyscale audit
+  ([`design.md`](./design.md) §15.3 gate 1).
+- **Lane splitting is unnecessary in entity rows and correct in the summary row.** §6.5 splits a
+  composite cell into per-module lanes at `≥ 16px`. An entity row is already one entity, so its
+  cells never split; the composite summary row is `28px` and therefore **always** shows its lanes.
+  Week is the only scope where the composite is legible as a composite without a peek.
+- **A `TIMES_PER_WEEK` period band is exactly one row wide** (§6.4). In Week scope the evaluation
+  period *is* the view, so the band spans the row edge to edge with its `N` notch in plain sight —
+  the clearest rendering of `H-17` semantics anywhere in the product.
+
+**Week is not the default.** `IA-01` lands the user on Today; the grid opens at Month, because the
+month is the scope the streak and adherence numbers are quoted against. Week is one tap from there
+(§6.6).
 
 **Quantity is the fill; state is the mark.** The two channels never overlap
 ([`design.md`](./design.md) §5.1):
 
 ```ts
 // The formula is INHERITED VERBATIM. Only the interpolation space is Anneal's.
-intensity = n === 0 ? 0 : Math.min(1, 0.25 + (n / maxCount) * 0.75);
+// n and due are defined in design.md §3.7.1 — `due` is what was SCHEDULED AND LIVE
+// that day, never "the most ever done in the visible range". NOT_SCHEDULED, PAUSED,
+// FROZEN and SKIPPED are excluded from `due`; a skip must never darken a cell.
+intensity = due === 0 || n === 0 ? 0 : Math.min(1, 0.25 + (n / due) * 0.75);
 
 backgroundColor = n === 0
   ? "var(--border)"                                    // the well
@@ -659,8 +696,16 @@ A segmented pill matching the dock silhouette:
 Selecting a module reveals a second row: a searchable entity chip for per-habit / per-subject scope
 (`V-15`). At 320 px both rows use `.rail`, with the §9.4 back-gesture guard.
 
-`Month ▾` becomes a three-way segmented control at ≥ 480 px; below that it cycles. Transitions
-between views **crossfade** — they never morph ([`motion.md`](./motion.md) §5.6).
+The view control is a **four-way** segmented control — Week · Month · Year · Rolling — inline at
+≥ 480 px. **Below 480 px it uses `.rail`, not cycling.** Four views behind a cycling button costs up
+to three taps to reach the fourth, which spends the whole `ZF` interaction budget on changing a
+view; the rail keeps every scope **one tap at every width**, and it is the same answer §3.4 already
+gives for the dock's seven nav targets. The §9.4 back-gesture guard applies here too.
+
+Transitions between views **crossfade** — they never morph ([`motion.md`](./motion.md) §5.6).
+Week ⇄ Month is the one pair a reader will flip between repeatedly to compare *which habit* against
+*which day*, so the crossfade holds the day columns in place: both views are 7-column and
+`H-18`-aligned, and the columns must not reflow between them.
 
 ### 6.7 The peek — the deliberate enhancement
 

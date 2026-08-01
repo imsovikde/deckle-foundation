@@ -101,7 +101,7 @@ ideas bolted together. And the celadon gives the state vocabulary a genuinely no
 **Rejected — Ember in ash.** The reference model's cream pulled toward stone, with one deep ember
 signal darker and more restrained than its primary (measured `L* 62.2, C* 79.3, h 56.2`). Rejected
 on measurement: to
-clear the ΔE2000 ≥ 18 accent floor *and* stay under the subtlety ceiling, the ember had to move to
+read as meaningfully distinct from the reference ramp *and* stay under the subtlety ceiling, the ember had to move to
 h ≈ 28–30 and drop below L\* 48 — at which point it **is** the oxide of the chosen direction. The
 direction was not wrong; it converged on B and B states the idea more honestly. Its ground
 treatment (cream pulled toward stone rather than kept buttery) was kept and is visible in
@@ -158,6 +158,8 @@ first-run and recovery states ([`UI-UX.md`](./UI-UX.md) §11).
 | Ten new entity swatches | **5.3× better** minimum separation under deuteranopia and **4.8×** under protanopia (§4.1) |
 | One static motif replacing three animated ones | Zero compositing cost at rest, one fewer web-only primitive to bridge to React Native, and a reduced-motion path that is nearly a no-op (§2.2) |
 | A single day-cell primitive at every scale | The composite grid (`V-15`), period-scoped schedules (`H-17`) and the state vocabulary all become expressible in one shape (§5) |
+| **The facet** — the day cell as a chamfered polygon rather than a rounded square (§5.1.1) | The motif and the cell become **one geometric idea at two scales**, so the material reads instead of living only in a 4.5 %-opacity background. A 7-column grid of facets produces an emergent diagonal grain across the month. **This is the element intended to make Anneal recognisable in a cropped screenshot** — the single largest identity gap in the previous revision |
+| A dedicated six-stop chart ramp per theme ([`data-visualization.md`](./data-visualization.md) §4.5) | Adjacent-series separation under deuteranopia goes from **4.09** (the accent family reused, dark) to **13.56**; the ramp is monotonic in L\* in both themes, so the greyscale audit passes by construction rather than by assertion |
 | A width-axis UI sans | Text narrows instead of truncating at ≤ 360 px (§6.1) |
 | OKLab interpolation for the inherited intensity formula | A perceptually even quantity ramp in **both** themes; the naïve interpolation collapses the dark theme's top two buckets to ΔE 3.37 (§3.7) |
 
@@ -301,7 +303,7 @@ side by side without being a different product category.
 |---|---|---|---|---|---|---|---|
 | `--background` | `#f3e7e0` | 92.4 | 5.6 | 59.3 | **5.67** | — | App ground — warm clay slip |
 | `--surface` | `#fef7f0` | 97.6 | 4.3 | 74.7 | **4.34** | — | Cards, sheets, dock, popovers |
-| `--surface-raised` | `#f9efe6` | 95.0 | 5.8 | 71.6 | **4.78** | 1.10 | Hover fill, nested rows, active segment |
+| `--surface-raised` | `#f9efe6` | 95.0 | 5.8 | 71.6 | **4.78** | 1.07 | Hover fill, nested rows, active segment |
 | `--border` | `#e3d4cb` | 85.9 | 7.3 | 59.9 | **6.31** | 1.36 | Default hairline; **the day-cell well** (§5) |
 | `--border-strong` | `#d2bdb0` | 78.0 | 10.7 | 60.2 | **9.03** | 1.70 | Emphasised edge, dashed states |
 | `--foreground` | `#2d2623` | 15.8 | 4.1 | 50.4 | **6.31** | **14.00 : 1** | Primary text, icons |
@@ -316,7 +318,7 @@ side by side without being a different product category.
 |---|---|---|---|---|---|---|---|
 | `--background` | `#1d1713` | 8.3 | 4.3 | 59.6 | **5.59** | — | App ground — warm charcoal |
 | `--surface` | `#28211e` | 13.4 | 4.2 | 50.3 | **6.75** | — | Cards, sheets, dock, popovers |
-| `--surface-raised` | `#322b27` | 18.2 | 4.5 | 57.8 | **7.89** | 1.24 | Hover fill, nested rows |
+| `--surface-raised` | `#322b27` | 18.2 | 4.5 | 57.8 | **7.89** | 1.14 | Hover fill, nested rows |
 | `--border` | `#443c37` | 26.0 | 5.0 | 60.4 | **10.26** | 1.47 | Default hairline; the day-cell well |
 | `--border-strong` | `#5b504b` | 34.9 | 5.9 | 52.0 | **12.90** | 2.03 | Emphasised edge |
 | `--foreground` | `#f0eae3` | 93.0 | 4.2 | 78.8 | **5.23** | **13.26 : 1** | Primary text, icons |
@@ -368,27 +370,44 @@ a muted celadon counterweight reserved for a single semantic role. That architec
 pigment plus one counterweight* — is deliberately not the reference model's, which is five
 distinct colours swept across 108° of hue.
 
-The floor is **ΔE2000 ≥ 18** from the corresponding accent in the reference model's ramp.
+> **Correction — the "ΔE ≥ 18 from the corresponding accent" gate is withdrawn.** An earlier
+> revision stated a floor of ΔE2000 ≥ 18 from *the corresponding accent* in the reference model's
+> ramp, and published a per-member figure against it. **That gate was not well defined:**
+> "corresponding" was never specified, and the published figures are only reproducible under a
+> pairing (ember→orange, forge→amber, clay→pink, slip→blush, celadon→lilac) that is neither by
+> role, nor by hue proximity, nor monotonic — it is the pairing that clears the floor. A gate whose
+> mapping is chosen after the fact does not constrain anything.
+>
+> **The honest test is the strict one, and it is the table below** — minimum ΔE2000 against **all
+> five** of the reference model's accents, which is what "is this a different colour from that
+> product's" actually means. It is reported in full, including the five members that fall short of
+> 18. Distinctiveness is argued in the paragraph following it, on grounds that do survive scrutiny:
+> hue anchor, chroma ceiling, family architecture, and role assignment.
 
 #### Light
 
-| Token | Hex | L\* | C\* | h° | ΔE2000 | Role |
-|---|---|---|---|---|---|---|
-| `--accent-ember` | `#b34242` | 44.1 | **52.1** | **28.2** | **26.46** | **The primary signal.** Streak, today, active nav, due, every grid fill |
-| `--accent-forge` | `#82312e` | 32.1 | 40.1 | 30.0 | **47.99** | The deep member. Strokes, the darkest chart stop, emphasis hairlines |
-| `--accent-clay` | `#c17967` | 58.0 | 33.9 | 39.7 | **18.58** | Secondary warm. Second chart series, `PARTIAL` reinforcement |
-| `--accent-slip` | `#da9d82` | 69.9 | 30.2 | 50.1 | **19.15** | Light warm. Washes, tints, third chart series |
-| `--accent-celadon` | `#a9cec5` | 80.0 | 14.0 | 178.3 | **26.67** | **The counterweight.** `FROZEN` / `PAUSED` / held-and-protected, and nothing else |
+| Token | Hex | L\* | C\* | h° | Role |
+|---|---|---|---|---|---|
+| `--accent-ember` | `#b34242` | 44.1 | **52.1** | **28.2** | **The primary signal.** Streak, today, active nav, due, every grid fill |
+| `--accent-forge` | `#82312e` | 32.1 | 40.1 | 30.0 | The deep member. Strokes, emphasis hairlines |
+| `--accent-clay` | `#c17967` | 58.0 | 33.9 | 39.7 | Secondary warm. `PARTIAL` reinforcement |
+| `--accent-slip` | `#da9d82` | 69.9 | 30.2 | 50.1 | Light warm. Washes, tints, `::selection` |
+| `--accent-celadon` | `#a9cec5` | 80.0 | 14.0 | 178.3 | **The counterweight.** `FROZEN` / `PAUSED` / held-and-protected, and nothing else |
+
+**The accent family is no longer the chart palette.** Charts draw from a dedicated `--chart-1…6`
+ramp ([`data-visualization.md`](./data-visualization.md) §4.5) — this family is authored for
+*signal*, where one member is on screen at a time, and it does not survive being asked to show six
+series simultaneously in the dark theme.
 
 #### Dark — authored independently, not derived
 
-| Token | Hex | L\* | C\* | h° | ΔE2000 | Role |
-|---|---|---|---|---|---|---|
-| `--accent-ember` | `#e48f87` | 67.9 | 36.0 | 29.7 | **21.63** | The primary signal |
-| `--accent-forge` | `#a75e55` | 48.1 | 34.0 | 32.4 | **24.52** | The deep member |
-| `--accent-clay` | `#e6a795` | 74.0 | 27.9 | 41.5 | **24.82** | Secondary warm |
-| `--accent-slip` | `#ebc4b2` | 82.0 | 18.1 | 51.9 | **18.88** | Light warm |
-| `--accent-celadon` | `#bbd8d0` | 84.1 | 11.2 | 176.4 | **28.52** | The counterweight |
+| Token | Hex | L\* | C\* | h° | Role |
+|---|---|---|---|---|---|
+| `--accent-ember` | `#e48f87` | 67.9 | 36.0 | 29.7 | The primary signal |
+| `--accent-forge` | `#a75e55` | 48.1 | 34.0 | 32.4 | The deep member |
+| `--accent-clay` | `#e6a795` | 74.0 | 27.9 | 41.5 | Secondary warm |
+| `--accent-slip` | `#ebc4b2` | 82.0 | 18.1 | 51.9 | Light warm |
+| `--accent-celadon` | `#bbd8d0` | 84.1 | 11.2 | 176.4 | The counterweight |
 
 **The derivation rule for dark, stated as required.** The reference model's dark accents are its
 light accents darkened — its primary goes `L* 62.2 → 55.4` with hue essentially unchanged
@@ -413,11 +432,11 @@ numeric relationships — which is why the ratios between members differ between
 **Anneal is quieter than the reference model, in every measurable direction.** Its whole ramp
 carries less chroma than that model's primary alone.
 
-#### Honest reporting: the stricter test Anneal does not fully pass
+#### The distinctiveness test, in full
 
-The specified floor is ΔE2000 ≥ 18 from the **corresponding** accent, and every member clears it
-in both themes. A stricter test that was not required — minimum ΔE2000 against **all five** of the
-reference model's accents — is reported here rather than omitted:
+This is now **the** test, not a supplementary one: minimum ΔE2000 from each Anneal accent to **all
+five** of the reference model's accents. Five of the ten members fall below 18, and that is
+reported rather than omitted:
 
 | | Light: min ΔE (vs) | Dark: min ΔE (vs) |
 |---|---|---|
@@ -449,8 +468,14 @@ Not family members. Derived from the family for one specific job each.
 | `--accent-ink` | `#943434` | **7.06 : 1** on `--surface`, 6.18 on `--background` | `#f1aa9e` | **8.28 : 1** on `--surface`, 9.28 on `--background` | **Accent used as text.** Raw `--accent-ember` measures 5.24 : 1 as a *mark*, which passes non-text contrast, but accent-coloured text uses this token instead so it clears AA with margin at 11–12 px |
 | `--accent-on` | `#fcf5f1` | **5.16 : 1** over `--accent-ember` | `#1d1713` | **7.24 : 1** over `--accent-ember` | **Ink that sits on top of an accent fill.** Note the polarity inverts between themes: light text on a dark ember, dark text on a light ember |
 
+| `--frozen-ring` | `#a4c8bf` | **3.07 : 1** over `--accent-ember` | `#16362f` | **5.35 : 1** over `--accent-ember` | **The `FROZEN` inset ring, drawn over a fill.** Keeps the celadon hue (h 177.8 / 176.7) so it still reads as the "held / protected" member, but its lightness inverts per theme like `--accent-on`. Exists because `--accent-celadon` measures only **1.61 : 1** on the dark ember fill — see §5.2.1 |
+
 **`--accent-forge` is never text in the dark theme.** It measures `3.30 : 1` on the dark surface —
 fine for a mark, short of AA for prose. Use `--accent-ink`.
+
+**`--frozen-ring` is only ever drawn over an accent fill.** On an unfilled well it measures
+1.2–1.7 : 1 against every ground and would be invisible — which is correct, because on an unfilled
+well `FROZEN` is carried by the celadon well-tint instead. One token, one job (§5.2.1).
 
 ### 3.6 Colour coverage — the ratio that matters more than any hex
 
@@ -480,6 +505,57 @@ The intensity formula is **inherited verbatim** and must not be touched:
 ```
 intensity = n === 0 ? 0 : min(1, 0.25 + (n / max) × 0.75)
 ```
+
+#### 3.7.1 What `n` and `max` mean — corrected 2026-07-31
+
+**The formula is untouched. What changed is the definition of its denominator**, which the earlier
+revision left as "the maximum count observed over the visible range". That reading is
+self-referential, and it makes the grid misreport in two directions:
+
+- A user with **five** habits who never exceeds three in a day gets `max = 3`, so a **3-of-5 day
+  renders at full intensity** — the grid calls a 60 % day perfect.
+- One bulk backfill of ten completions sets `max = 10` for the whole range, **permanently deflating
+  every honest day around it.** The picture changes retroactively because of an unrelated day.
+
+Both are false statements about the user's behaviour, which is the defect class §5.3 rule 3 and
+`V-35` exist to prevent. `H-49` already required the fix — *"weighting is normalised so that
+tracking more habits does not inflate the score, and each module's contribution is capped per
+day"* — and a denominator of "most you ever did" satisfies neither clause.
+
+**The denominator is the day's own obligation:**
+
+```
+n    = credited completions for that logical day, in scope
+       COMPLETE counts 1 · PARTIAL counts its achieved fraction · everything else counts 0
+
+max  = occurrences SCHEDULED AND LIVE for that logical day, in scope
+       excluded, because none of them is an obligation the user failed:
+         NOT_SCHEDULED   the day carried no obligation at all (§5.2)
+         PAUSED          no live obligation — §5.2.1's rule, applied to arithmetic
+         FROZEN          the day was protected, not failed (§5.4)
+         SKIPPED         a deliberate legitimate choice, never a shortfall (§5.4)
+       included: COMPLETE · PARTIAL · PENDING · MISSED · SLIP
+
+max === 0  →  intensity 0. A day with no live obligation has no fraction to report;
+              it is NOT_SCHEDULED, and §5.3 rule 3 forbids rendering it like MISSED.
+```
+
+**This is what makes the grid precise.** `n / max` is now literally *completions ÷ what was due*,
+so a 5-of-5 day and a 20-of-20 day both read full — which is exactly `H-49`'s "tracking more habits
+does not inflate the score" — and a 3-of-5 day reads at `0.25 + 0.6 × 0.75 = 0.70`, distinguishable
+from both. **`min(1, …)` is the per-module cap `H-49` asks for**, and it is already in the inherited
+formula; nothing was added to get it.
+
+**The tone rules are load-bearing here, not decorative.** Excluding `SKIPPED` and `FROZEN` from the
+denominator is the arithmetic consequence of §5.4: if a skip lowered the day's intensity, the grid
+would punish a legitimate choice in the one channel the user reads at a glance, and `H-34` / `F-01`
+bind hardest exactly there. A frozen day likewise renders as protected, not as a hole in the year.
+
+> **This changes an input, not the formula.** `min(1, 0.25 + (n / max) × 0.75)` is unaltered and
+> stays out of scope for design change control (§16). What `n` and `max` are *counted from* is a
+> product rule (`H-49`, `V-36`, `V-37`), and it is specified here so that both platforms and every
+> chart compute the same number. Composite scope is §5.5; period-scoped habits do not use this
+> denominator at all — they use bands ([`UI-UX.md`](./UI-UX.md) §6.4), per `V-36`.
 
 What Anneal changes is the **colour space the interpolation happens in** — a different decision
 from the formula, and one the reference model left implicit:
@@ -658,10 +734,10 @@ independent channels.**
 
 ### 5.1 The day cell
 
-One primitive, at every scale. A fixed-size rounded square — the **well** — with a fill inside it.
+One primitive, at every scale: the **well** — a fixed-size **facet** (§5.1.1) — with a fill inside it.
 
 ```
-well      a rounded rect, radius 3px at 18px+ / 2px below
+well      THE FACET — a chamfered rounded rect, not a plain rounded square (§5.1.1)
           fill: var(--border)      stroke: none
           the well is ALWAYS drawn, so an empty day is a shape, not an absence
 fill      grows from the baseline inside the well
@@ -671,6 +747,66 @@ sizes     28px  Today row action zone / habit detail
           10px  the 14-day micro-strip on a Today row
            8px  year grid (365 cells)
 ```
+
+#### 5.1.1 The facet — the signature form
+
+**The cell is not a rounded square. It is a grain.**
+
+A rounded square is the most common form in interface design and it carries no identity — a grid
+of them is legible, correct, and anonymous. Anneal's motif is **recrystallised grain** (§2.1), and
+a grain in annealed metal is a **polygon**. The day cell is therefore the motif at cell scale:
+
+```
+The facet: a 6-sided form on the 24×24 viewBox — a square with TWO opposing
+corners chamfered, top-left and bottom-right.
+
+  path  M5.5,1.5  L22.5,1.5  L22.5,18.5  L18.5,22.5  L1.5,22.5  L1.5,5.5  Z
+        chamfer c = 4 viewBox units      remaining corners: rx 3 (rx 2 below 18px)
+
+        ┌──────────╱          the chamfer runs top-left ↘ bottom-right,
+        │          │          which is the SAME diagonal the grain-field's
+        │          │          boundary network favours. The cell is a
+        ╱──────────┘          fragment of the ground, not a widget on it.
+```
+
+**Why this specific form, and why it is not arbitrary:**
+
+- **It is the motif, not a decoration of it.** The grain field (§2.1, §10.1) and the day cell are
+  the same geometric idea at two scales. That is what makes the material read as *one* material —
+  the single largest gap in the previous revision, where the motif lived only in a 4.5 %-opacity
+  background nobody would consciously see.
+- **The asymmetry is the recognition.** A symmetric chamfer (all four corners) is an octagon, which
+  reads as a generic "stop" or "badge" shape. Two opposing corners give the form a **diagonal
+  axis**, and a 7-column grid of them produces a faint diagonal texture across the month — the
+  grain structure, emergent from the data rather than drawn on top of it. **This is the element
+  intended to make Anneal recognisable in a cropped screenshot.**
+- **It costs nothing.** Measured: the chamfer removes **3.6 %** of the well's area at `c = 4`
+  (425 of 441 square units), so fill fractions, the quantity ramp and every contrast figure in
+  §15.1 are unaffected — the fill is clipped to the facet, and the ramp's measured ΔE values are
+  properties of the *colours*, not the outline.
+- **It preserves the fill rule.** Computed at every fill fraction: the fill's top edge stays a
+  **clean horizontal** at 0.25 / 0.50 / 0.75 / 1.00, because the bottom-right chamfer occupies only
+  the lowest 4 units and the fill's leading edge is above it at every meaningful value. `PARTIAL`'s
+  silhouette is still a flat line against the well, exactly as §5.2 requires.
+
+**Scaling — measured, because a chamfer that cannot resolve is just a rounded corner:**
+
+| Rendered size | Chamfer at `c = 4` | Behaviour |
+|---|---|---|
+| 28 px | **4.67 px** | Full facet, `rx 3` |
+| 18 px | **3.00 px** | Full facet, `rx 3` |
+| 10 px | **1.67 px** | Full facet, `rx 2`. Resolves |
+| 8 px | 1.33 px | **Chamfer holds at `c = 4`, `rx` drops to 1.** Below `c = 4` it aliases into the corner radius and is not drawn |
+
+**The `c = 4` chamfer is a floor, not a default** — it is the smallest value that still resolves at
+the 8 px year grid, which is the size the whole primitive was designed around (§5.1). Do not
+express the chamfer as a percentage; it is a fixed viewBox constant so the form stays *the same
+form* at every scale rather than becoming proportionally softer as cells shrink.
+
+> **The progress disc keeps its circle.** `.accent-disc` (§10.3) is the one place the facet does
+> not apply — it is a *rate* readout, not a day, and a faceted disc in the dock would read as a
+> broken circle. The primitives still agree on fill mechanics; they differ in outline because they
+> answer different questions.
 
 Two channels, and **they are never used at the same time**:
 
@@ -704,12 +840,34 @@ Shape carries the meaning. Colour is redundant reinforcement, always.
 
 Four modifiers, each composing with any state above:
 
-| Modifier | Shape | Colour |
+| Modifier | Shape | Colour | Channel it occupies |
+|---|---|---|---|
+| `TODAY` | **A 1 px ring OUTSIDE the well**, offset 2 px — a halo, never a bar across the top | `--accent-ember` | Outside the well |
+| `FROZEN` (`H-41`) | **A 1 px inset ring**, 2 px in from the well's edge | `--accent-celadon` | Inset ring + well fill |
+| `PAUSED` (`H-45`) | **The well's own stroke becomes dashed**, `stroke-dasharray: 2 2` | `--border-strong` | The well's stroke |
+| *Imported* (`V-33`) | **A 3 px notch at the top-RIGHT corner** | the well shows through | Top-right corner |
+
+#### 5.2.1 Composition — the four collisions, resolved
+
+The seven states and four modifiers are composable, but **they are not freely composable**: four
+pairings put two marks in the same channel, and one is undefined. Left unspecified, each is a place
+an implementer must guess. Resolved here, normatively.
+
+| Collision | Why it collides | **Resolution** |
 |---|---|---|
-| `TODAY` | **A 1 px ring OUTSIDE the well**, offset 2 px — a halo, never a bar across the top | `--accent-ember` |
-| `FROZEN` (`H-41`) | **A 1 px inset ring**, 2 px in from the well's edge | `--accent-celadon` fill behind it |
-| `PAUSED` (`H-45`) | **The well's ring becomes dashed**, `stroke-dasharray: 2 2` | `--border-strong` |
-| *Imported* (`V-33`) | **A 3 px notch at the top-right corner** | the well shows through |
+| `PENDING` + `PAUSED` | Both write the **well's stroke** — `PENDING` at full strength, `PAUSED` dashed. One silently overwrites the other | **`PAUSED` wins the stroke; `PENDING` is not drawn.** A paused habit has no live obligation, so `PENDING` is semantically vacuous here — the dashed stroke already says "not currently running". No information is lost |
+| `FROZEN` + `COMPLETE` / `PARTIAL` / `SLIP` | `FROZEN` tints the **well fill** celadon, but on a filled day the well is covered by the ember fill — the celadon is invisible exactly when the day succeeded | **The inset ring is drawn *over the fill* in a dedicated `--frozen-ring` token (§3.5), the one deliberate exception to §5.3 rule 1.** `--accent-celadon` itself cannot do this job: measured on the ember fill it is **3.26 : 1** light but **1.61 : 1** dark, so it fails `1.4.11` in exactly one theme. `--frozen-ring` measures **3.07 : 1** light and **5.35 : 1** dark, and is separated from the fill by **33.8 / 47.8 L\***, so it also survives greyscale. On *unfilled* states the celadon well-tint still applies and the ring is not needed |
+| `NOT_SCHEDULED` + `FROZEN` / `PAUSED` | `NOT_SCHEDULED` has **no well**; both modifiers operate on the well. Undefined | **Neither modifier renders. `NOT_SCHEDULED` absorbs both.** A day that carried no obligation cannot be frozen or paused — there was nothing to protect or suspend. If the data says otherwise, the data is wrong and `NOT_SCHEDULED` is the honest render |
+| `SLIP` + *imported* | Both cut the **top edge** — `SLIP` a centred notch, *imported* a top-right corner notch | **Both are drawn; they do not overlap.** `SLIP`'s notch is centred (viewBox x 9→15) and *imported*'s is the corner (x 21→22.5). Verified disjoint. This is why *imported* was specified at the corner rather than as a top-edge mark |
+
+**The rule these four share:** when two marks want one channel, **the modifier that describes the
+day's obligation wins over the one that describes its outcome**, because obligation is the
+precondition for reading the outcome at all. `PAUSED` beats `PENDING`; `NOT_SCHEDULED` beats
+everything.
+
+**At 8 px** ([`design-tokens.md`](./design-tokens.md) §7.1) `FROZEN` degrades to a 1 px inset on the
+well's stroke and *imported* is not drawn — so the only surviving collision at year scale is
+`PENDING` + `PAUSED`, resolved above. **`NOT_SCHEDULED` is never dropped at any size.**
 
 ### 5.3 The three rules that make the alphabet hold
 
@@ -751,13 +909,19 @@ In combined mode a cell aggregates habits + tasks + study for one day (`V-15`). 
 composition rule:
 
 ```
-per module:   s_m = n_m === 0 ? 0 : min(1, 0.25 + (n_m / max_m) × 0.75)    // max_m is that module's own max
+per module:   s_m = n_m === 0 ? 0 : min(1, 0.25 + (n_m / max_m) × 0.75)
 combined:     Σ s_m / |active|          // active = modules the user actually uses
 ```
 
+`n_m` and `max_m` carry §3.7.1's definitions, **scoped to that module for that day**: `max_m` is
+what module *m* had scheduled and live on that day, not what it once peaked at. A module whose
+`max_m` is 0 that day carried no obligation and is **not** in `|active|` — it is excluded from the
+divisor rather than averaged in as a zero, which is the same reasoning as excluding an unused
+module below.
+
 **Normalise per module, then average with equal weight.** A user with 20 habits and 2 tasks must
 not have tasks drowned; a user with no study module must not be penalised for a permanently-zero
-third series. `max_m` is scoped to the module, not the whole dataset.
+third series. `max_m` is scoped to the module and to the day, not to the whole dataset.
 
 At cell sizes ≥ 16 px the cell also **splits into one thin lane per active module**, each filled
 to its own `s_m`, so the composite is legible *as* a composite. Below 16 px lanes collapse and only
@@ -1093,16 +1257,20 @@ the same mechanism `.grain-field` uses, which is why the motif costs no new tech
 
 ### 11.3 The wordmark and mark are provisional
 
-`assets/brand/logo-light.svg`, `logo-dark.svg` and `mark.svg` exist and are referenced from
-`README.md`. **They are provisional and will be replaced.** Nothing in this design system encodes
-their shape, proportions or colours, and nothing may: a future replacement must be a **file swap,
-not a refactor.**
+**Withdrawn 2026-07-31 — Anneal currently has no mark, and that is the correct state.**
+`assets/brand/logo-light.svg`, `logo-dark.svg` and `mark.svg` have been **deleted from the
+repository**. They carried baked hexes from an unrelated palette (`#EA580C` → `#0D9488`, a generic
+orange-to-teal gradient) that appears nowhere in §3 and contradicted the identity thesis in §1.
+Keeping a placeholder that actively fights the colour system is worse than shipping none.
 
-Two rules follow. **Brand colour resolves through tokens, never through the SVG.** The current
-files carry baked hexes from an unrelated palette; any component that renders the mark must supply
-colour via `currentColor` or a token, so the mark inherits the theme rather than fighting it. And
-**no layout may depend on the current mark's aspect ratio** — reserve a square box and centre
-within it.
+Nothing in this design system encoded their shape, proportions or colours, and nothing may: a
+future mark must be an **addition, not a refactor.**
+
+Two rules bind whatever replaces them. **Brand colour resolves through tokens, never through the
+SVG** — any component that renders the mark supplies colour via `currentColor` or a token, so it
+inherits the theme rather than fighting it, which is precisely what the withdrawn files did. And
+**no layout may depend on a mark's aspect ratio** — reserve a square box and centre within it, so
+that a mark of any proportion drops in without touching a component.
 
 What a future mark must satisfy: legible at **16 px** (favicon), **24 px** (top chrome), **32 px**
 (installed-app icon at 1×) and **512 px** (PWA maskable icon); clear space of **0.25 × the mark's
@@ -1338,3 +1506,13 @@ distinction on a hairline's presence, only on a mark's.
   [`UI-UX.md`](./UI-UX.md), [`data-visualization.md`](./data-visualization.md) and
   [`platform-parity.md`](./platform-parity.md) move together. A token renamed here is renamed in
   all of them, in the same change.
+
+### 16.1 Amendment record
+
+| Date | Change | Files moved together |
+|---|---|---|
+| **2026-07-31** | **The intensity denominator is the day's own obligation**, not the maximum observed over the visible range (§3.7.1). The inherited formula `min(1, 0.25 + (n / due) × 0.75)` is **unchanged**; only what `n` and `due` are counted from is specified, which is a product rule (`H-49`, `V-36`, `V-37`) rather than a design value. `SKIPPED`, `FROZEN`, `PAUSED` and `NOT_SCHEDULED` are excluded from `due` as the arithmetic consequence of §5.4. `due === 0` returns 0, replacing a `Math.max(1, max)` guard that turned a no-obligation day into a full-intensity one | §3.7.1, §5.5 · `design-tokens.md` §1.2, §8 · `UI-UX.md` §6.1 |
+| **2026-07-31** | **A fourth grid scope, Week**, specified as a *matrix* (7 day columns × one row per entity) rather than a shorter month, so it answers *which entity* rather than *which day*. Reuses the existing `28px` cell — the size ladder stays closed at 28/18/10/8. The view control becomes four-way and uses `.rail` below 480 px so every scope stays one tap | `UI-UX.md` §6.1, §6.1.1, §6.6 · `design-tokens.md` §8 · `roadmap.md` S9 |
+
+**Neither amendment touches a colour, a spring, a radius or the intensity formula**, so no contrast,
+ΔE2000 or CVD figure in §3, §4 or §15 is affected and none needed re-measuring.

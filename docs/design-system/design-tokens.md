@@ -82,6 +82,17 @@ export const color = {
 
     "accent-ink":       "#943434",   // derived: accent used as TEXT
     "accent-on":        "#fcf5f1",   // derived: ink that sits ON an accent fill
+    "frozen-ring":      "#a4c8bf",   // FROZEN inset ring drawn OVER a fill — design.md §5.2.1
+
+    // Chart series — a DEDICATED ramp, not an alias of the accent family.
+    // Monotonic L*, every stop >= 3:1 on --surface, <= 1 cool stop.
+    // Rationale + measured CVD separation: data-visualization.md §4.5.
+    "chart-1":          "#2b2422",   // L* 14.9
+    "chart-2":          "#662405",   // L* 24.0
+    "chart-3":          "#674543",   // L* 33.0
+    "chart-4":          "#8f5430",   // L* 41.8
+    "chart-5":          "#478478",   // L* 50.9  — the single cool stop
+    "chart-6":          "#bc8156",   // L* 59.0  — ceiling: above this, 1.4.11 fails on light
   },
   dark: {
     background:         "#1d1713",
@@ -102,6 +113,16 @@ export const color = {
 
     "accent-ink":       "#f1aa9e",
     "accent-on":        "#1d1713",   // note the polarity inverts: dark ink on a light ember
+    "frozen-ring":      "#16362f",   // polarity inverts too: dark ring on a light ember fill
+
+    // Chart series — authored INDEPENDENTLY for dark, not darkened from light.
+    // Polarity inverts (mid -> light) exactly as accent-on does.
+    "chart-1":          "#a85549",   // L* 46.0
+    "chart-2":          "#6b8a82",   // L* 55.0  — the single cool stop
+    "chart-3":          "#ca8d6a",   // L* 63.9
+    "chart-4":          "#cbaca7",   // L* 72.9
+    "chart-5":          "#ffbd95",   // L* 81.7
+    "chart-6":          "#f0e3d9",   // L* 91.0
   },
 } as const satisfies Record<ThemeName, Record<string, string>>;
 
@@ -115,9 +136,14 @@ export const shadowTint = "0 0 0";
 Web additionally gets the CSS form for the common case; the two must agree.
 
 ```ts
-/** The intensity formula is INHERITED VERBATIM (design.md §3.7). Do not change it. */
-export const intensity = (n: number, max: number) =>
-  n === 0 ? 0 : Math.min(1, 0.25 + (n / Math.max(1, max)) * 0.75);
+/** The intensity formula is INHERITED VERBATIM (design.md §3.7). Do not change it.
+ *  `due` = occurrences SCHEDULED AND LIVE that day (design.md §3.7.1) — NOT the max
+ *  observed over the range. NOT_SCHEDULED / PAUSED / FROZEN / SKIPPED are excluded.
+ *  due === 0 means the day carried no obligation, so it returns 0 — never 1. The
+ *  earlier `Math.max(1, max)` guard silently turned a no-obligation day into a
+ *  full-intensity one, which is the §5.3 rule 3 defect stated as arithmetic. */
+export const intensity = (n: number, due: number) =>
+  due === 0 || n === 0 ? 0 : Math.min(1, 0.25 + (n / due) * 0.75);
 
 /** The interpolation SPACE is Anneal's: OKLab. srgb-linear collapses the dark theme's
  *  top two buckets to ΔE2000 3.37 / 3.75 — below perceptibility. design.md §3.7. */
@@ -184,6 +210,13 @@ it — regenerate it.**
   --color-foreground-weak: var(--foreground-weak);
   --color-foreground-faint: var(--foreground-faint);
   --color-focus: var(--focus);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
 }
 
 /* ------------------------------------------------------------------ */
@@ -224,6 +257,15 @@ it — regenerate it.**
 
   --accent-ink: #943434;
   --accent-on: #fcf5f1;
+  --frozen-ring: #a4c8bf;
+
+  /* Chart series — dedicated ramp. data-visualization.md §4.5 */
+  --chart-1: #2b2422;
+  --chart-2: #662405;
+  --chart-3: #674543;
+  --chart-4: #8f5430;
+  --chart-5: #478478;
+  --chart-6: #bc8156;
 
   --shadow-tint: 0 0 0;
 }
@@ -251,6 +293,15 @@ it — regenerate it.**
 
   --accent-ink: #f1aa9e;
   --accent-on: #1d1713;
+  --frozen-ring: #16362f;
+
+  /* Chart series — authored independently for dark. data-visualization.md §4.5 */
+  --chart-1: #a85549;
+  --chart-2: #6b8a82;
+  --chart-3: #ca8d6a;
+  --chart-4: #cbaca7;
+  --chart-5: #ffbd95;
+  --chart-6: #f0e3d9;
 
   --shadow-tint: 0 0 0;
 }
@@ -715,14 +766,28 @@ Rationale in [`design.md`](./design.md) §5.1.
 
 ```
 viewBox            0 0 24 24, rendered at `size`
-well               rect x=1.5 y=1.5 w=21 h=21
-                   rx = 3 at size >= 18, else 2
+well               THE FACET — design.md §5.1.1. Chamfered on TWO OPPOSING corners
+                   (top-left, bottom-right); the other two keep the corner radius.
+
+                   path M5.5,1.5 L22.5,1.5 L22.5,18.5 L18.5,22.5 L1.5,22.5 L1.5,5.5 Z
+                   chamfer c = 4 viewBox units — a FIXED CONSTANT, never a percentage
+                   rx = 3 at size >= 18 · 2 at 10px · 1 at 8px
                    fill var(--border)         stroke none
-fill               rect x=1.5 w=21, anchored to the well's BASELINE
+
+                   Area = 425 of 441 sq units (96.4%). The 3.6% loss does not affect
+                   fill fractions or any contrast figure — the fill is CLIPPED to the
+                   facet and every ratio in design.md §15.1 is a property of the
+                   colours, not the outline.
+
+fill               rect x=1.5 w=21, anchored to the well's BASELINE, clipPath = the facet
                    h  = 21 * fraction         y = 22.5 - h
-                   rx = same as the well, clipped to it
                    fill: the quantity ramp, or var(--accent-ember) at full
                    entrance: initial { opacity: 0, y: 3 } -> spring.glyph, delay per §5 cap
+
+                   The fill's TOP EDGE stays a clean horizontal at every meaningful
+                   fraction — verified at 0.25 / 0.50 / 0.75 / 1.00 — because the
+                   bottom-right chamfer occupies only the lowest 4 units. PARTIAL's
+                   silhouette is therefore still a flat line (design.md §5.2).
 ```
 
 ### 7.1 The mark alphabet, as geometry
@@ -748,9 +813,14 @@ SLIP            fill fraction = 1, minus a notch:
 
 TODAY           ring OUTSIDE the well: rect x=0 y=0 w=24 h=24 rx=(well.rx + 1.5)
                 stroke var(--accent-ember), width 1, fill none
-FROZEN          inset ring: rect x=4 y=4 w=16 h=16 rx=1.5
-                stroke var(--foreground-weak), width 1, fill none
-                well fill becomes var(--accent-celadon)
+FROZEN          on an UNFILLED well:  well fill becomes var(--accent-celadon)
+                on a FILLED well:     inset ring drawn OVER the fill —
+                                      rect x=4 y=4 w=16 h=16 rx=1.5
+                                      stroke var(--frozen-ring), width 1, fill none
+                The ring is the ONE sanctioned exception to "never a stroke over a
+                fill": --frozen-ring measures 3.07:1 light / 5.35:1 dark on the ember
+                fill, where --accent-celadon measures only 1.61:1 in dark.
+                design.md §5.2.1.
 PAUSED          the well's own stroke becomes dashed, stroke-dasharray "2 2"
 IMPORTED        corner notch: path M21,1.5 L22.5,1.5 L22.5,3 Z removed from the well
 ```
@@ -791,17 +861,34 @@ timezone, day boundary and week start (PRD §4). `WEEKDAY_LABELS` rotates accord
 columns, the period bands in [`UI-UX.md`](./UI-UX.md) §6.4, weekly charts and digests — a grid that
 starts on Monday while a chart starts on Sunday is a defect, not a preference.
 
+```ts
+/** Week grid — the seven logical days of the week containing `date`, H-18 aligned.
+ *  Unlike monthGrid there are NO blank cells: a week is always exactly 7 days. */
+weekGrid(date, weekStartsOn = 1): string[]
+  start = date - ((date.getUTCDay() - weekStartsOn + 7) % 7) days
+  → exactly 7 consecutive ISO dates
+```
+
 **Scope structure:**
 
 | Scope | Layout |
 |---|---|
+| Week | **Matrix.** 7 day columns × one row per entity in scope + a composite summary row. `28px` cells, `gap-1`, weekday header row, leading label column `flex-1 min-w-0 truncate`. See [`UI-UX.md`](./UI-UX.md) §6.1.1 |
 | Month | 7-column grid, weekday header row, `18px` cells, `gap-y-1` |
 | Year | 12 mini-grids in `grid-cols-4` (`grid-cols-2` below `sm`), each a 7-column month, `8px` cells, `gap-[2px]` |
 | Rolling | A single continuous 7-row × N-column strip, columns = weeks |
+
+**Week fits 320 px without a new cell size.** `7 × 28 + 6 × 4 = 220 px` of grid inside a
+`320 − 32 = 288 px` shell leaves `68 px` for the label column, which truncates — the behaviour
+[`UI-UX.md`](./UI-UX.md) §5.1 already specifies for entity names. **The size ladder stays closed at
+28 / 18 / 10 / 8** ([`design.md`](./design.md) §5.1); Week reuses the 28 px Today size rather than
+introducing a fifth.
 
 Blank cells render as nothing — **not** as a `NOT_SCHEDULED` dot. A blank is "this date is not in
 this month"; a dot is "this date exists and carried no obligation". Conflating them is the same
 class of lie as conflating `MISSED` and `NOT_SCHEDULED`.
 
-**Intensity is inherited verbatim** (`min(1, 0.25 + n/max × 0.75)`); only the interpolation space
-is Anneal's (§1.2, [`design.md`](./design.md) §3.7).
+**Intensity is inherited verbatim** (`min(1, 0.25 + n/due × 0.75)`); only the interpolation space
+is Anneal's (§1.2, [`design.md`](./design.md) §3.7). **`due` is the day's own obligation, not the
+range's maximum** — [`design.md`](./design.md) §3.7.1. Period-scoped habits do not use this
+denominator at all; they render as bands ([`UI-UX.md`](./UI-UX.md) §6.4) per `V-36`.
