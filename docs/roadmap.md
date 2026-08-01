@@ -275,10 +275,19 @@ and is legible at 320 px.
 a verifiable purge worker, and the 30-day account-deletion grace.
 **Rules:** `PRD:A-15..A-25` · `PRD:F-21..F-28` · `TRD:HD-01..HD-12`
 **DRD:** `UI-UX.md` §5.6, §8.5, §8.6
-**Depends on:** S10
+**Depends on:** S14
 **Done when:** restore clears exactly the batch and nothing else (`PRD:F-23`); purge is verifiable
 with per-table counts and a reconciliation assertion; purge coverage extends to every derived store;
 outgoing grants revoke at deletion **request** time, not at purge.
+
+**Amended 2026-08-01 — dependency corrected from S10 to S14.** Four of this slice's own rules are
+entirely about partnerships: `A-19` (deletion cancels pending requests and ends partnerships),
+`A-20` (a partner's own data is untouched and their streak freezes as a historical record), `A-21`
+(comparative statistics recompute excluding the departed partner, who renders as "[deleted user]"),
+and `A-22` (a recovered account does **not** auto-restore revoked grants). Built before S14 these
+are unimplementable and untestable — the slice would have to stub them and S14 would then have to
+retrofit account-deletion semantics into the sharing model. That retrofit is how a consent bug
+ships. **Build order is now S10 → S13 → S14 → S11 → S12.**
 **Status:** not started
 
 ### S12 — Import and export
@@ -287,7 +296,9 @@ Export is the highest-value artefact in the system; import is its highest-risk e
 **Rules:** `PRD:G6` · `PRD:IE-01..IE-29` · `TRD:EX-01..EX-12` · `TRD:IM-01..IM-28` ·
 `TRD:OS-01..OS-08` · `TRD:T-12` · `TRD:T-13` · `TRD:T-22` · `TRD:T-23`
 **DRD:** `UI-UX.md` §5.7
-**Depends on:** S11
+**Depends on:** S11 (and therefore S14 — see S11's 2026-08-01 amendment). `IE-01` requires the
+export to contain **the user's own sharing configurations**, so sharing must exist before the
+export envelope can be complete or the "never partner data" exclusion can be tested at all.
 **Done when:** round-trip into an empty account reproduces an identical dataset (`PRD:IE-04`);
 streaming parser with the `TRD:IM-04` limits; `__proto__`/`constructor`/`prototype` reject the whole
 file; **all ownership fields discarded and rewritten from the session** (`TRD:IM-18`); dangling
@@ -301,7 +312,9 @@ the discoverability switch. Optimised for "I know their handle" and actively hos
 **Rules:** `PRD:A-01..A-14` · `PRD:P-01..P-04` · `TRD:UN-01..UN-08` · `TRD:SR-01..SR-12` ·
 `TRD:IX-01..IX-03` · `TRD:T-04`
 **DRD:** `UI-UX.md` §7.6
-**Depends on:** S12
+**Depends on:** S10, plus working authentication. **Amended 2026-08-01:** was S12. Usernames are
+claimed at sign-up, so this slice's identity half belongs with authentication, not after
+import/export — building sign-up without a username forces a user-table migration later.
 **Done when:** uniqueness is on the confusable-folded skeleton; a blocked user returns *nothing*,
 indistinguishable from non-existent; 200 ms response-time floor; search queries logged **hashed**
 with a rotating salt; no endpoint lists or counts users.

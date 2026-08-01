@@ -1,6 +1,6 @@
 # How to spend the $100 on Fable 5 — the simple version
 
-**Written 2026-07-31.** Read this top to bottom once. It takes five minutes.
+**Written 2026-07-31. Reordered 2026-08-01.** Read this top to bottom once. It takes five minutes.
 
 ---
 
@@ -18,9 +18,9 @@ You do that **six times**. Each message is a file in `docs/prompts/`.
 | **P1** | `P1.md` | Tokens, shell, authorization, the event log, **habits end to end** | A habit tracker on `localhost`. **~35 %** |
 | **P2** | `P2.md` | **FSRS flashcards** + the Activity Grid | Both halves working. **~60 %** |
 | **P3** | `P3.md` | **Visualization engine, Insights, drill-down** (`G4`) | Charts you build and click into. **~72 %** |
-| **P4** | `P4.md` | Supabase, login, **real-time**, deploy | 🎯 **LIVE, WORKING, REAL-TIME PRODUCT** |
-| **P5** | `P5.md` | Trash + **import/export with passphrase** (`G6`) | Your data is portable and yours. **~92 %** |
-| **P6** | `P6.md` | Username search + **partner sharing** (`G5`) | The mirrored partner dashboard. **100 %** |
+| **P4** | `P4.md` | Supabase, login, **usernames + search**, **real-time**, deploy | 🎯 **LIVE, WORKING, REAL-TIME PRODUCT** |
+| **P5** | `P5.md` | **Partnerships and granular sharing** (`G5`) | The mirrored partner dashboard. **~93 %** |
+| **P6** | `P6.md` | Trash + **import/export with passphrase** (`G6`) | Your data is portable and yours. **100 %** |
 
 Between each one you spend two minutes checking it works, then send the next.
 
@@ -45,13 +45,50 @@ Two earlier drafts of this plan were wrong, and you caught both:
    input to shape a database query.
 
 Then you added partner sharing, real-time and password-protected export. **All three were already
-specified** (`P-22`, `D-19`, `EX-10`) — but they take the scope from 8 slices to **14 of 21**, about
-**223 more rules**. Four prompts could not carry that honestly. Six can carry it *in an order where
+specified** (`P-22`, `D-19`, `EX-10`) — but they take the scope from 8 slices to **15 of 21**, about
+**258 more rules**. Four prompts could not carry that honestly. Six can carry it *in an order where
 you own something real at the halfway point.*
+
+### Why sharing moved forward — 2026-08-01
+
+You asked for partner sharing earlier than last position. **Checking whether that was safe turned up
+a defect in the roadmap's own slice order**, so this is now a correction, not a preference.
+
+`docs/roadmap.md` had the chain **S11 → S12 → S13 → S14** — trash, then export, then usernames, then
+sharing. But **four of S11's own rules are entirely about partnerships**:
+
+| Rule | What it requires |
+|---|---|
+| `A-19` | A deletion request ends all partnerships; partners see a neutral *"account no longer available"* |
+| `A-20` | A partner's own data is untouched; their partner streak **freezes and is retained** |
+| `A-21` | Comparative statistics recompute **excluding** the departed partner, who renders as "[deleted user]" |
+| `A-22` | A recovered account does **not** auto-restore revoked grants — silently restoring access would be a consent violation |
+
+**Built before sharing exists, all four are unimplementable.** The slice would stub them, and the
+sharing slice would then have to retrofit account-deletion semantics into the grant model. That
+retrofit is exactly how a consent bug ships. `IE-01` has the same problem — the export must contain
+*"the user's own sharing configurations"*, which cannot be built or tested before sharing exists.
+
+**So the build order is now S10 → S13 → S14 → S11 → S12**, and it maps onto the prompts like this:
+
+- **S13 (usernames + search) moves into P4**, because a username is claimed at sign-up. Building the
+  sign-up flow without one forces a user-table migration and a second pass over the same screen.
+- **S14 (partnerships and sharing) becomes P5**, immediately after the deploy — the earliest point
+  it can safely go, since it needs real accounts, the chart builder and drill-down all finished.
+- **S11 + S12 (trash and import/export) become P6**, where `A-19`–`A-22` and `IE-01` are finally
+  real, testable requirements instead of stubs.
+
+`docs/roadmap.md` records this amendment under S11, S12 and S13.
+
+**Could sharing go *into* P4?** No, and you should not want it to. P4 already carries the Supabase
+swap, authentication, RLS with six roles, the isolation test, real-time and the deploy. Grants layered
+on in the same session would be built by an agent whose context is already full — and the grant model
+is the single most privacy-sensitive thing in the product. **P5 gets it at full attention, on a
+verified foundation.** That is one prompt later and considerably safer.
 
 ---
 
-## 2. Why three and not one
+## 2. Why six and not one
 
 Not caution — arithmetic. Your specs are ~350 KB: a 195 KB PRD, a 144 KB TRD, seven design
 documents, **840 numbered rules**. That is roughly 90,000 tokens of *reading* before any code.
@@ -61,10 +98,10 @@ out of memory, the agent does not error — it invents a colour.** It keeps work
 against rules it can no longer see. That is what quietly ruins a long run, and it is why your own
 roadmap said *"one slice at a time"* before money was involved.
 
-Three prompts = three fresh memories, and three places you can stop and keep your money.
+Six prompts = six fresh memories, and six places you can stop and keep your money.
 
 **Could P1 do 80 %?** It could try; it would reach the study module with its memory nearly full and
-build the most subtle logic in the product (FSRS) at its least reliable moment. **55 % from a fresh
+build the most subtle logic in the product (FSRS) at its least reliable moment. **35 % from a fresh
 start beats 80 % attempted from an exhausted one.** P1 stops exactly where the foundation ends and
 features begin — a clean seam.
 
@@ -74,8 +111,8 @@ features begin — a clean seam.
 
 | Tool | Status | What to do |
 |---|---|---|
-| **Supabase** | ✅ Connected. Project `Anneal`, ID `tripefxuvwtrnljuzyek`, `ap-south-1` | **Nothing.** Already in P3. Do not create another project |
-| **Vercel** | ✅ Connected | Link this repo to a Vercel project. Only needed by P3 |
+| **Supabase** | ✅ Connected. Project `Anneal`, ID `tripefxuvwtrnljuzyek`, `ap-south-1` | **Nothing.** Already in P4. Do not create another project |
+| **Vercel** | ✅ Connected | Link this repo to a Vercel project. Only needed from P4 |
 | **shadcn** | ✅ In `.mcp.json` | Nothing |
 | **Deckle folder** | ⚠️ **Needs one flag** | See below — **this is the only thing that will silently break your run** |
 | **GitHub MCP** | Not authorised | **Not needed.** Your `gh` CLI is already signed in, so Fable 5 commits through your account |
@@ -90,7 +127,7 @@ reference you told it to use** and never mention it.
 claude --add-dir "C:\Users\imsov\OneDrive\Desktop\Deckle\deckle"
 ```
 
-All three prompts make checking this the agent's **first instruction**, so you will know within a
+Every prompt makes checking this the agent's **first instruction**, so you will know within a
 minute if it went wrong.
 
 ---
@@ -99,11 +136,15 @@ minute if it went wrong.
 
 1. `pnpm verify` — must print exit 0. Never start from a broken tree.
 2. `git status` — clean.
-3. You are on a branch, not `main`. Each prompt makes its own.
+3. **Merge the previous prompt's branch into `main` yourself.** Each prompt starts a fresh session,
+   so it only inherits work that is actually on `main`.
 4. Open the prompt file and read the **last section**, "definition of done". That is what you are
    buying.
 5. Paste the **whole file** as your message. Do not edit it at send time — a last-minute clause that
    contradicts an earlier one is exactly how an eight-hour run goes wrong at hour three.
+
+**Run each prompt in its own new session.** Chaining all six in one conversation relocates the
+memory-exhaustion problem to hour six instead of hour one — it does not avoid it.
 
 ---
 
@@ -119,9 +160,17 @@ Year.
 — you must land on that day's raw entries, and be able to edit one.** Open a habit's detail view and
 confirm its name, description and full history are there. Check one chart at 320 px.
 
-**After P4 — the important one:** open the live URL on your phone. Sign up. **Then sign in as a
-second user and try to see the first user's data.** If you can see *anything*, stop — that is the
-one defect that must never ship.
+**After P4 — the important one:** open the live URL on your phone. Sign up, claim a username.
+**Then sign in as a second user and try to see the first user's data.** If you can see *anything*,
+stop — that is the one defect that must never ship. Search for a username that does not exist and
+one that does; they should feel identical in speed.
+
+**After P5:** partner your two accounts. **Confirm accepting shares nothing.** Grant one habit —
+your partner should see that habit and nothing else, with ungranted modules absent from their metric
+list entirely. Click a day on their view. Then revoke, and confirm access dies within 30 seconds.
+
+**After P6:** export with a passphrase, confirm the file is encrypted and contains **nothing your
+partner shared with you**. Import it into a fresh account and confirm everything returns exactly.
 
 ---
 
@@ -151,35 +200,31 @@ last heading `## 24` at line 1337, file ends line 1391 mid-table. §25–§39 do
 | §25 secrets, §26 encryption | Supabase managed, plus `CLAUDE.md` rule 11 and TRD §18/§19 |
 | §39 acceptance criteria | Each prompt's own "definition of done" |
 
-**P1 and P2 do not touch the missing sections at all.** Only P3 does, and it is told: use Supabase's
+**P1, P2 and P3 do not touch the missing sections at all.** P4 does, and it is told: use Supabase's
 documented default, pick the most restrictive option, and **report which default it relied on** —
 never invent a requirement. An invented security rule is worse than an absent one, because it looks
-specified.
+specified. The sections governing P5 and P6 — **§14, §15, §17 and §22 — all exist and are detailed.**
 
 ---
 
 ## 8. What is NOT being built, and that is fine
 
-The spine is habits + FSRS + grid + **charts and drill-down** + deploy — goals `G0`, `G1`, `G3`,
-`G4`, `G7`, `G8`.
+Fifteen of twenty-one slices are covered: `G0`, `G1`, `G3`, `G4`, `G5`, `G6`, `G7`, `G8`.
 
-Deliberately **out of scope**: partnerships and sharing (`G5`), import/export (`G6`), tasks (`G2`),
-trash and purge, real-time sync, abuse-prevention tooling, audit logging, and the Android app. They
-stay on `docs/roadmap.md`, unbuilt and honestly marked.
+Deliberately **out of scope**, and honestly marked on `docs/roadmap.md`:
 
-**Three of those are live decisions, not oversights** — say the word and they come back in:
+| Slice | What you lose | Why it can wait |
+|---|---|---|
+| **S7 — Tasks** (`G2`) | The third module | Repeats S6's proven pattern. Lowest-risk thing to add later |
+| **S15 — Consistency score, milestones** | Achievement mechanics | Pure derived logic over data you already have |
+| **S18 — Android** | The native app | `pnpm build:rn` stays green in every prompt, so the door stays open |
+| **S19 — Audit log + abuse tooling** | Hash-chained audit trail, the full `AB-01`–`AB-32` suite | **Partially covered** — login throttling lands in P4, enumeration defence in P4/P5. The audit log (`LG-01`–`LG-09`) does not |
+| **S20 — Production hardening** | Egress allowlist, adversarial cross-user fuzzing, real-device frame tracing | Nothing here changes behaviour; it proves behaviour |
 
-| | Slice | What it adds | Cost |
-|---|---|---|---|
-| **Partner sharing** (`G5`) | S13 + S14 | A partner sees your data **only after you grant it**, per entity, per tier, per range. Revocable | 2 more prompts — it needs username search, the grant model and the mirrored dashboard |
-| **Live server sync** (`D-19`) | S16 | A log on your phone appears on your laptop in ~2 s, no refresh | 1 more prompt. **Cheaper if built with P4**, since Supabase Realtime is already there |
-| **Tasks** (`G2`) | S7 | The third module | 1 more prompt. Repeats S6's proven pattern, so it is the lowest-risk addition |
-
-Spread thin across all 21 slices, $100 buys you 40 % of twenty-one things and nothing you can open.
-Spent on the spine, it buys a product you can use.
-
-**The Android door stays open** — every prompt keeps `pnpm build:rn` green, so `packages/domain`
-still compiles for React Native.
+> **The one you should care about: S19.** You will be publicly deployed from P4 onward **without a
+> hash-chained audit trail and without the full rate-limiting suite.** For a private app you use
+> yourself, that is a reasonable risk. **Before you invite other people to sign up, S19 needs to
+> happen** — as a seventh prompt, whenever you are ready.
 
 ---
 
@@ -190,8 +235,8 @@ a false security assurance is worse than no assurance.
 
 ### ✅ What I have verified and do certify
 
-- **All 151 rule-ID citations across the six prompts resolve to rules that actually exist** in the
-  PRD or TRD. Checked by script, not by eye. Zero invented rules.
+- **Every rule-ID citation across the six prompts resolves to a rule that actually exists** in the
+  PRD, TRD or roadmap. Checked by script, not by eye. Zero invented rules.
 - **Every finish line is mechanically checkable** — "the isolation test passes", "the round-trip
   reproduces an identical dataset", "a method without `ActorContext` does not compile". Not opinions.
 - **Everything you asked for is already specified.** Password export is `EX-10`. Lossless import is
