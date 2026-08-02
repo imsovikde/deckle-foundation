@@ -1,10 +1,14 @@
 /**
- * @anneal/policy — sharing/authorization policy definitions.
+ * `@anneal/policy` — the authorization choke point and its types.
  *
- * Shipped to clients for INTERFACE PREDICTION ONLY. The server in apps/api is
- * authoritative and re-evaluates every decision (TRD 4.4, 8.1). Never write
- * code that assumes "the client already checked."
+ * SHIPPED TO CLIENTS FOR INTERFACE PREDICTION ONLY (TRD AZ-10). The frontend
+ * may call `authorize` to decide whether to draw a control; that is a usability
+ * hint and nothing more. The server re-evaluates every decision and is the only
+ * authority. Never write code that assumes "the client already checked."
  *
- * Nothing is implemented yet.
+ * The package holds no server-only state, which is what makes shipping it safe.
  */
+export * from "./actor.js";
+export * from "./authorize.js";
+
 export const POLICY_VERSION = 1 as const;
