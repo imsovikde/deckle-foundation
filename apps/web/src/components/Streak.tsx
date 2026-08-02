@@ -116,123 +116,67 @@ export function DayGlyph({
 }
 
 /* ------------------------------------------------------------------ */
-/* Mascot that peeks above the dock                                    */
+/* Streak mascot                                                       */
 /* ------------------------------------------------------------------ */
 
-const POSE_Y = { down: 30, peek: 12, up: 4, dance: 1 } as const;
-const SLOTS = ["2px", "calc(50% - 14px)", "calc(100% - 29px)"] as const;
-
-export function StreakBuddy({
-  hidden = false,
-  risen = false,
-}: {
-  hidden?: boolean;
-  risen?: boolean;
-}) {
+/**
+ * The streak mascot. It used to live in the dock, drifting between three slots
+ * and peeking up and down on a random timer. Three things were wrong with that
+ * and all three are fixed here rather than carried forward:
+ *
+ *   - it animated AT REST in the persistent shell, which the quality gate for
+ *     this slice forbids outright;
+ *   - it was a focusable button inside an `aria-hidden` wrapper, which hides a
+ *     control from assistive technology while leaving it in the tab order;
+ *   - its hit area was 27 x 27, well under the 44 x 44 minimum.
+ *
+ * It now lives in the streak calendar, where the streak actually is. It is still
+ * to be tapped and it still dances; it simply holds still until asked.
+ */
+export function StreakBuddy() {
   const reduce = useReducedMotion() ?? false;
   const mounted = useMounted();
   const { play } = useSound();
-  const [pose, setPose] = useState<keyof typeof POSE_Y>(reduce ? "peek" : "down");
-  const [slot, setSlot] = useState(1);
   const controls = useAnimation();
   const dancing = useRef(false);
 
-  // Random peek-a-boo loop.
-  useEffect(() => {
-    if (reduce) return;
-    let timer: ReturnType<typeof setTimeout>;
-    let up = false;
-
-    const cycle = () => {
-      if (dancing.current) {
-        timer = setTimeout(cycle, 1200);
-        return;
-      }
-      up = !up;
-      if (up) {
-        setPose("peek");
-        timer = setTimeout(cycle, 1800 + 1500 * Math.random());
-      } else {
-        setPose("down");
-        setSlot((prev) => {
-          // `others` always has exactly 2 elements (prev is one of 0, 1, 2, filtered out),
-          // so the computed index is always in bounds; `?? prev` is an inert fallback.
-          const others = [0, 1, 2].filter((s) => s !== prev);
-          return others[Math.floor(Math.random() * others.length)] ?? prev;
-        });
-        timer = setTimeout(cycle, 3600 + 4200 * Math.random());
-      }
-    };
-
-    timer = setTimeout(cycle, 2600 + 2600 * Math.random());
-    return () => clearTimeout(timer);
-  }, [reduce]);
-
   if (!mounted) return null;
 
+  const dance = () => {
+    if (reduce) {
+      void controls.start({ scale: [1, 0.92, 1], transition: { duration: durations.base } });
+      return;
+    }
+    if (dancing.current) return;
+    dancing.current = true;
+    play("pop");
+    void controls
+      .start({
+        rotate: [0, -14, 12, -8, 8, -4, 0],
+        y: [0, -8, 0, -6, 0, -3, 0],
+        scaleY: [1, 0.9, 1.07, 0.95, 1.05, 1, 1],
+        transition: {
+          duration: durations.pulse,
+          ease: "easeInOut",
+          times: [0, 0.14, 0.3, 0.48, 0.66, 0.84, 1],
+        },
+      })
+      .then(() => {
+        dancing.current = false;
+      });
+  };
+
   return (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute inset-x-0 bottom-[calc(100%+4px)] h-[36px] overflow-hidden"
+    <button
+      type="button"
+      aria-label="Your streak buddy - tap to say hi"
+      onClick={dance}
+      className="-m-1.5 flex size-11 shrink-0 items-center justify-center rounded-full"
     >
-      <motion.span
-        className="absolute bottom-0"
-        initial={false}
-        animate={{ left: reduce ? "45%" : (SLOTS[slot] ?? SLOTS[0]) }}
-        transition={reduce ? { duration: durations.none } : springs.calendar}
-      >
-        <motion.button
-          type="button"
-          aria-label="Your streak buddy - click to say hi"
-          onClick={() => {
-            if (reduce) {
-              controls.start({ scale: [1, 0.92, 1], transition: { duration: durations.base } });
-              return;
-            }
-            if (dancing.current) return;
-            dancing.current = true;
-            play("pop");
-            setPose("dance");
-            controls
-              .start({
-                rotate: [0, -14, 12, -8, 8, -4, 0],
-                y: [0, -8, 0, -6, 0, -3, 0],
-                scaleY: [1, 0.9, 1.07, 0.95, 1.05, 1, 1],
-                transition: {
-                  duration: durations.pulse,
-                  ease: "easeInOut",
-                  times: [0, 0.14, 0.3, 0.48, 0.66, 0.84, 1],
-                  delay: 0.12,
-                },
-              })
-              .then(() => {
-                dancing.current = false;
-                setPose("peek");
-              });
-          }}
-          className="pointer-events-auto block"
-          initial={false}
-          animate={{
-            y: hidden
-              ? POSE_Y.down
-              : pose === "dance"
-                ? POSE_Y.dance
-                : risen
-                  ? POSE_Y.up
-                  : POSE_Y[pose],
-          }}
-          transition={reduce ? { duration: durations.none } : SPRING}
-        >
-          <motion.span
-            className="block"
-            style={{ transformOrigin: "bottom center" }}
-            animate={controls}
-          >
-            <Mascot size={27} />
-          </motion.span>
-        </motion.button>
+      <motion.span className="mascot-origin block" animate={controls}>
+        <Mascot size={28} />
       </motion.span>
-    </span>
+    </button>
   );
 }
 
@@ -302,6 +246,9 @@ export function StreakCalendar({
             className="border-border bg-surface relative w-full max-w-md rounded-2xl border p-5 shadow-2xl"
           >
             <div className="flex items-baseline gap-2">
+              <span className="self-center">
+                <StreakBuddy />
+              </span>
               {scope === "month" ? (
                 <>
                   <h2 className="font-serif text-2xl">{MONTH_LABELS[month - 1]}</h2>

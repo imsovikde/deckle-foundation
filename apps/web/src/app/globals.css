@@ -48,17 +48,113 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Dock                                                                */
+/* Top chrome                                                          */
 /* ------------------------------------------------------------------ */
 
-.dock-bottom {
-  bottom: 1.5rem;
+/*
+ * The mark and the global toggles. Both corners respect the TOP and the
+ * horizontal safe-area insets — a phone in landscape puts a non-zero inset on
+ * one side, and a notch puts one on top.
+ */
+.chrome-corner-left {
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  left: calc(env(safe-area-inset-left, 0px) + 0.5rem);
 }
 
-@media (max-width: 639px) {
-  .dock-bottom {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem);
+.chrome-corner-right {
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  right: calc(env(safe-area-inset-right, 0px) + 0.5rem);
+}
+
+/*
+ * The demo banner. In the flow on a phone so it cannot land on top of the mark
+ * and the global toggles; floating from `sm` up, exactly as it shipped.
+ */
+.demo-banner {
+  position: relative;
+  z-index: 40;
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .demo-banner {
+    position: fixed;
+    inset-inline: 0;
+    top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+    margin-bottom: 0;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Bottom bar — two tiers                                              */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The two-tier bottom bar (P1 A2, owner's decision 2026-08-02).
+ *
+ * Tier 1 is a persistent bar of destinations; tier 2 is the floating tool pill
+ * above it. Both are inside `.bottom-bar`, which owns the safe-area handling so
+ * neither tier has to know about it.
+ *
+ * ALL FOUR INSETS, BOTH ORIENTATIONS. A phone in landscape puts a non-zero
+ * inset on the LEFT or the RIGHT, not the bottom, so left/right are handled
+ * here and not treated as a portrait-only concern.
+ *
+ * `--bar-edge` is the horizontal gutter kept free of interactive controls. It is
+ * at least 24px so an Android back-edge swipe (~20dp) is never swallowed by the
+ * bar, and grows to the safe-area inset when that is larger.
+ */
+.bottom-bar {
+  --bar-edge: max(24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 90;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bottom-bar > * {
+  pointer-events: auto;
+}
+
+/* Tier 1 — destinations. Spans the width; its CONTENT keeps the edges clear. */
+.nav-bar {
+  width: 100%;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(20px);
+}
+
+.nav-bar-inner {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 2px;
+  padding-inline: var(--bar-edge);
+  margin-inline: auto;
+  max-width: 34rem;
+}
+
+/* Tier 2 — the tools of the current screen, floating clear of tier 1. */
+.tool-pill {
+  max-width: calc(100vw - 2 * var(--bar-edge));
+  margin-inline: var(--bar-edge);
+}
+
+/*
+ * A destination's active marker is a raised surface, not a colour swap — the
+ * greyscale audit has to pass, so state carries shape as well as tone.
+ */
+.nav-item-active {
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-strong) 70%, transparent);
 }
 
 /* ------------------------------------------------------------------ */
@@ -438,4 +534,22 @@
   .stop-orb:hover .stop-glyph {
     animation: none;
   }
+}
+
+/* The mascot squashes from its feet, not its middle. */
+.mascot-origin {
+  transform-origin: bottom center;
+}
+
+/*
+ * Page bottom padding that clears the bottom bar, including its safe-area inset.
+ * Content must never end underneath the destination bar — the last row of a
+ * library or a list is exactly the row a thumb reaches for.
+ */
+.pad-bottom-bar {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+}
+
+.pad-bottom-bar-tools {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 9rem);
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { springs } from "@anneal/design";
@@ -9,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { ChromeControls, LogoCorner, SunsetAura } from "./Chrome";
 import { DemoBanner } from "./DemoBanner";
 import { HoldToDelete } from "./pickers";
+import { BottomBar, ToolButton, ToolLink } from "./BottomBar";
+import { useAppNav } from "./AppNav";
 import { ArrowLeftIcon, PlayIcon, PlusIcon } from "./icons";
 import { IconGlyph, TextureCanvas, textureSeed } from "./primitives";
 import { useSound } from "./providers";
@@ -32,6 +35,7 @@ export function DeckView({
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
   const [adding, setAdding] = useState(false);
+  const { destinations, calendar } = useAppNav({ basePath, demo });
 
   const deck = db.decks.find((d) => d.id === deckId);
   const cards = db.cards.filter((c) => c.deckId === deckId);
@@ -68,7 +72,7 @@ export function DeckView({
   };
 
   return (
-    <main className="relative min-h-dvh w-full pt-14 pb-24">
+    <main className="pad-bottom-bar-tools relative min-h-dvh w-full pt-14">
       <SunsetAura />
       <LogoCorner />
       <ChromeControls onSearch={() => router.push(basePath)} />
@@ -103,18 +107,6 @@ export function DeckView({
             <span className="text-sm opacity-70">
               {cards.length} card{cards.length === 1 ? "" : "s"} · {due} due
             </span>
-            <button
-              type="button"
-              data-tactile="commit"
-              onClick={() => {
-                if (due === 0) return;
-                router.push(`${basePath}/decks/${deckId}/review`);
-              }}
-              disabled={due === 0}
-              className="swatch-invert ml-auto inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40"
-            >
-              <PlayIcon size={13} /> {due > 0 ? `Review ${due}` : "Nothing due"}
-            </button>
           </div>
         </div>
 
@@ -203,6 +195,38 @@ export function DeckView({
           </p>
         )}
       </div>
+
+      {/*
+        Tier 2 — this DECK's tools. Reviewing this deck is deck-specific, so it
+        belongs here; reviewing everything due is a destination and lives in
+        tier 1. Both were previously one button that meant different things.
+      */}
+      <BottomBar
+        destinations={destinations}
+        tools={
+          <>
+            <ToolLink
+              label={`Back to ${deck.folderId ? "folder" : "library"}`}
+              href={backHref as Route}
+            >
+              <ArrowLeftIcon size={18} />
+            </ToolLink>
+            <span className="bg-border mx-0.5 h-5 w-px" aria-hidden />
+            <ToolButton label="Add a card" onSelect={() => setAdding(true)} pressed={adding}>
+              <PlusIcon size={18} />
+            </ToolButton>
+            <ToolButton
+              label={due > 0 ? `Review ${due} due in this deck` : "Nothing due in this deck"}
+              emphasis="primary"
+              disabled={due === 0}
+              onSelect={() => router.push(`${basePath}/decks/${deckId}/review`)}
+            >
+              <PlayIcon size={16} />
+            </ToolButton>
+          </>
+        }
+      />
+      {calendar}
     </main>
   );
 }

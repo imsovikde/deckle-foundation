@@ -4,6 +4,8 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { LogoCorner, SunsetAura } from "@/components/Chrome";
+import { BottomBar } from "@/components/BottomBar";
+import { useAppNav } from "@/components/AppNav";
 import { Dashboard } from "@/components/Dashboard";
 import { StampCluster } from "@/components/StampCluster";
 import { ArrowLeftIcon, CheckIcon, DownloadIcon, UploadIcon } from "@/components/icons";
@@ -72,6 +74,8 @@ function parseDb(raw: string): { ok: true; db: Db } | { ok: false; reason: strin
 
 export default function ProfilePage() {
   const db = useLibrary(false);
+  // Profile is a destination, not a screen with tools — tier 2 is absent here.
+  const { destinations, calendar } = useAppNav({ basePath: "/app" });
   const { play } = useSound();
   const { theme, toggle } = useTheme();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -126,7 +130,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <main className="relative min-h-dvh w-full pt-16 pb-24">
+    <main className="pad-bottom-bar relative min-h-dvh w-full pt-16">
       <SunsetAura />
       <LogoCorner />
 
@@ -260,6 +264,9 @@ export default function ProfilePage() {
           </div>
         </section>
       </div>
+
+      <BottomBar destinations={destinations} />
+      {calendar}
     </main>
   );
 }

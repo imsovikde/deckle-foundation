@@ -8,15 +8,19 @@ import { useSound, useTheme } from "./providers";
 import { IconGlyph } from "./primitives";
 import { LogoMark, MoonIcon, SearchIcon, SoundOffIcon, SoundOnIcon, SunIcon } from "./icons";
 import { useLibrary } from "@/lib/store";
+import { BRAND } from "@/lib/brand";
 
-/** Fixed logo, top-left. */
+/**
+ * Fixed mark, top-left. The 44 x 44 target is the tap area; the mark inside it
+ * stays 34px, so nothing looks different but the control is reachable.
+ */
 export function LogoCorner() {
   return (
-    <div className="fixed top-4 left-4 z-50">
+    <div className="chrome-corner-left z-top-chrome fixed">
       <Link
         href="/"
-        aria-label="recall - home"
-        className="block transition-transform active:scale-95"
+        aria-label={`${BRAND.name} — home`}
+        className="flex size-11 items-center justify-center rounded-full transition-transform active:scale-95"
       >
         <LogoMark size={34} />
       </Link>
@@ -25,25 +29,24 @@ export function LogoCorner() {
 }
 
 const chipClass =
-  "flex size-9 items-center justify-center rounded-full border backdrop-blur transition-colors border-transparent bg-transparent text-foreground-faint hover:border-border hover:bg-surface/80 hover:text-foreground";
+  "flex size-11 items-center justify-center rounded-full border backdrop-blur transition-token-colors border-transparent bg-transparent text-foreground-faint hover:border-border hover:bg-surface/80 hover:text-foreground";
 
-/** Search / mute / theme cluster, top-right. */
+/**
+ * The GLOBAL toggles — search, sound, theme — top-right and nowhere else.
+ *
+ * These live here exactly once (P1, A2). The bottom bar carried a duplicate
+ * sound toggle before this slice; a control that exists in two places is a
+ * control the user has to think about.
+ */
 export function ChromeControls({ onSearch }: { onSearch: () => void }) {
   const { muted, toggleMuted, mounted } = useSound();
   const { theme, toggle, mounted: themeMounted } = useTheme();
 
   return (
-    <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          aria-label="Search decks (⌘K)"
-          onClick={onSearch}
-          className={chipClass}
-        >
-          <SearchIcon size={16} />
-        </button>
-      </div>
+    <div className="chrome-corner-right z-top-chrome fixed flex items-center gap-1">
+      <button type="button" aria-label="Search decks (⌘K)" onClick={onSearch} className={chipClass}>
+        <SearchIcon size={16} />
+      </button>
       <button
         type="button"
         aria-label={muted ? "Unmute sounds" : "Mute sounds"}

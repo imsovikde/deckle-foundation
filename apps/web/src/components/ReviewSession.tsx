@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { durations, springs } from "@anneal/design";
+import { durations, pressScale, springs } from "@anneal/design";
 import { ChromeControls, LogoCorner, SunsetAura } from "./Chrome";
+import { BottomBar } from "./BottomBar";
+import { useAppNav } from "./AppNav";
 import { ArrowLeftIcon } from "./icons";
 import { useSound } from "./providers";
 import { useLibrary, type Card } from "@/lib/store";
@@ -40,6 +42,8 @@ export function ReviewSession({
   const db = useLibrary(demo);
   const { play } = useSound();
   const reduce = useReducedMotion() ?? false;
+  // The application has exactly two roots, and a review always belongs to one.
+  const { destinations, calendar } = useAppNav({ basePath: demo ? "/demo" : "/app", demo });
 
   // Cards already graded this session, so a re-scheduled card can't come back around.
   const [reviewed, setReviewed] = useState<ReadonlySet<string>>(() => new Set());
@@ -100,7 +104,7 @@ export function ReviewSession({
   const finished = total > 0 && queue.length === 0;
 
   return (
-    <main className="relative flex min-h-dvh w-full flex-col pt-14 pb-10">
+    <main className="pad-bottom-bar-tools relative flex min-h-dvh w-full flex-col pt-14">
       <SunsetAura />
       <LogoCorner />
       <ChromeControls onSearch={() => {}} />
@@ -193,16 +197,25 @@ export function ReviewSession({
                 )}
               </motion.button>
             </AnimatePresence>
+          </div>
+        ) : (
+          <p className="text-foreground-faint text-sm">Loading…</p>
+        )}
+      </div>
 
-            <AnimatePresence>
-              {revealed && (
-                <motion.div
-                  initial={reduce ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={SPRING}
-                  className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4"
-                >
+      {/*
+        Tier 2 — the review's own tools: reveal, then rate. These were laid out
+        in the page flow below the card, which on a phone puts the four things
+        you actually press wherever the card happens to end. Anchoring them here
+        keeps every rating inside the one-handed thumb arc at 320 px, and keeps
+        the interval preview, which is the reason to prefer a chip over an icon.
+      */}
+      <BottomBar
+        destinations={destinations}
+        {...(card && !finished
+          ? {
+              tools: revealed ? (
+                <div className="grid w-full grid-cols-4 gap-1">
                   {GRADES.map((g, i) => (
                     <motion.button
                       key={g.key}
@@ -211,23 +224,33 @@ export function ReviewSession({
                       {...(reduce ? {} : { whileHover: { y: -3 } })}
                       whileTap={{ scale: 0.95 }}
                       transition={springs.chip}
-                      className="border-border bg-surface hover:border-border-strong flex flex-col items-center gap-0.5 rounded-xl border px-3 py-2.5"
+                      className="hover:bg-surface-raised flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5"
                     >
-                      <span className="text-sm font-medium">{g.label}</span>
-                      <span className="text-foreground-faint text-[11px] tabular-nums">
+                      <span className="text-xs leading-none font-medium">{g.label}</span>
+                      <span className="text-foreground-faint text-[10px] leading-none tabular-nums">
                         {intervals?.[g.key] ?? "—"}
                       </span>
-                      <span className="text-foreground-faint/70 text-[10px]">{i + 1}</span>
+                      <span className="text-foreground-faint/70 text-[9px] leading-none">
+                        {i + 1}
+                      </span>
                     </motion.button>
                   ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        ) : (
-          <p className="text-foreground-faint text-sm">Loading…</p>
-        )}
-      </div>
+                </div>
+              ) : (
+                <motion.button
+                  type="button"
+                  onClick={reveal}
+                  whileTap={{ scale: pressScale.tapSoft }}
+                  transition={springs.control}
+                  className="sunset-fill flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-medium shadow-sm ring-1 ring-white/25 ring-inset"
+                >
+                  Reveal
+                </motion.button>
+              ),
+            }
+          : {})}
+      />
+      {calendar}
     </main>
   );
 }

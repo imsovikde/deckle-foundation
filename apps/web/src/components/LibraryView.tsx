@@ -4,18 +4,20 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChromeControls, LogoCorner, SearchModal, SunsetAura } from "./Chrome";
-import { Dock } from "./Dock";
+import { BottomBar, ToolButton, ToolReadout } from "./BottomBar";
+import { useAppNav } from "./AppNav";
 import { LibraryCanvas, type LibraryItem } from "./LibraryCanvas";
-import { StreakCalendar } from "./Streak";
-import { ArrowLeftIcon } from "./icons";
+import { ArrowLeftIcon, MODE_ICONS, MODE_LABELS, PlusIcon } from "./icons";
 import { IconGlyph } from "./primitives";
 import { useSound } from "./providers";
 import { DemoBanner } from "./DemoBanner";
 import { useLibrary } from "@/lib/store";
-import { computeStreak, isDue, todayIso } from "@/lib/schedule";
+import { isDue } from "@/lib/schedule";
 import { useLayoutMode } from "@/lib/client-state";
+import { MODES } from "@/lib/poses";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const pad = (n: number) => String(n).padStart(2, "0");
 
 type Props = {
   /** "/app" or "/demo" — every internal link is built from this. */
@@ -32,7 +34,6 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
   const [mode, setMode] = useLayoutMode();
   const [activeIndex, setActiveIndex] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -107,14 +108,10 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
     ? deckItems.reduce((sum, i) => sum + i.dueCount, 0)
     : db.cards.filter((c) => isDue(c, now)).length;
 
-  const streak = useMemo(() => {
-    const active = new Set(
-      Object.entries(db.activity)
-        .filter(([, n]) => n > 0)
-        .map(([d]) => d),
-    );
-    return computeStreak(active, todayIso()).current;
-  }, [db.activity]);
+  // The counter only means something where the modes cycle through one card.
+  const showCounter = mode === "stack" || mode === "carousel";
+
+  const { destinations, calendar } = useAppNav({ basePath, demo, dueCountOverride: scopedDue });
 
   const greeting = folderId
     ? (folder?.name ?? "Folder")
@@ -141,7 +138,7 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
   }
 
   return (
-    <main className="relative min-h-dvh w-full pt-14 pb-28 2xl:pt-16">
+    <main className="pad-bottom-bar-tools relative min-h-dvh w-full pt-14 2xl:pt-16">
       <SunsetAura />
       <LogoCorner />
       <ChromeControls onSearch={() => setSearchOpen(true)} />
@@ -232,19 +229,47 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
         />
       </div>
 
-      <Dock
-        mode={mode}
-        onMode={setMode}
-        onNew={() => setActiveIndex(items.length)}
-        onReview={() =>
-          router.push(folderId ? `${basePath}/folders/${folderId}/review` : `${basePath}/review`)
+      {/*
+        Tier 2 — the library's own tools only. The four layout modes, the card
+        counter, and the primary action. Review is a DESTINATION and lives in
+        tier 1, so it is not duplicated here; sound is a global toggle and lives
+        once in the top chrome.
+      */}
+      <BottomBar
+        destinations={destinations}
+        tools={
+          <>
+            {MODES.map((m) => {
+              const Icon = MODE_ICONS[m];
+              return (
+                <ToolButton
+                  key={m}
+                  label={MODE_LABELS[m]}
+                  pressed={mode === m}
+                  onSelect={() => setMode(m)}
+                >
+                  <Icon size={18} />
+                </ToolButton>
+              );
+            })}
+
+            {showCounter && (
+              <ToolReadout>
+                {pad(Math.min(activeIndex, items.length) + 1)}/{pad(items.length + 1)}
+              </ToolReadout>
+            )}
+
+            <span className="bg-border mx-0.5 h-5 w-px" aria-hidden />
+
+            <ToolButton
+              label={folderId ? "New deck" : "New folder"}
+              emphasis="primary"
+              onSelect={() => setActiveIndex(items.length)}
+            >
+              <PlusIcon size={18} />
+            </ToolButton>
+          </>
         }
-        onStreak={() => setCalendarOpen(true)}
-        activeIndex={Math.min(activeIndex, items.length)}
-        total={items.length + 1}
-        dueCount={scopedDue}
-        streak={streak}
-        {...(demo ? {} : { profileHref: "/profile" })}
       />
 
       <SearchModal
@@ -254,11 +279,7 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
         onGoDeck={(id) => router.push(`${basePath}/decks/${id}`)}
         onGoFolder={(id) => router.push(`${basePath}/folders/${id}`)}
       />
-      <StreakCalendar
-        open={calendarOpen}
-        onClose={() => setCalendarOpen(false)}
-        activity={db.activity}
-      />
+      {calendar}
     </main>
   );
 }
