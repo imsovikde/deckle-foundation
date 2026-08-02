@@ -65,11 +65,45 @@ const notify = (key: string) => {
   for (const fn of localListeners.get(key) ?? []) fn();
 };
 
+/**
+ * Storage keys the previous owner's build wrote, mapped to Anneal's.
+ *
+ * The keys were renamed when the source product's name was purged from the
+ * codebase (P1, A5). Renaming alone would silently orphan an existing local
+ * library, so the first read of each key adopts the old value and removes it.
+ * The rule is not "the name must go", it is "the name must go and nothing may
+ * be lost doing it" (PRD ZF-6).
+ *
+ * This can be deleted once no installed browser can still hold the old keys.
+ *
+ * brand-leak-allow: legacy-key-migration
+ */
+const LEGACY_KEYS: Record<string, string> = {
+  "anneal-db": "recall-db", // brand-leak-allow: legacy-key-migration
+  "anneal-theme": "recall-theme", // brand-leak-allow: legacy-key-migration
+  "anneal-sound": "recall-sound", // brand-leak-allow: legacy-key-migration
+  "anneal-mode": "recall-mode", // brand-leak-allow: legacy-key-migration
+};
+
+const adoptLegacy = (key: string): string | null => {
+  const legacy = LEGACY_KEYS[key];
+  if (!legacy) return null;
+  try {
+    const value = localStorage.getItem(legacy);
+    if (value === null) return null;
+    localStorage.setItem(key, value);
+    localStorage.removeItem(legacy);
+    return value;
+  } catch {
+    return null;
+  }
+};
+
 const readRaw = (key: string) => {
   if (typeof window === "undefined") return null;
   if (!localCache.has(key)) {
     try {
-      localCache.set(key, localStorage.getItem(key));
+      localCache.set(key, localStorage.getItem(key) ?? adoptLegacy(key));
     } catch {
       localCache.set(key, null);
     }
@@ -136,7 +170,7 @@ export function usePersisted<T>(
 /* Library layout mode                                                 */
 /* ------------------------------------------------------------------ */
 
-const MODE_KEY = "recall-mode";
+const MODE_KEY = "anneal-mode";
 
 /** The chosen library layout, shared across pages and persisted. */
 export function useLayoutMode() {

@@ -7,115 +7,106 @@ import { durations, springs } from "@anneal/design";
 import { LogoCorner, SunsetAura } from "@/components/Chrome";
 import { MarketingFooter, TopNav } from "@/components/TopNav";
 import { StampCluster } from "@/components/StampCluster";
-import { CheckIcon, ChevronDownIcon } from "@/components/icons";
-import { useSound } from "@/components/providers";
+import { ChevronDownIcon } from "@/components/icons";
 import { BRAND } from "@/lib/brand";
 
+/**
+ * What Anneal does TODAY.
+ *
+ * This page previously carried the source product's connector setup and its
+ * marketing — instructions for a product this one is not. It is rewritten to
+ * describe the build as it actually stands (P1, A5).
+ *
+ * THE RULE FOR THIS FILE: describe only what is built. Where something is not
+ * built, say so in those words. A docs page that describes the roadmap as
+ * though it were the product is worse than a short docs page.
+ */
+
 const SECTIONS = [
-  { id: "how-to-use", label: "How to use" },
+  { id: "how-it-works", label: "How it works" },
+  { id: "whats-here", label: "What's here" },
   { id: "faq", label: "FAQs" },
   { id: "contact", label: "Contact" },
-  { id: "changelog", label: "Changelog" },
 ];
 
 const STEPS = [
   {
     n: 1,
-    title: "Make your library",
-    body: `Your library lives in this browser — no account, nothing to sign up for. Open ${BRAND.nameTitle} and start a folder.`,
+    title: "Open it — there is nothing to sign up for",
+    body: `${BRAND.nameTitle} runs entirely in this browser today. There is no account, no server holding your data, and nothing to configure before you start.`,
   },
   {
     n: 2,
-    title: `Add ${BRAND.nameTitle}'s connector`,
-    body: "In your MCP client, open Settings → Connectors and choose “Add custom connector”. Name it deckle, paste the URL below, and you're linked once, for good.",
-    code: BRAND.mcpUrl,
-    note: "On your phone, use the browser — the mobile apps' connectors are still in beta.",
+    title: "Make a folder, then a deck",
+    body: "Folders group decks; decks hold cards. Give each one a name, a hand-drawn icon and a colour — or press “surprise me” and take what you're given.",
   },
   {
     n: 3,
-    title: "Ask for flashcards",
-    body: "Share a PDF, an article, your notes — or just name a topic. Then ask.",
-    prompts: [
-      "“Using the attachments I shared, make me flashcards in deckle.”",
-      "“Turn my Notion notes on system design into a deckle deck.”",
-      "“Make me a deckle deck on the causes of the First World War.”",
-      "“Create flashcards in deckle on the fundamentals of macroeconomics.”",
-    ],
+    title: "Add cards",
+    body: "A card is a prompt and an answer. Open a deck and add them one at a time; they show up in the list underneath as you go.",
   },
   {
     n: 4,
-    title: "Review daily",
-    body: `${BRAND.nameTitle} schedules every card with FSRS spaced repetition — come back each day, grade what surfaces, and keep your streak alive.`,
+    title: "Review what's due",
+    body: "Review shows one prompt at a time. Try to recall it, reveal, then rate how it went — again, hard, good or easy. The scheduler decides when you see it next, and the rating buttons show you when that will be before you press one.",
+  },
+];
+
+const FEATURES = [
+  {
+    title: "A library you arrange",
+    body: "Four ways to lay the same cards out — fanned, as a grid, as a stack, or as a carousel. The layout is remembered between visits.",
+  },
+  {
+    title: "Spaced repetition",
+    body: "Scheduling uses FSRS, a fitted memory model rather than a fixed interval multiplier. Each card comes back near the point you would otherwise forget it.",
+  },
+  {
+    title: "A streak calendar",
+    body: "Every day you review something is recorded. The calendar shows the month or the whole year, and the streak counts days you actually did the work.",
+  },
+  {
+    title: "Your data, exportable",
+    body: "Everything lives in this browser. Export the whole library to a JSON file from your profile and import it anywhere else — folders, decks, cards, scheduling and streak history all come across.",
+  },
+  {
+    title: "Light and dark, and sound",
+    body: "Both themes are first-class. Every sound is synthesised on the fly rather than loaded, and the whole thing can be muted from the top right.",
+  },
+  {
+    title: "A demo with something in it",
+    body: "The demo is the real interface with a seeded library, so you can see how it behaves before putting anything of your own in.",
   },
 ];
 
 const FAQS = [
   {
     q: `What is ${BRAND.name}?`,
-    a: `${BRAND.nameTitle} turns what you read into flashcards. Connect it to Claude, ChatGPT, or any MCP client, ask for cards while you read, and review them with spaced repetition so they actually stick.`,
+    a: `${BRAND.nameTitle} is being built as a zero-friction personal operating system for the things you repeat — habits, tasks and what you are trying to remember — sharing one log and one set of charts. What is built and usable today is the study half: a library of decks and spaced-repetition review.`,
   },
   {
-    q: `Is ${BRAND.name} a subscription?`,
-    a: `No — ${BRAND.name} is a one-time payment for lifetime access. Nothing renews, so there's nothing to cancel. See pricing for the current price.`,
+    q: "Do habits and tasks work yet?",
+    a: "No. They are the next thing being built, and nothing on this page or in the application pretends otherwise. When they land, this page changes with them.",
   },
   {
-    q: `Which AI apps work with ${BRAND.name}?`,
-    a: "Claude and ChatGPT (in developer mode) today, plus any MCP client that speaks streamable HTTP and OAuth. See how to use for the setup steps.",
-  },
-  {
-    q: "Does it work on my phone?",
-    a: "Reviewing works anywhere in the browser, and the whole interface is built for a phone first. To add the connector, use a desktop browser — mobile app connectors are still in beta.",
-  },
-  {
-    q: `How does ${BRAND.name} decide what to review?`,
-    a: `${BRAND.nameTitle} uses FSRS spaced repetition — each card comes back right as you're about to forget it, so you review less and remember more.`,
-  },
-  {
-    q: "Is my library private?",
-    a: "Completely. Your library is stored in your own browser, not on a server. Export it to JSON whenever you like, and import it on any other device.",
+    q: "Where is my data stored?",
+    a: "In this browser, and nowhere else. There is no account and no server copy, which also means clearing your browser storage clears your library — export a JSON backup from your profile if that matters to you.",
   },
   {
     q: "Can I move my library between devices?",
-    a: "Yes — open your profile, export a JSON file, and import it wherever you want. Everything comes across: folders, decks, cards, scheduling and your streak history.",
-  },
-];
-
-const CHANGELOG = [
-  {
-    date: "July 15, 2026",
-    title: "Docs, demo search, and a smoother landing",
-    items: [
-      "A proper docs page — how to use, FAQs, a way to reach us, and this changelog.",
-      "Search your library right inside the demo (or press ⌘K).",
-      "The landing page eases in on load, and the hero renders the real product.",
-    ],
+    a: "Yes, by hand today: export a JSON file from your profile and import it on the other device. Everything comes across, including scheduling state and streak history.",
   },
   {
-    date: "July 14, 2026",
-    title: `${BRAND.nameTitle} is live`,
-    items: [
-      `${BRAND.nameTitle} launched — open it and start building, no account needed.`,
-      "Ask for cards and your AI files them into the right folder for you.",
-      "Import and export your whole library as JSON, from the profile page.",
-    ],
+    q: "How does it decide what to review?",
+    a: "FSRS — a memory model fitted to review data rather than a fixed multiplier. It estimates how long your memory of a card will hold and schedules it near the end of that window. The four rating buttons show the interval each one would produce, so the decision is never hidden from you.",
   },
   {
-    date: "July 10, 2026",
-    title: "A library that feels alive",
-    items: [
-      "A fanned, textured card spread, with colour and doodle-icon pickers for every deck.",
-      "Edit cards in place, jump anywhere with ⌘K search, and hold to delete.",
-      "Mechanical-switch sounds and micro-interactions throughout, plus a corner nav and mascot.",
-    ],
+    q: "Does it work on a phone?",
+    a: "Yes, and the phone is the reference: every screen is designed at 320 px first and expanded from there. Nothing is hidden, disabled or moved into a menu on a small screen.",
   },
   {
-    date: "July 7, 2026",
-    title: `Hello, ${BRAND.name}`,
-    items: [
-      "Connect Claude, ChatGPT, or any MCP client and turn what you read into flashcards.",
-      "Review with FSRS spaced repetition, organised into decks and folders.",
-      "Light and dark themes — and a full demo to try before you commit.",
-    ],
+    q: "Is it free?",
+    a: "There is nothing to pay for and nothing to buy. Pricing is not part of the current build.",
   },
 ];
 
@@ -158,20 +149,6 @@ function Faq({ q, a }: { q: string; a: string }) {
 }
 
 export default function DocsPage() {
-  const { play } = useSound();
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(BRAND.mcpUrl);
-      play("success");
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      /* clipboard blocked — the URL is selectable on screen anyway */
-    }
-  };
-
   return (
     <main className="relative min-h-dvh w-full pt-20 pb-4">
       <SunsetAura />
@@ -182,8 +159,7 @@ export default function DocsPage() {
         <StampCluster className="mb-4" />
         <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">Docs</h1>
         <p className="text-foreground-weak mx-auto mt-3 max-w-lg text-base leading-relaxed">
-          Everything you need to connect {BRAND.name} and turn what you read into flashcards you
-          actually review.
+          What {BRAND.name} does today, how to use it, and what is not built yet.
         </p>
 
         <nav className="mt-6 flex flex-wrap items-center justify-center gap-2">
@@ -199,11 +175,11 @@ export default function DocsPage() {
         </nav>
       </header>
 
-      {/* ---------------- how to use ---------------- */}
-      <section id="how-to-use" className="mx-auto mt-16 w-full max-w-2xl scroll-mt-24 px-6">
-        <h2 className="font-serif text-2xl tracking-tight">How to use {BRAND.name}</h2>
+      {/* ---------------- how it works ---------------- */}
+      <section id="how-it-works" className="mx-auto mt-16 w-full max-w-2xl scroll-mt-24 px-6">
+        <h2 className="font-serif text-2xl tracking-tight">How it works</h2>
         <p className="text-foreground-weak mt-2 text-sm leading-relaxed">
-          Connect once, then every chat you have can file flashcards to your library.
+          Four steps, none of which need an account.
         </p>
 
         <ol className="mt-8 flex flex-col gap-8">
@@ -218,50 +194,12 @@ export default function DocsPage() {
               <div className="min-w-0 flex-1">
                 <h3 className="text-sm font-medium">{step.title}</h3>
                 <p className="text-foreground-weak mt-1.5 text-sm leading-relaxed">{step.body}</p>
-
-                {step.code && (
-                  <div className="border-border bg-surface mt-3 flex items-center gap-2 overflow-hidden rounded-xl border p-1 pl-3">
-                    <code className="text-foreground-weak min-w-0 flex-1 truncate font-mono text-xs">
-                      {step.code}
-                    </code>
-                    <button
-                      type="button"
-                      onClick={copy}
-                      className="border-border hover:bg-surface-raised inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors"
-                    >
-                      {copied ? <CheckIcon size={13} /> : null}
-                      {copied ? "Copied" : "Copy"}
-                    </button>
-                  </div>
-                )}
-
-                {step.note && (
-                  <p className="text-foreground-faint mt-2 text-xs leading-relaxed">{step.note}</p>
-                )}
-
-                {step.prompts && (
-                  <div className="mt-3">
-                    <p className="text-foreground-faint text-[11px] tracking-[0.18em] uppercase">
-                      Try asking
-                    </p>
-                    <ul className="mt-2 flex flex-col gap-1.5">
-                      {step.prompts.map((p) => (
-                        <li
-                          key={p}
-                          className="border-border bg-surface text-foreground-weak rounded-lg border px-3 py-2 text-sm"
-                        >
-                          {p}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
               </div>
             </li>
           ))}
         </ol>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        <div className="mt-10 flex flex-wrap items-center gap-3">
           <Link
             href="/app"
             data-tactile="commit"
@@ -273,15 +211,33 @@ export default function DocsPage() {
             href="/demo"
             className="beam-sunset text-foreground-weak hover:text-foreground inline-flex min-h-11 items-center rounded-full px-5 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]"
           >
-            Try Demo
+            Try the demo
           </Link>
         </div>
       </section>
 
-      {/* ---------------- faqs ---------------- */}
+      {/* ---------------- what's here ---------------- */}
+      <section id="whats-here" className="mx-auto mt-20 w-full max-w-2xl scroll-mt-24 px-6">
+        <h2 className="font-serif text-2xl tracking-tight">What&apos;s here</h2>
+        <p className="text-foreground-weak mt-2 text-sm leading-relaxed">
+          Everything below is built and working. Habits, tasks and accountability partnerships are
+          not — they are what is being built next.
+        </p>
+
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="border-border bg-surface rounded-2xl border p-5">
+              <h3 className="text-sm font-medium">{f.title}</h3>
+              <p className="text-foreground-weak mt-1.5 text-sm leading-relaxed">{f.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------------- faq ---------------- */}
       <section id="faq" className="mx-auto mt-20 w-full max-w-2xl scroll-mt-24 px-6">
         <h2 className="font-serif text-2xl tracking-tight">FAQs</h2>
-        <div className="border-border mt-5 border-t">
+        <div className="border-border mt-6 border-t">
           {FAQS.map((f) => (
             <Faq key={f.q} {...f} />
           ))}
@@ -300,41 +256,6 @@ export default function DocsPage() {
         >
           {BRAND.supportEmail}
         </a>
-      </section>
-
-      {/* ---------------- changelog ---------------- */}
-      <section id="changelog" className="mx-auto mt-20 w-full max-w-2xl scroll-mt-24 px-6">
-        <h2 className="font-serif text-2xl tracking-tight">Changelog</h2>
-        <div className="relative mt-6 pl-6">
-          <span className="bg-border absolute inset-y-0 left-0 w-px" aria-hidden />
-          <span className="changelog-flow absolute inset-y-0 left-0 w-px" aria-hidden />
-
-          <div className="flex flex-col gap-10">
-            {CHANGELOG.map((entry) => (
-              <article key={entry.date}>
-                <span
-                  className="bg-token-sunset-orange absolute -left-[3px] size-[7px] rounded-full"
-                  aria-hidden
-                />
-                <p className="text-foreground-faint text-[11px] tracking-[0.18em] uppercase">
-                  {entry.date}
-                </p>
-                <h3 className="mt-1.5 font-serif text-lg">{entry.title}</h3>
-                <ul className="text-foreground-weak mt-2 flex flex-col gap-1.5 text-sm leading-relaxed">
-                  {entry.items.map((it) => (
-                    <li key={it} className="flex gap-2">
-                      <span
-                        className="text-foreground-faint mt-[7px] size-1 shrink-0 rounded-full bg-current"
-                        aria-hidden
-                      />
-                      <span>{it}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </div>
       </section>
 
       <MarketingFooter />

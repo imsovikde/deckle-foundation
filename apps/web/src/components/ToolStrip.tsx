@@ -3,8 +3,14 @@
 import type { SVGProps } from "react";
 
 /**
- * The row of MCP clients and note sources. Each mark is a simple geometric
- * glyph in `currentColor`, and tilts on hover.
+ * The row under the hero. Each mark is a simple geometric glyph in
+ * `currentColor`, and tilts on hover.
+ *
+ * It used to list MCP clients and note sources — Claude, ChatGPT, Notion,
+ * Obsidian and the rest — none of which this build connects to. That was the
+ * previous owner's product being advertised on Anneal's landing page. The
+ * glyphs and the layout are unchanged; the claims are now things the
+ * application actually does (P1, A5).
  */
 
 const g = (p: SVGProps<SVGSVGElement>) => ({
@@ -63,13 +69,13 @@ const Bookmark = (p: SVGProps<SVGSVGElement>) => (
 );
 
 const TOOLS = [
-  { label: "Claude", Icon: Burst },
-  { label: "ChatGPT", Icon: Knot },
-  { label: "Notion", Icon: Page },
-  { label: "Granola", Icon: Waves },
-  { label: "Obsidian", Icon: Gem },
-  { label: "Google Docs", Icon: Doc },
-  { label: "Readwise", Icon: Bookmark },
+  { label: "Spaced repetition", Icon: Waves },
+  { label: "Streaks", Icon: Burst },
+  { label: "Four layouts", Icon: Gem },
+  { label: "Works offline", Icon: Knot },
+  { label: "Light & dark", Icon: Page },
+  { label: "Export anytime", Icon: Doc },
+  { label: "No account", Icon: Bookmark },
 ];
 
 export function ToolStrip() {

@@ -53,8 +53,7 @@ export default function LandingPage() {
           {...rise(0.14, reduce)}
           className="text-foreground-weak taller:text-lg max-w-lg text-base leading-relaxed"
         >
-          Connect <span className="text-foreground">{BRAND.name}&apos;s MCP</span> to Claude,
-          ChatGPT, or any MCP client and turn your notes into flashcards you actually review.
+          {BRAND.description}
         </motion.p>
 
         <motion.div {...rise(0.2, reduce)} className="mt-1">

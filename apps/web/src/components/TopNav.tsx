@@ -7,16 +7,20 @@ import { springs } from "@anneal/design";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
+/*
+ * No pricing entry: monetisation is explicitly out of scope (PRD NG7), so the
+ * route was removed rather than left as a page with nothing on it (P1, A5).
+ */
 const LINKS = [
   { href: "/", label: "home" },
   { href: "/docs", label: "docs" },
-  { href: "/pricing", label: "pricing" },
+  { href: "/demo", label: "demo" },
 ] as const;
 
 const FOOTER_LINKS = [
   { href: "/docs", label: "docs" },
-  { href: "/pricing", label: "pricing" },
   { href: "/demo", label: "demo" },
+  { href: "/app", label: "app" },
 ] as const;
 
 /**

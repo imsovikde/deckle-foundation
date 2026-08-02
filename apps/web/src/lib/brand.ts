@@ -1,13 +1,15 @@
 /**
  * Single source of truth for product identity.
  * Change these values and the whole site follows — nothing is hard-coded elsewhere.
+ *
+ * The copy below describes what Anneal DOES TODAY, not what the roadmap says it
+ * will do. The previous owner's flashcard-and-MCP marketing was removed with the
+ * rest of their identity (P1, A5); it described a product this one is not.
+ *
+ * As slices land — habits at S6, tasks, partnerships — this copy is what has to
+ * change with them. Copy that promises a feature the build does not have is a
+ * defect, not a placeholder.
  */
-
-// TODO(anneal-rebrand): tagline/description/metaDescription/price below are
-// still Deckle's flashcard-and-MCP product copy, copied verbatim during the
-// Deckle-foundation port. They describe Deckle's product, not Anneal's
-// (habits + tasks + study retention + partnerships — see PRD_Anneal.md).
-// Needs a real content pass before this ships; do not treat as accurate.
 export const BRAND = {
   /** Lowercase wordmark, as rendered in the nav and hero. */
   name: "anneal",
@@ -15,22 +17,13 @@ export const BRAND = {
   nameTitle: "Anneal",
   domain: "anneal.app",
   supportEmail: "support@anneal.app",
-  /** Where the MCP connector lives. */
-  mcpUrl: "https://anneal.app/api/mcp",
 
-  tagline: "Flashcards, but your AI",
-  taglineAccent: "makes them while you read.",
+  tagline: "Everything you're keeping up with,",
+  taglineAccent: "in one place you'll actually open.",
 
   description:
-    "Connect deckle's MCP to Claude, ChatGPT, or any MCP client and turn your notes into flashcards you actually review.",
+    "Anneal is a zero-friction personal operating system for the things you repeat: habits, tasks, and what you're trying to remember. One account, one log, one set of charts.",
 
   metaDescription:
-    "Turn what you read into flashcards. Connect deckle to any MCP client, then review with FSRS spaced repetition.",
-
-  price: {
-    inr: "₹149",
-    usd: "$14.99",
-    label: "LIFETIME",
-    cadence: "one-time",
-  },
+    "A zero-friction personal operating system for habits, tasks and study retention. Everything you repeat, in one place.",
 } as const;

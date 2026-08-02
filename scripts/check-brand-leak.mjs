@@ -57,6 +57,12 @@ const PATTERNS = [
   },
 ];
 
+/**
+ * The one permitted escape hatch, and it is deliberately ugly to type.
+ * A line carrying this marker (or the line directly after it) is skipped.
+ */
+const ALLOW_MARK = "brand-leak-allow: legacy-key-migration";
+
 const EXEMPT_FILES = new Set([
   /* This file necessarily contains the patterns it forbids. */
   join("scripts", "check-brand-leak.mjs"),
@@ -84,16 +90,20 @@ const check = (full) => {
   }
 
   if (!TEXT_EXT.test(full)) return;
-  readFileSync(full, "utf8")
-    .split("\n")
-    .forEach((line, i) => {
-      for (const { re, why } of PATTERNS) {
-        if (re.test(line)) {
-          hits.push(`${rel}:${i + 1}  ${why}\n          ${line.trim().slice(0, 120)}`);
-          break;
-        }
+  const lines = readFileSync(full, "utf8").split("\n");
+  lines.forEach((line, i) => {
+    // A migration away from the old storage keys has to name them to remove
+    // them. That is the ONLY legitimate reason for the name to survive, so it
+    // must be marked in place — and the marker is greppable, so the shim and
+    // its exemption get deleted together.
+    if (line.includes(ALLOW_MARK) || (lines[i - 1] ?? "").includes(ALLOW_MARK)) return;
+    for (const { re, why } of PATTERNS) {
+      if (re.test(line)) {
+        hits.push(`${rel}:${i + 1}  ${why}\n          ${line.trim().slice(0, 120)}`);
+        break;
       }
-    });
+    }
+  });
 };
 
 const walk = (dir) => {

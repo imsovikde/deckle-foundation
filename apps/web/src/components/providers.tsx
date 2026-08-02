@@ -24,7 +24,7 @@ type SoundApi = {
 };
 
 const SoundCtx = createContext<SoundApi | null>(null);
-const SOUND_KEY = "recall-sound";
+const SOUND_KEY = "anneal-sound";
 
 const FALLBACK: SoundApi = { play: () => {}, muted: false, toggleMuted: () => {}, mounted: false };
 
@@ -80,7 +80,7 @@ export const useSound = () => useContext(SoundCtx) ?? FALLBACK;
 
 type ThemeApi = { theme: "light" | "dark"; toggle: () => void; mounted: boolean };
 const ThemeCtx = createContext<ThemeApi | null>(null);
-const THEME_KEY = "recall-theme";
+const THEME_KEY = "anneal-theme";
 
 /**
  * The `<html class="dark">` attribute is the source of truth — the blocking

@@ -157,7 +157,7 @@ function createStore({ key, seed }: StoreOptions) {
   };
 }
 
-const realStore = createStore({ key: "recall-db", seed: () => EMPTY_DB });
+const realStore = createStore({ key: "anneal-db", seed: () => EMPTY_DB });
 const demoStore = createStore({ key: null, seed: () => buildDemoDb() });
 
 const getServerSnapshot = () => EMPTY_DB;
