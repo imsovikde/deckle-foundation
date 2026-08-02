@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@anneal/contracts": "workspace:*",
+    "@anneal/design": "workspace:*",
     "@anneal/domain": "workspace:*",
     "@anneal/policy": "workspace:*",
     "@anneal/sdk": "workspace:*",

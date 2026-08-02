@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { springs } from "@anneal/design";
+import { cn } from "@/lib/utils";
 import { ChromeControls, LogoCorner, SunsetAura } from "./Chrome";
 import { DemoBanner } from "./DemoBanner";
 import { HoldToDelete } from "./pickers";
@@ -12,7 +14,7 @@ import { IconGlyph, TextureCanvas, textureSeed } from "./primitives";
 import { useSound } from "./providers";
 import { useLibrary } from "@/lib/store";
 import { isDue } from "@/lib/schedule";
-import { mixHex, resolveSwatch, resolveTextureIndex } from "@/lib/palette";
+import { mixHex, resolveSwatch, resolveTextureIndex, swatchClass } from "@/lib/palette";
 
 export function DeckView({
   deckId,
@@ -85,10 +87,12 @@ export function DeckView({
         </Link>
 
         <div
-          className="grain mt-6 overflow-hidden rounded-2xl border shadow-lg shadow-black/[0.08] dark:shadow-black/40"
-          style={{ backgroundColor: swatch.bg, borderColor: swatch.border, color: swatch.fg }}
+          className={cn(
+            "grain swatch-surface swatch-ink mt-6 overflow-hidden rounded-2xl border shadow-lg shadow-black/[0.08] dark:shadow-black/40",
+            swatchClass(deck.id, deck.color),
+          )}
         >
-          <div className="w-full" style={{ aspectRatio: "312 / 96" }}>
+          <div className="aspect-deck-banner w-full">
             <TextureCanvas textureIndex={texture} ink={ink} seed={textureSeed(deck.id)} />
           </div>
           <div className="flex flex-wrap items-center gap-3 p-5">
@@ -107,8 +111,7 @@ export function DeckView({
                 router.push(`${basePath}/decks/${deckId}/review`);
               }}
               disabled={due === 0}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40"
-              style={{ backgroundColor: swatch.fg, color: swatch.bg }}
+              className="swatch-invert ml-auto inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40"
             >
               <PlayIcon size={13} /> {due > 0 ? `Review ${due}` : "Nothing due"}
             </button>
@@ -173,7 +176,7 @@ export function DeckView({
                 initial={reduce ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, filter: "blur(2px)" }}
-                transition={{ type: "spring", visualDuration: 0.3, bounce: 0.12 }}
+                transition={springs.reveal}
                 className="border-border bg-surface flex items-start gap-3 rounded-xl border p-3"
               >
                 <div className="min-w-0 flex-1">

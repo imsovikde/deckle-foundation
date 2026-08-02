@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
+import { springs } from "@anneal/design";
 import { LogoCorner, SunsetAura } from "@/components/Chrome";
 import { MarketingFooter, TopNav } from "@/components/TopNav";
 import { StampCluster } from "@/components/StampCluster";
@@ -26,7 +27,7 @@ export default function PricingPage() {
       : {
           initial: { opacity: 0, y: 14 },
           animate: { opacity: 1, y: 0 },
-          transition: { type: "spring" as const, visualDuration: 0.55, bounce: 0.18, delay },
+          transition: { ...springs.rise, delay },
         };
 
   return (
@@ -72,7 +73,7 @@ export default function PricingPage() {
         <ul className="mt-6 flex flex-col gap-2.5 text-left">
           {INCLUDED.map((item) => (
             <li key={item} className="text-foreground-weak flex items-start gap-2.5 text-sm">
-              <span className="mt-0.5 shrink-0" style={{ color: "var(--sunset-orange)" }}>
+              <span className="text-token-sunset-orange mt-0.5 shrink-0">
                 <CheckIcon size={15} />
               </span>
               <span>{item}</span>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
+import { springs } from "@anneal/design";
 import { LogoCorner, SunsetAura } from "@/components/Chrome";
 import { StampCluster } from "@/components/StampCluster";
 import { TopNav } from "@/components/TopNav";
@@ -15,7 +16,7 @@ const rise = (delay: number, reduce: boolean) =>
     : {
         initial: { opacity: 0, y: 14 },
         animate: { opacity: 1, y: 0 },
-        transition: { type: "spring" as const, visualDuration: 0.55, bounce: 0.18, delay },
+        transition: { ...springs.rise, delay },
       };
 
 export default function LandingPage() {

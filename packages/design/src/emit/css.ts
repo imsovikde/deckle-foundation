@@ -30,10 +30,12 @@ import {
   paletteSwatches,
   staticColors,
   swatchBorderAlpha,
+  swatchInk,
+  untintedBorderAlpha,
   type ThemedColorToken,
 } from "../color.js";
 import { cssDurations } from "../motion.js";
-import { iconSizes, radii, zIndex } from "../layout.js";
+import { activityIntensitySteps, iconSizes, radii, zIndex } from "../layout.js";
 
 const BANNER = `/* ------------------------------------------------------------------------- *
  * GENERATED FILE — DO NOT EDIT.
@@ -109,6 +111,14 @@ const swatchClasses = (): string => {
       `--sw-bg: ${s.bg};`,
       `--sw-fg: ${s.fg};`,
       `--sw-border: ${rgba(s.fg, swatchBorderAlpha)};`,
+      `--sw-ink: ${swatchInk(s)};`,
+    ]),
+  );
+  // The look a card has before it is given a colour of its own.
+  defs.push(
+    block(".swatch-untinted", [
+      `--sw-ink: ${staticColors["ink-untinted"]};`,
+      `--sw-border: ${rgba(staticColors["ink-untinted"], untintedBorderAlpha)};`,
     ]),
   );
   const consumers = [
@@ -116,12 +126,40 @@ const swatchClasses = (): string => {
       "background-color: var(--sw-bg);",
       "border-color: var(--sw-border);",
     ]),
+    block(".swatch-fill", ["background-color: var(--sw-bg);"]),
     block(".swatch-ink", ["color: var(--sw-fg);"]),
     block(".swatch-border", ["border-color: var(--sw-border);"]),
     block(".swatch-invert", ["background-color: var(--sw-fg);", "color: var(--sw-bg);"]),
+    // A texture preview tile: hairline when unselected, inked when chosen.
+    block(".texture-swatch", ["border: 1px solid var(--sw-border);"]),
+    block(".texture-swatch-active", ["border: 2px solid var(--sw-ink);"]),
+    // A chosen colour swatch carries a ring in its own foreground.
+    block(".swatch-ring", ["box-shadow: 0 0 0 2px var(--sw-fg);"]),
+    // The hold-to-delete hint chip.
+    block(".hold-hint", [
+      "background-color: color-mix(in srgb, var(--foreground) 6%, transparent);",
+    ]),
   ];
   return [...defs, ...consumers].join("\n\n");
 };
+
+/**
+ * The streak calendar's day cells. One class per whole-percent intensity step —
+ * see `activityIntensityPercent` for why this is a ladder and not a style prop.
+ */
+const activityGridClasses = (): string =>
+  [
+    block(".day-cell-empty", ["background-color: transparent;"]),
+    ...activityIntensitySteps.map((step) =>
+      block(
+        `.day-cell-${step}`,
+        step === 0
+          ? ["background-color: var(--border);"]
+          : [`background-color: color-mix(in srgb, var(--sunset-orange) ${step}%, transparent);`],
+      ),
+    ),
+    block(".day-cell-today", ["outline: 1px solid var(--foreground-weak);"]),
+  ].join("\n\n");
 
 const iconSizeClasses = (): string =>
   iconSizes
@@ -166,8 +204,17 @@ const doodleClasses = (slugs: readonly string[]): string =>
 const structuralUtilities = (): string =>
   [
     block(".texture-canvas", ["display: block;", "width: 100%;", "height: 100%;"]),
-    // The art panel on a card face — a fixed ratio, not a measured one.
+    // Chart bar fills. The statistics surfaces set these per bar; a style prop
+    // carrying a colour is exactly what FE-01 blocks.
+    block(".bar-sunset", [
+      "background-image: linear-gradient(180deg, var(--sunset-amber), var(--sunset-orange));",
+    ]),
+    block(".bar-sunset-x", [
+      "background-image: linear-gradient(90deg, var(--sunset-amber), var(--sunset-orange));",
+    ]),
+    // Art panels — fixed ratios, not measured ones.
     block(".aspect-card-art", ["aspect-ratio: 312 / 192;"]),
+    block(".aspect-deck-banner", ["aspect-ratio: 312 / 96;"]),
     // Canvas card depth states. Finite set, so classes rather than a style prop.
     block(".card-dimmed", ["opacity: 0.35;"]),
     block(".card-buried", ["opacity: 0;"]),
@@ -210,6 +257,7 @@ export function emitTokensCss(): string {
     section("Colour utilities (TRD FE-01 — no inline style attributes)", colorUtilities()),
     section("Card swatches", swatchClasses()),
     section("Structural utilities", structuralUtilities()),
+    section("Activity grid intensity", activityGridClasses()),
     section("Icon sizes", iconSizeClasses()),
   ].join("\n\n");
 }

@@ -203,9 +203,14 @@ export const MODE_LABELS = {
 } as const;
 
 /**
- * The deckle mark — three stacked cards with deckled edges, tilted like a hand
- * being squared up. Stroke uses the page background so the gaps read as paper
- * edges in both light and dark themes.
+ * Anneal's PROVISIONAL mark — three stacked cards with torn edges, tilted like a
+ * hand being squared up. Stroke uses the page background so the gaps read as
+ * paper edges in both themes.
+ *
+ * Anneal has no real mark yet, and designing one is the owner's decision, not
+ * this slice's (P1, A5). Nothing anywhere encodes this shape or its proportions,
+ * so replacing it stays a file swap. Its three card faces are tokens
+ * (`--mark-card-*`) rather than literals, for the same reason.
  */
 export const LogoMark = ({ size = 34, ...p }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden {...p}>
@@ -216,7 +221,7 @@ export const LogoMark = ({ size = 34, ...p }: IconProps) => (
         width={30}
         height={40}
         rx={5}
-        fill="#A2571A"
+        fill="var(--mark-card-back)"
         stroke="var(--background)"
         strokeWidth={2.4}
       />
@@ -226,7 +231,7 @@ export const LogoMark = ({ size = 34, ...p }: IconProps) => (
         width={30}
         height={40}
         rx={5}
-        fill="#B96A1F"
+        fill="var(--mark-card-mid)"
         stroke="var(--background)"
         strokeWidth={2.4}
       />
@@ -236,7 +241,7 @@ export const LogoMark = ({ size = 34, ...p }: IconProps) => (
         width={30}
         height={40}
         rx={5}
-        fill="#CE7C26"
+        fill="var(--mark-card-front)"
         stroke="var(--background)"
         strokeWidth={2.4}
       />

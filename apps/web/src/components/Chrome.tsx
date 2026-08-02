@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { springs } from "@anneal/design";
 import { useSound, useTheme } from "./providers";
 import { IconGlyph } from "./primitives";
 import { LogoMark, MoonIcon, SearchIcon, SoundOffIcon, SoundOnIcon, SunIcon } from "./icons";
@@ -162,7 +163,7 @@ function SearchPanel({
         initial={{ opacity: 0, y: -12, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -8, scale: 0.98 }}
-        transition={{ type: "spring", visualDuration: 0.25, bounce: 0.15 }}
+        transition={springs.overlay}
         className="border-border bg-surface relative w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl"
       >
         <div className="border-border flex items-center gap-2 border-b px-4 py-3">

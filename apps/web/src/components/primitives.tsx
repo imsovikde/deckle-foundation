@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import { snapIconSize, springs } from "@anneal/design";
 import { cn } from "@/lib/utils";
 import { isDoodle } from "@/lib/doodles";
 import { fnv1a } from "@/lib/palette";
@@ -11,36 +12,30 @@ import { TEXTURES, TEX_H, TEX_W, makeRng, subscribeFrame } from "@/lib/textures"
 /* Doodle — an SVG rendered as a mask so it inherits currentColor      */
 /* ------------------------------------------------------------------ */
 
+/**
+ * TRD FE-01 requires `style-src` with no `unsafe-inline`, which blocks inline
+ * `style` ATTRIBUTES — including the ones React emits for a `style` prop during
+ * SSR. This primitive used to set `mask-image`, `background-color` and its
+ * dimensions that way, so the moment a real CSP is set every icon in the product
+ * renders 0 x 0.
+ *
+ * Everything is now a GENERATED class from `@anneal/design`: `.doodle` carries
+ * the mask mechanism, `.dd-<slug>` carries the asset URL, `.icon-<n>` carries
+ * the size. No style attribute survives, so a strict CSP changes nothing.
+ */
 export function Doodle({
   slug,
   size = 18,
   className,
-  style,
 }: {
   slug: string;
   size?: number;
   className?: string;
-  style?: CSSProperties;
 }) {
-  const mask = `url(/doodles/${slug}.svg)`;
   return (
     <span
       aria-hidden
-      className={cn("inline-block shrink-0 align-middle", className)}
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: "currentColor",
-        WebkitMaskImage: mask,
-        maskImage: mask,
-        WebkitMaskRepeat: "no-repeat",
-        maskRepeat: "no-repeat",
-        WebkitMaskSize: "contain",
-        maskSize: "contain",
-        WebkitMaskPosition: "center",
-        maskPosition: "center",
-        ...style,
-      }}
+      className={cn("doodle", `dd-${slug}`, `icon-${snapIconSize(size)}`, className)}
     />
   );
 }
@@ -57,8 +52,11 @@ export function IconGlyph({
 }) {
   if (isDoodle(value))
     return <Doodle slug={value} size={size} {...(className !== undefined ? { className } : {})} />;
+  // An emoji is a glyph, so it takes the size class's font-size. The class also
+  // carries width/height, which an inline `span` ignores — same result as the
+  // `fontSize` style prop this replaces.
   return (
-    <span className={className} style={{ fontSize: size, lineHeight: 1 }} aria-hidden>
+    <span className={cn(`icon-${snapIconSize(size)}`, "leading-none", className)} aria-hidden>
       {value}
     </span>
   );
@@ -136,14 +134,9 @@ export function TextureCanvas({
     };
   }, [textureIndex, ink, seed, reduce, observe]);
 
-  return (
-    <canvas
-      ref={ref}
-      aria-hidden
-      className={className}
-      style={{ display: "block", width: "100%", height: "100%" }}
-    />
-  );
+  // `.texture-canvas` is generated (display:block, 100% x 100%) — see the Doodle
+  // note above on why this is a class rather than a style prop.
+  return <canvas ref={ref} aria-hidden className={cn("texture-canvas", className)} />;
 }
 
 export const textureSeed = (id: string) => 0x9e3779b9 ^ fnv1a(id);
@@ -159,8 +152,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 export function useTilt({ enabled, max = 7 }: { enabled: boolean; max?: number }) {
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
-  const rotateX = useSpring(rx, { stiffness: 300, damping: 26 });
-  const rotateY = useSpring(ry, { stiffness: 300, damping: 26 });
+  const rotateX = useSpring(rx, springs.tilt);
+  const rotateY = useSpring(ry, springs.tilt);
   const frame = useRef(0);
   const point = useRef<{ px: number; py: number } | null>(null);
 

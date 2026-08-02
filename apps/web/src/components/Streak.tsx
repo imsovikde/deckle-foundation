@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useAnimation, useReducedMotion } from "motion/react";
+import { activityIntensityPercent, durations, springs, stagger } from "@anneal/design";
+import { cn } from "@/lib/utils";
 import { useSound } from "./providers";
 import { useMounted } from "./primitives";
 import { ChevronDownIcon, Mascot } from "./icons";
@@ -16,8 +18,9 @@ import {
   todayIso,
 } from "@/lib/schedule";
 
-const SPRING = { type: "spring", stiffness: 300, damping: 26 } as const;
-const BOOK_FILLS = ["#fff", "#efe5cf", "#e7d9be"];
+const SPRING = springs.tilt;
+/** Book spines, back to front — generated tokens, never literals (rule 14). */
+const BOOK_FILLS = ["var(--book-fill-1)", "var(--book-fill-2)", "var(--book-fill-3)"];
 
 /* ------------------------------------------------------------------ */
 /* One day's stack of books                                            */
@@ -63,7 +66,11 @@ export function DayGlyph({
             key={i}
             initial={reduce ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={reduce ? { duration: 0 } : { ...SPRING, delay: delay + 0.04 * i }}
+            transition={
+              reduce
+                ? { duration: durations.none }
+                : { ...SPRING, delay: delay + stagger("day", i) }
+            }
           >
             <rect
               x={x}
@@ -98,7 +105,7 @@ export function DayGlyph({
           transform="rotate(-7 12 30.5)"
           initial={reduce ? false : { opacity: 0, scale: 0.6 }}
           animate={{ opacity: 0.85, scale: 1 }}
-          transition={reduce ? { duration: 0 } : { ...SPRING, delay }}
+          transition={reduce ? { duration: durations.none } : { ...SPRING, delay }}
         />
       )}
       {milestone && (
@@ -172,14 +179,14 @@ export function StreakBuddy({
         className="absolute bottom-0"
         initial={false}
         animate={{ left: reduce ? "45%" : (SLOTS[slot] ?? SLOTS[0]) }}
-        transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 190, damping: 22 }}
+        transition={reduce ? { duration: durations.none } : springs.calendar}
       >
         <motion.button
           type="button"
           aria-label="Your streak buddy - click to say hi"
           onClick={() => {
             if (reduce) {
-              controls.start({ scale: [1, 0.92, 1], transition: { duration: 0.3 } });
+              controls.start({ scale: [1, 0.92, 1], transition: { duration: durations.base } });
               return;
             }
             if (dancing.current) return;
@@ -192,7 +199,7 @@ export function StreakBuddy({
                 y: [0, -8, 0, -6, 0, -3, 0],
                 scaleY: [1, 0.9, 1.07, 0.95, 1.05, 1, 1],
                 transition: {
-                  duration: 1.15,
+                  duration: durations.pulse,
                   ease: "easeInOut",
                   times: [0, 0.14, 0.3, 0.48, 0.66, 0.84, 1],
                   delay: 0.12,
@@ -214,7 +221,7 @@ export function StreakBuddy({
                   ? POSE_Y.up
                   : POSE_Y[pose],
           }}
-          transition={reduce ? { duration: 0 } : SPRING}
+          transition={reduce ? { duration: durations.none } : SPRING}
         >
           <motion.span
             className="block"
@@ -291,7 +298,7 @@ export function StreakCalendar({
             initial={{ opacity: 0, y: 10, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
-            transition={{ type: "spring", visualDuration: 0.28, bounce: 0.18 }}
+            transition={springs.streakPop}
             className="border-border bg-surface relative w-full max-w-md rounded-2xl border p-5 shadow-2xl"
           >
             <div className="flex items-baseline gap-2">
@@ -359,21 +366,15 @@ export function StreakCalendar({
                         .flat()
                         .map((iso, i) => {
                           const n = iso ? (activity[iso] ?? 0) : 0;
-                          const intensity = n === 0 ? 0 : Math.min(1, 0.25 + (n / maxCount) * 0.75);
+                          const intensity = activityIntensityPercent(n, maxCount);
                           return (
                             <span
                               key={i}
-                              className="aspect-square rounded-[2px]"
-                              style={{
-                                backgroundColor:
-                                  iso === null
-                                    ? "transparent"
-                                    : n === 0
-                                      ? "var(--border)"
-                                      : `color-mix(in srgb, var(--sunset-orange) ${intensity * 100}%, transparent)`,
-                                outline:
-                                  iso === today ? "1px solid var(--foreground-weak)" : undefined,
-                              }}
+                              className={cn(
+                                "aspect-square rounded-[2px]",
+                                iso === null ? "day-cell-empty" : `day-cell-${intensity}`,
+                                iso === today && "day-cell-today",
+                              )}
                             />
                           );
                         })}

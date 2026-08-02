@@ -120,6 +120,41 @@ export const paletteSwatches: readonly PaletteSwatch[] = [
 /** Alpha applied to a swatch foreground to get its border. */
 export const swatchBorderAlpha = 0.28;
 
+const toRgb = (hex: string): [number, number, number] => {
+  const h = hex.replace("#", "");
+  const full =
+    h.length === 3
+      ? h
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : h;
+  return [
+    parseInt(full.slice(0, 2), 16),
+    parseInt(full.slice(2, 4), 16),
+    parseInt(full.slice(4, 6), 16),
+  ];
+};
+
+const toHex = (n: number) => Math.round(n).toString(16).padStart(2, "0");
+
+/**
+ * Blend two hex colours 50/50 — how a card's texture ink is derived from its
+ * background and foreground. Lives here so the stylesheet emitter and the app
+ * compute the same ink; two implementations would be a parity defect.
+ */
+export const mixHex = (a: string, b: string): string => {
+  const [r1, g1, b1] = toRgb(a);
+  const [r2, g2, b2] = toRgb(b);
+  return `#${toHex(r2 + (r1 - r2) * 0.5)}${toHex(g2 + (g1 - g2) * 0.5)}${toHex(b2 + (b1 - b2) * 0.5)}`;
+};
+
+/** The texture ink for a swatch — its background and foreground, halfway. */
+export const swatchInk = (s: PaletteSwatch): string => mixHex(s.bg, s.fg);
+
+/** Alpha applied to the untinted ink for an unselected texture swatch border. */
+export const untintedBorderAlpha = 0.35;
+
 /**
  * Browser theme-colour meta values. These sit in the document head, before any
  * stylesheet resolves, so they are literals rather than `var()` references.

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import Script from "next/script";
+import { themeColorMeta } from "@anneal/design";
 import { SoundProvider, ThemeProvider } from "@/components/providers";
 import { TactileLayer } from "@/components/TactileLayer";
 import { BRAND } from "@/lib/brand";
@@ -29,9 +30,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // These sit in the document head, before any stylesheet resolves, so they are
+  // literals from @anneal/design rather than var() references.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f6f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
+    { media: "(prefers-color-scheme: light)", color: themeColorMeta.light },
+    { media: "(prefers-color-scheme: dark)", color: themeColorMeta.dark },
   ],
   width: "device-width",
   initialScale: 1,

@@ -5,10 +5,12 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CardShell, type Flight } from "./CardShell";
 import { HoldToDelete, IconPicker, LookPicker, useSurprise, type Look } from "./pickers";
 import { IconGlyph, TextureCanvas, textureSeed } from "./primitives";
+import { staticColors } from "@anneal/design";
+import { cn } from "@/lib/utils";
 import { useMounted, useViewport } from "@/lib/client-state";
 import { useSound } from "./providers";
 import { ArrowRightIcon, CloseIcon, PencilIcon, PlusIcon } from "./icons";
-import { mixHex, resolveSwatch, resolveTextureIndex } from "@/lib/palette";
+import { mixHex, resolveSwatch, resolveTextureIndex, swatchClass } from "@/lib/palette";
 import {
   CARD_H,
   MODES,
@@ -67,8 +69,8 @@ function CardFace({ item, selected }: { item: LibraryItem; selected: boolean }) 
   const ink = mixHex(swatch.bg, swatch.fg);
 
   return (
-    <div className="flex h-full w-full flex-col" style={{ color: swatch.fg }}>
-      <div className="w-full overflow-hidden rounded-t-[6px]" style={{ aspectRatio: "312 / 192" }}>
+    <div className={cn("swatch-ink flex h-full w-full flex-col", swatchClass(item.id, item.color))}>
+      <div className="aspect-card-art w-full overflow-hidden rounded-t-[6px]">
         <TextureCanvas textureIndex={texture} ink={ink} seed={textureSeed(item.id)} />
       </div>
       <div className="mt-3 flex min-h-0 flex-1 flex-col">
@@ -237,14 +239,12 @@ export function LibraryCanvas({
                 setSelected(item.id);
               }}
               ariaLabel={item.title}
-              className="grain shadow-lg shadow-black/[0.1] transition-colors duration-500 dark:shadow-black/40"
-              style={{
-                borderRadius: 16,
-                backgroundColor: resolveSwatch(item.id, item.color).bg,
-                border: `1px solid ${resolveSwatch(item.id, item.color).border}`,
-                opacity: hidden ? (mode === "stack" && depth > 3 ? 0 : 0.35) : 1,
-                zIndex: isSelected ? 80 : undefined,
-              }}
+              className={cn(
+                "grain swatch-surface rounded-card transition-token-surface border shadow-lg shadow-black/[0.1] dark:shadow-black/40",
+                swatchClass(item.id, item.color),
+                hidden && (mode === "stack" && depth > 3 ? "card-buried" : "card-dimmed"),
+                isSelected && "z-selected-card",
+              )}
             >
               {isSelected ? (
                 <SelectedFace
@@ -286,16 +286,13 @@ export function LibraryCanvas({
             setCreating(true);
           }}
           ariaLabel={createLabel}
-          className={
+          className={cn(
+            "rounded-card",
             creating
-              ? "border-border bg-surface text-foreground border shadow-xl shadow-black/[0.08] dark:shadow-black/40"
-              : "border-border bg-surface/70 text-foreground-faint border border-dashed"
-          }
-          style={{
-            borderRadius: 16,
-            opacity: anyOpen && !creating ? 0.35 : 1,
-            zIndex: creating ? 80 : undefined,
-          }}
+              ? "border-border bg-surface text-foreground z-selected-card border shadow-xl shadow-black/[0.08] dark:shadow-black/40"
+              : "border-border bg-surface/70 text-foreground-faint border border-dashed",
+            anyOpen && !creating && "card-dimmed",
+          )}
         >
           {creating ? (
             <CreateFace
@@ -363,7 +360,12 @@ function SelectedFace({
 
   if (editing) {
     return (
-      <div className="relative flex h-full flex-col gap-3" style={{ color: swatch.fg }}>
+      <div
+        className={cn(
+          "swatch-ink relative flex h-full flex-col gap-3",
+          swatchClass(item.id, look.color ?? item.color),
+        )}
+      >
         <div className="h-14 shrink-0 overflow-hidden rounded-md">
           <TextureCanvas
             textureIndex={texture}
@@ -383,8 +385,7 @@ function SelectedFace({
               play("click");
               setPickerOpen(true);
             }}
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg border"
-            style={{ borderColor: swatch.border }}
+            className="swatch-border flex size-10 shrink-0 items-center justify-center rounded-lg border"
           >
             <IconGlyph value={icon} size={20} />
           </button>
@@ -392,12 +393,11 @@ function SelectedFace({
             value={name}
             onChange={(e) => setName(e.target.value)}
             aria-label="Folder name"
-            className="min-w-0 flex-1 rounded-lg border bg-transparent px-3 py-2 text-sm outline-none"
-            style={{ borderColor: swatch.border }}
+            className="swatch-border min-w-0 flex-1 rounded-lg border bg-transparent px-3 py-2 text-sm outline-none"
           />
         </div>
 
-        <LookPicker value={look} onChange={setLook} labelColor={swatch.fg} onSurprise={shuffle} />
+        <LookPicker value={look} onChange={setLook} inheritInk onSurprise={shuffle} />
 
         <div className="mt-auto flex items-center justify-between">
           <button
@@ -421,8 +421,7 @@ function SelectedFace({
                 texture: look.texture,
               });
             }}
-            className="rounded-full px-4 py-2 text-sm font-medium"
-            style={{ backgroundColor: swatch.fg, color: swatch.bg }}
+            className="swatch-invert rounded-full px-4 py-2 text-sm font-medium"
           >
             Save
           </button>
@@ -434,7 +433,9 @@ function SelectedFace({
   }
 
   return (
-    <div className="relative flex h-full flex-col" style={{ color: swatch.fg }}>
+    <div
+      className={cn("swatch-ink relative flex h-full flex-col", swatchClass(item.id, item.color))}
+    >
       <div className="absolute -top-1 -left-1 z-10">
         <button
           type="button"
@@ -443,8 +444,7 @@ function SelectedFace({
             play("click");
             setEditing(true);
           }}
-          className="flex size-8 items-center justify-center rounded-full border transition-transform hover:scale-110"
-          style={{ borderColor: swatch.border }}
+          className="swatch-border flex size-8 items-center justify-center rounded-full border transition-transform hover:scale-110"
         >
           <PencilIcon size={13} />
         </button>
@@ -460,7 +460,7 @@ function SelectedFace({
         </button>
       </div>
 
-      <div className="mt-6 w-full overflow-hidden rounded-md" style={{ aspectRatio: "312 / 192" }}>
+      <div className="aspect-card-art mt-6 w-full overflow-hidden rounded-md">
         <TextureCanvas
           textureIndex={texture}
           ink={ink}
@@ -480,16 +480,14 @@ function SelectedFace({
           type="button"
           onClick={onReview}
           disabled={item.dueCount === 0}
-          className="rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40"
-          style={{ backgroundColor: swatch.fg, color: swatch.bg }}
+          className="swatch-invert rounded-full px-4 py-2 text-sm font-medium disabled:opacity-40"
         >
           {item.dueCount > 0 ? `Review ${item.dueCount} due` : "Nothing due"}
         </button>
         <button
           type="button"
           onClick={onOpen}
-          className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm"
-          style={{ borderColor: swatch.border }}
+          className="swatch-border inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm"
         >
           Open <ArrowRightIcon size={13} />
         </button>
@@ -498,7 +496,7 @@ function SelectedFace({
             onDelete={onDelete}
             label={`Delete ${item.title}`}
             hint="hold to delete"
-            tint={swatch.fg}
+            tint="inherit"
           />
         </span>
       </div>
@@ -531,7 +529,7 @@ function CreateFace({
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const swatch = look.color ? resolveSwatch("preview", look.color) : null;
-  const ink = swatch ? mixHex(swatch.bg, swatch.fg) : "#8a8578";
+  const ink = swatch ? mixHex(swatch.bg, swatch.fg) : staticColors["ink-untinted"];
   const texIndex = look.texture ? resolveTextureIndex("preview", look.texture) : 0;
 
   const { shuffle } = useSurprise(({ color, texture, icon: ic }) => {
@@ -548,10 +546,7 @@ function CreateFace({
 
   return (
     <form onSubmit={submit} className="relative flex h-full flex-col gap-3">
-      <div
-        className="h-14 shrink-0 overflow-hidden rounded-md border"
-        style={{ borderColor: "var(--border)" }}
-      >
+      <div className="border-token-border h-14 shrink-0 overflow-hidden rounded-md border">
         {look.texture && (
           <TextureCanvas textureIndex={texIndex} ink={ink} seed={11} observe={false} />
         )}

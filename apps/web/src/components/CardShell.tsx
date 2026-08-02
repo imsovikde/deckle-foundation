@@ -2,6 +2,7 @@
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring, type MotionStyle, type PanInfo } from "motion/react";
+import { dragTransition, durations, springs } from "@anneal/design";
 import { useSound } from "./providers";
 import { useTilt } from "./primitives";
 import { CARD_H, CARD_PAD, CARD_W, SEL_H, SEL_W, type Pose } from "@/lib/poses";
@@ -15,8 +16,8 @@ export type Flight =
   | { kind: "snap" }
   | null;
 
-const DEAL = { type: "spring", visualDuration: 0.5, bounce: 0.3 } as const;
-const SETTLE = { type: "spring", visualDuration: 0.4, bounce: 0.15 } as const;
+const DEAL = springs.deal;
+const SETTLE = springs.settle;
 
 /**
  * The animated shell every library card lives in: absolute positioning from a
@@ -68,7 +69,7 @@ export function CardShell({
   const y = pose.y - h / 2;
 
   const dragRotate = useMotionValue(0);
-  const rotate = useSpring(dragRotate, { stiffness: 300, damping: 30 });
+  const rotate = useSpring(dragRotate, springs.drag);
   const dragged = useRef(false);
   const [dragging, setDragging] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -96,30 +97,38 @@ export function CardShell({
         : target;
 
   const transition = reduce
-    ? { duration: 0 }
+    ? { duration: durations.none }
     : flight?.kind === "mode"
       ? {
           ...SETTLE,
-          x: { ...DEAL, visualDuration: 0.42, delay: flight.delay },
-          y: { ...DEAL, visualDuration: 0.42, delay: flight.delay },
-          rotate: { duration: 0.45, ease: "easeOut", times: [0, 0.4, 1], delay: flight.delay },
+          x: { ...springs.dealFast, delay: flight.delay },
+          y: { ...springs.dealFast, delay: flight.delay },
+          rotate: {
+            duration: durations.long,
+            ease: "easeOut",
+            times: [0, 0.4, 1],
+            delay: flight.delay,
+          },
           scale: { ...SETTLE, delay: flight.delay },
         }
       : flight?.kind === "snap"
-        ? { default: { duration: 0 }, opacity: { duration: 0.15, delay: 0.05 } }
+        ? {
+            default: { duration: durations.none },
+            opacity: { duration: durations.fast, delay: 0.05 },
+          }
         : flight?.kind === "drop"
           ? {
-              x: { type: "spring", visualDuration: 0.5, bounce: 0.35, delay: flight.delay },
-              y: { type: "spring", visualDuration: 0.5, bounce: 0.35, delay: flight.delay },
-              rotate: { type: "spring", visualDuration: 0.5, bounce: 0.3, delay: flight.delay },
+              x: { ...springs.flight, delay: flight.delay },
+              y: { ...springs.flight, delay: flight.delay },
+              rotate: { ...springs.flightRotate, delay: flight.delay },
               scale: SETTLE,
-              opacity: { duration: 0.3, delay: flight.delay },
+              opacity: { duration: durations.base, delay: flight.delay },
             }
           : {
               ...SETTLE,
               x: { ...DEAL, delay: dealDelay },
               y: { ...DEAL, delay: dealDelay },
-              opacity: { duration: 0.3, delay: dealDelay },
+              opacity: { duration: durations.base, delay: dealDelay },
             };
 
   const handleDragEnd = (_: unknown, info: PanInfo) => {
@@ -154,13 +163,13 @@ export function CardShell({
       animate={animateTo}
       exit={
         reduce
-          ? { opacity: 0, transition: { duration: 0.15 } }
+          ? { opacity: 0, transition: { duration: durations.fast } }
           : {
               opacity: 0,
               scale: 0.75,
               rotate: pose.rotate + 8,
               filter: "blur(3px)",
-              transition: { type: "spring", visualDuration: 0.35, bounce: 0.1 },
+              transition: springs.snapBack,
             }
       }
       transition={transition}
@@ -179,7 +188,7 @@ export function CardShell({
         className={`h-full w-full ${className ?? ""}`}
         drag={state === "idle" && (dragNav ? "x" : draggable)}
         dragSnapToOrigin
-        dragTransition={{ bounceStiffness: 300, bounceDamping: 24 }}
+        dragTransition={dragTransition}
         onDragStart={() => {
           dragged.current = true;
           setDragging(true);
@@ -193,7 +202,7 @@ export function CardShell({
         }}
         {...(interactive ? { whileHover: { y: -8, scale: 1.03 } } : {})}
         initial={false}
-        transition={reduce ? { duration: 0 } : SETTLE}
+        transition={reduce ? { duration: durations.none } : SETTLE}
         {...tilt.bind}
         style={{
           padding: CARD_PAD,

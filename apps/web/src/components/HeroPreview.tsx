@@ -1,8 +1,10 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { durations, springs, stagger } from "@anneal/design";
+import { cn } from "@/lib/utils";
 import { IconGlyph, TextureCanvas, textureSeed } from "./primitives";
-import { mixHex, resolveSwatch, resolveTextureIndex } from "@/lib/palette";
+import { mixHex, resolveSwatch, resolveTextureIndex, swatchClass } from "@/lib/palette";
 import { useViewport } from "@/lib/client-state";
 
 /**
@@ -65,12 +67,11 @@ export function HeroPreview() {
 
   return (
     <div
-      className="relative w-full overflow-hidden max-sm:h-[35svh] max-sm:max-h-[35svh]"
-      style={{ aspectRatio: "16 / 10", maxHeight: "46vh" }}
+      className="hero-frame relative w-full overflow-hidden max-sm:h-[35svh] max-sm:max-h-[35svh]"
       aria-label="A library of textured flashcard decks"
       role="img"
     >
-      <div className="sunset-aura absolute inset-0" style={{ position: "absolute" }}>
+      <div className="sunset-aura sunset-aura-inset absolute inset-0">
         <i />
         <i />
         <i />
@@ -88,7 +89,11 @@ export function HeroPreview() {
           return (
             <motion.div
               key={c.id}
-              className="grain absolute overflow-hidden rounded-xl border shadow-lg shadow-black/10"
+              className={cn(
+                "grain swatch-surface swatch-ink absolute overflow-hidden rounded-xl border shadow-lg shadow-black/10",
+                swatchClass(c.id, c.color),
+              )}
+              // Measured from the live viewport — permitted inline (P1, A1).
               style={{
                 position: "absolute",
                 left: "50%",
@@ -97,23 +102,17 @@ export function HeroPreview() {
                 width: cardW,
                 height: cardH,
                 padding: pad,
-                backgroundColor: sw.bg,
-                borderColor: sw.border,
-                color: sw.fg,
                 zIndex: c.z,
               }}
               initial={reduce ? false : { opacity: 0, y: 26, rotate: c.rotate - 6, x }}
               animate={{ opacity: 1, y: 0, rotate: c.rotate, x }}
               transition={
                 reduce
-                  ? { duration: 0 }
-                  : { type: "spring", visualDuration: 0.6, bounce: 0.28, delay: 0.34 + i * 0.09 }
+                  ? { duration: durations.none }
+                  : { ...springs.hero, delay: 0.34 + stagger("hero", i) }
               }
             >
-              <div
-                className="w-full overflow-hidden rounded-[5px]"
-                style={{ aspectRatio: "312 / 192" }}
-              >
+              <div className="aspect-card-art w-full overflow-hidden rounded-[5px]">
                 <TextureCanvas textureIndex={tex} ink={ink} seed={textureSeed(c.id)} />
               </div>
               <h3

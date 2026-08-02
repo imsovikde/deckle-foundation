@@ -172,6 +172,10 @@ export const springs = {
     "duration": 500,
     "dampingRatio": 0.7
   },
+  "dealFast": {
+    "duration": 420,
+    "dampingRatio": 0.7
+  },
   "settle": {
     "duration": 400,
     "dampingRatio": 0.85

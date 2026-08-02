@@ -15,7 +15,13 @@ const nextConfig: NextConfig = {
   // Linting is enforced by the standalone `eslint . --max-warnings=0` script and
   // the CI quality job — never skipped, just no longer coupled to the build.
   typescript: { ignoreBuildErrors: false },
-  transpilePackages: ["@anneal/domain", "@anneal/contracts", "@anneal/policy", "@anneal/sdk"],
+  transpilePackages: [
+    "@anneal/domain",
+    "@anneal/contracts",
+    "@anneal/design",
+    "@anneal/policy",
+    "@anneal/sdk",
+  ],
 };
 
 export default nextConfig;

@@ -65,6 +65,41 @@
 /* Perforated postage-stamp edge                                       */
 /* ------------------------------------------------------------------ */
 
+/*
+ * The stamp fan's offsets. These are static geometry, so they live in CSS rather
+ * than in a `style` attribute — TRD FE-01 blocks inline style attributes, and a
+ * static value delivered that way simply vanishes under a real CSP, collapsing
+ * all five stamps onto the centre. Rotation, depth and entrance stay in the
+ * component because Motion animates them through the CSSOM, which CSP does not
+ * touch.
+ */
+.stamp-fan > *:nth-child(1) .stamp-edge {
+  transform: translate(calc(-50% - 74px), calc(-50% + 2px));
+}
+.stamp-fan > *:nth-child(2) .stamp-edge {
+  transform: translate(calc(-50% - 37px), calc(-50% - 4px));
+}
+.stamp-fan > *:nth-child(3) .stamp-edge {
+  transform: translate(-50%, -50%);
+}
+.stamp-fan > *:nth-child(4) .stamp-edge {
+  transform: translate(calc(-50% + 37px), calc(-50% - 3px));
+}
+.stamp-fan > *:nth-child(5) .stamp-edge {
+  transform: translate(calc(-50% + 74px), calc(-50% + 4px));
+}
+
+/* The framed product shot on the landing page. */
+.hero-frame {
+  aspect-ratio: 16 / 10;
+  max-height: 46vh;
+}
+
+/* The aura, scoped to a frame instead of the whole viewport. */
+.sunset-aura-inset {
+  position: absolute;
+}
+
 .stamp-edge {
   --notch: 3px;
   --step: 9px;

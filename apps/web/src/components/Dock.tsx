@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
+import { pressScale, springs } from "@anneal/design";
 import { useSound } from "./providers";
 import { StreakBuddy } from "./Streak";
 import {
@@ -15,7 +16,7 @@ import {
 } from "./icons";
 import { MODES, type LayoutMode } from "@/lib/poses";
 
-const SPRING = { type: "spring", stiffness: 520, damping: 20 } as const;
+const SPRING = springs.control;
 
 export function Dock({
   mode,
@@ -74,8 +75,8 @@ export function Dock({
                   play("click");
                   onMode(m);
                 }}
-                {...(reduce ? {} : { whileHover: { scale: 1.12 } })}
-                whileTap={{ scale: 0.92 }}
+                {...(reduce ? {} : { whileHover: { scale: pressScale.hover } })}
+                whileTap={{ scale: pressScale.tap }}
                 transition={SPRING}
                 className={`flex size-8 items-center justify-center rounded-full transition-colors ${
                   active
@@ -109,10 +110,7 @@ export function Dock({
           }}
           className="text-foreground-weak hover:text-foreground flex items-center gap-1.5 rounded-full px-2 py-1 transition-colors"
         >
-          <span
-            className="bg-sunset size-1.5 rounded-full"
-            style={{ backgroundColor: "var(--sunset-orange)" }}
-          />
+          <span className="bg-token-sunset-orange size-1.5 rounded-full" />
           <span className="tabular-nums">{streak}</span>
         </button>
 
@@ -137,8 +135,8 @@ export function Dock({
             play("click");
             onNew();
           }}
-          {...(reduce ? {} : { whileHover: { scale: 1.08 } })}
-          whileTap={{ scale: 0.94 }}
+          {...(reduce ? {} : { whileHover: { scale: pressScale.hoverSoft } })}
+          whileTap={{ scale: pressScale.tapSoft }}
           transition={SPRING}
           className="border-border text-foreground-weak hover:text-foreground flex size-9 items-center justify-center rounded-full border"
         >
@@ -153,8 +151,8 @@ export function Dock({
             play("click");
             onReview();
           }}
-          {...(reduce ? {} : { whileHover: { scale: 1.08 } })}
-          whileTap={{ scale: 0.94 }}
+          {...(reduce ? {} : { whileHover: { scale: pressScale.hoverSoft } })}
+          whileTap={{ scale: pressScale.tapSoft }}
           transition={SPRING}
           className="review-orb sunset-fill relative flex size-9 items-center justify-center rounded-full shadow-sm ring-1 ring-white/25 ring-inset disabled:opacity-40"
           disabled={dueCount === 0}

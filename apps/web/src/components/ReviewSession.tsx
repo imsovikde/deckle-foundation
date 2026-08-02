@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { durations, springs } from "@anneal/design";
 import { ChromeControls, LogoCorner, SunsetAura } from "./Chrome";
 import { ArrowLeftIcon } from "./icons";
 import { useSound } from "./providers";
@@ -16,7 +17,7 @@ import {
   type GradeKey,
 } from "@/lib/schedule";
 
-const SPRING = { type: "spring", visualDuration: 0.4, bounce: 0.18 } as const;
+const SPRING = springs.review;
 
 const GRADE_KEYS: Record<string, GradeKey> = {
   "1": "again",
@@ -122,13 +123,10 @@ export function ReviewSession({
         <div className="mx-auto mt-6 w-full max-w-2xl px-6">
           <div className="bg-border h-[3px] w-full overflow-hidden rounded-full">
             <motion.div
-              className="h-full rounded-full"
-              style={{
-                background: "linear-gradient(90deg, var(--sunset-amber), var(--sunset-orange))",
-              }}
+              className="bar-sunset-x h-full rounded-full"
               initial={false}
               animate={{ width: `${(index / total) * 100}%` }}
-              transition={reduce ? { duration: 0 } : SPRING}
+              transition={reduce ? { duration: durations.none } : SPRING}
             />
           </div>
           <p className="text-foreground-faint mt-2 text-center text-[11px] tracking-[0.18em] uppercase">
@@ -212,7 +210,7 @@ export function ReviewSession({
                       onClick={() => grade(g.key)}
                       {...(reduce ? {} : { whileHover: { y: -3 } })}
                       whileTap={{ scale: 0.95 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 24 }}
+                      transition={springs.chip}
                       className="border-border bg-surface hover:border-border-strong flex flex-col items-center gap-0.5 rounded-xl border px-3 py-2.5"
                     >
                       <span className="text-sm font-medium">{g.label}</span>

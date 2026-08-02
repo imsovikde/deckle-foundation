@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { durations, springs } from "@anneal/design";
 import { LogoCorner, SunsetAura } from "@/components/Chrome";
 import { MarketingFooter, TopNav } from "@/components/TopNav";
 import { StampCluster } from "@/components/StampCluster";
@@ -133,7 +134,7 @@ function Faq({ q, a }: { q: string; a: string }) {
         <span>{q}</span>
         <motion.span
           animate={{ rotate: open ? 180 : 0 }}
-          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 28 }}
+          transition={reduce ? { duration: durations.none } : springs.panel}
           className="text-foreground-faint shrink-0"
         >
           <ChevronDownIcon size={16} />
@@ -145,9 +146,7 @@ function Faq({ q, a }: { q: string; a: string }) {
             initial={reduce ? false : { height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={
-              reduce ? { duration: 0 } : { type: "spring", visualDuration: 0.3, bounce: 0.1 }
-            }
+            transition={reduce ? { duration: durations.none } : springs.pop}
             className="overflow-hidden"
           >
             <p className="text-foreground-weak pb-4 text-sm leading-relaxed">{a}</p>
@@ -314,8 +313,7 @@ export default function DocsPage() {
             {CHANGELOG.map((entry) => (
               <article key={entry.date}>
                 <span
-                  className="absolute -left-[3px] size-[7px] rounded-full"
-                  style={{ backgroundColor: "var(--sunset-orange)" }}
+                  className="bg-token-sunset-orange absolute -left-[3px] size-[7px] rounded-full"
                   aria-hidden
                 />
                 <p className="text-foreground-faint text-[11px] tracking-[0.18em] uppercase">

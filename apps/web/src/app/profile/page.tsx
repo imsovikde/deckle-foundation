@@ -198,8 +198,9 @@ export default function ProfilePage() {
               <motion.p
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-3 flex items-center gap-1.5 text-xs"
-                style={{ color: status.kind === "ok" ? "var(--sunset-orange)" : "#c0442e" }}
+                className={`mt-3 flex items-center gap-1.5 text-xs ${
+                  status.kind === "ok" ? "text-token-sunset-orange" : "text-token-danger"
+                }`}
               >
                 {status.kind === "ok" && <CheckIcon size={13} />}
                 {status.text}

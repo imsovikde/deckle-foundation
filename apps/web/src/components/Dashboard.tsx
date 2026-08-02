@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { PALETTE, resolveSwatch } from "@/lib/palette";
+import { durations, springs, stagger } from "@anneal/design";
+import { PALETTE, swatchClass } from "@/lib/palette";
 import { bookCount, isDue, todayIso } from "@/lib/schedule";
 import type { Db } from "@/lib/store";
 
@@ -66,19 +67,15 @@ function ActivityBars({
           return (
             <motion.span
               key={s.key}
-              className="min-w-0 flex-1 rounded-t-[3px]"
-              style={{
-                background:
-                  s.value === 0
-                    ? "var(--border)"
-                    : "linear-gradient(180deg, var(--sunset-amber), var(--sunset-orange))",
-              }}
+              className={`min-w-0 flex-1 rounded-t-[3px] ${
+                s.value === 0 ? "bg-token-border" : "bar-sunset"
+              }`}
               initial={reduce ? false : { height: 0 }}
               animate={{ height: s.value === 0 ? 3 : `${pct}%` }}
               transition={
                 reduce
-                  ? { duration: 0 }
-                  : { type: "spring", visualDuration: 0.5, bounce: 0.2, delay: i * 0.012 }
+                  ? { duration: durations.none }
+                  : { ...springs.card, delay: stagger("grid", i) }
               }
               title={`${s.key}: ${s.value}`}
             />
@@ -122,28 +119,26 @@ function ForecastBars({ db, days = 14 }: { db: Db; days?: number }) {
         aria-label={`Cards due over the next ${days} days`}
       >
         <motion.span
-          className="min-w-0 flex-1 rounded-t-[3px]"
-          style={{ backgroundColor: "var(--sunset-pink)" }}
+          className="bg-token-sunset-pink min-w-0 flex-1 rounded-t-[3px]"
           initial={reduce ? false : { height: 0 }}
           animate={{
             height: series.overdue === 0 ? 3 : `${Math.max(6, (series.overdue / max) * 100)}%`,
           }}
-          transition={
-            reduce ? { duration: 0 } : { type: "spring", visualDuration: 0.5, bounce: 0.2 }
-          }
+          transition={reduce ? { duration: durations.none } : springs.card}
           title={`Due now: ${series.overdue}`}
         />
         {series.buckets.map((v, i) => (
           <motion.span
             key={i}
-            className="min-w-0 flex-1 rounded-t-[3px]"
-            style={{ backgroundColor: v === 0 ? "var(--border)" : "var(--sunset-amber)" }}
+            className={`min-w-0 flex-1 rounded-t-[3px] ${
+              v === 0 ? "bg-token-border" : "bg-token-sunset-amber"
+            }`}
             initial={reduce ? false : { height: 0 }}
             animate={{ height: v === 0 ? 3 : `${Math.max(6, (v / max) * 100)}%` }}
             transition={
               reduce
-                ? { duration: 0 }
-                : { type: "spring", visualDuration: 0.5, bounce: 0.2, delay: 0.03 + i * 0.02 }
+                ? { duration: durations.none }
+                : { ...springs.card, delay: 0.03 + stagger("row", i) }
             }
             title={`+${i + 1}d: ${v}`}
           />
@@ -171,9 +166,9 @@ function MaturityBar({ db }: { db: Db }) {
       else mature += 1;
     }
     return [
-      { label: "New", value: fresh, color: "var(--border-strong)" },
-      { label: "Learning", value: young, color: "var(--sunset-amber)" },
-      { label: "Mature", value: mature, color: "var(--sunset-orange)" },
+      { label: "New", value: fresh, tone: "bg-token-border-strong" },
+      { label: "Learning", value: young, tone: "bg-token-sunset-amber" },
+      { label: "Mature", value: mature, tone: "bg-token-sunset-orange" },
     ];
   }, [db.cards]);
 
@@ -192,13 +187,13 @@ function MaturityBar({ db }: { db: Db }) {
         {buckets.map((b, i) => (
           <motion.span
             key={b.label}
-            style={{ backgroundColor: b.color }}
+            className={b.tone}
             initial={reduce ? false : { width: 0 }}
             animate={{ width: `${(b.value / total) * 100}%` }}
             transition={
               reduce
-                ? { duration: 0 }
-                : { type: "spring", visualDuration: 0.55, bounce: 0.15, delay: i * 0.06 }
+                ? { duration: durations.none }
+                : { ...springs.riseSoft, delay: stagger("section", i) }
             }
           />
         ))}
@@ -206,7 +201,7 @@ function MaturityBar({ db }: { db: Db }) {
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
         {buckets.map((b) => (
           <span key={b.label} className="text-foreground-weak flex items-center gap-1.5 text-xs">
-            <span className="size-2 rounded-full" style={{ backgroundColor: b.color }} />
+            <span className={`size-2 rounded-full ${b.tone}`} />
             {b.label}
             <span className="text-foreground-faint tabular-nums">{b.value}</span>
           </span>
@@ -237,7 +232,7 @@ function FolderBreakdown({ db }: { db: Db }) {
           name: f.name,
           count: cards.length,
           due: cards.filter((c) => isDue(c)).length,
-          color: resolveSwatch(f.id, f.color).bg,
+          swatch: swatchClass(f.id, f.color),
         };
       })
       .sort((a, b) => b.count - a.count);
@@ -258,19 +253,18 @@ function FolderBreakdown({ db }: { db: Db }) {
             <span className="truncate">{r.name}</span>
             <span className="text-foreground-faint shrink-0 tabular-nums">
               {r.count} card{r.count === 1 ? "" : "s"}
-              {r.due > 0 && <span style={{ color: "var(--sunset-orange)" }}> · {r.due} due</span>}
+              {r.due > 0 && <span className="text-token-sunset-orange"> · {r.due} due</span>}
             </span>
           </div>
           <div className="bg-border h-2 w-full overflow-hidden rounded-full">
             <motion.span
-              className="block h-full rounded-full"
-              style={{ backgroundColor: r.color }}
+              className={`swatch-fill block h-full rounded-full ${r.swatch}`}
               initial={reduce ? false : { width: 0 }}
               animate={{ width: `${(r.count / max) * 100}%` }}
               transition={
                 reduce
-                  ? { duration: 0 }
-                  : { type: "spring", visualDuration: 0.5, bounce: 0.18, delay: i * 0.05 }
+                  ? { duration: durations.none }
+                  : { ...springs.rise, delay: stagger("card", i) }
               }
             />
           </div>

@@ -69,6 +69,8 @@ export const springs = {
 
   /** Cards dealt onto the canvas. */
   deal: perceptual(0.5, 0.3),
+  /** The same deal, tightened for a mode change where every card moves at once. */
+  dealFast: perceptual(0.42, 0.3),
   /** A card settling after a drag or a mode change. */
   settle: perceptual(0.4, 0.15),
   /** A card in flight between two poses, x/y. */
@@ -156,6 +158,15 @@ export const stagger = (name: StaggerName, i: number): number => {
   const s = staggers[name];
   return Math.min(i * s.step, s.cap);
 };
+
+/**
+ * Motion's drag-release physics. Different key names from a spring because it
+ * governs the rubber-band past a drag constraint, not a transition.
+ */
+export const dragTransition = {
+  bounceStiffness: 300,
+  bounceDamping: 24,
+} as const;
 
 /**
  * Scale factors for press and hover feedback. Every interactive element responds

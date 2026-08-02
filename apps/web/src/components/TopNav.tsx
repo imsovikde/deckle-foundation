@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
+import { springs } from "@anneal/design";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
@@ -41,9 +42,8 @@ export function TopNav() {
                 {active && (
                   <motion.span
                     layoutId="nav-dot"
-                    className="absolute inset-x-0 -bottom-1 mx-auto size-[3px] rounded-full"
-                    style={{ backgroundColor: "var(--sunset-orange)" }}
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="bg-token-sunset-orange absolute inset-x-0 -bottom-1 mx-auto size-[3px] rounded-full"
+                    transition={springs.navDot}
                   />
                 )}
               </Link>

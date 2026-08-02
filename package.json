@@ -25,7 +25,7 @@
     "check:brand-leak": "node scripts/check-brand-leak.mjs",
     "check:design-tokens": "node scripts/check-design-tokens.mjs",
     "design:emit": "pnpm --filter @anneal/design run build && node scripts/check-design-tokens.mjs --write",
-    "verify": "pnpm run check:agents-sync && pnpm run check:domain-boundary && pnpm run check:no-native-dialogs && pnpm run check:roadmap-coverage && pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run build:rn && pnpm run test && pnpm run build",
+    "verify": "pnpm run check:agents-sync && pnpm run check:domain-boundary && pnpm run check:no-native-dialogs && pnpm run check:roadmap-coverage && pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run build:rn && pnpm run test && pnpm run build && pnpm run check:design-tokens",
     "cf:preview": "pnpm --filter @anneal/web run cf:preview",
     "cf:deploy": "pnpm --filter @anneal/web run cf:deploy"
   },

@@ -107,6 +107,53 @@ const HEX = /#[0-9a-fA-F]{3,8}\b/;
 const SPRING = /\b(?:stiffness|damping|visualDuration|bounce)\s*:/;
 const TWEEN = /\bduration\s*:\s*[\d.]/;
 
+/**
+ * Properties that must never reach a `style` prop.
+ *
+ * TRD FE-01 mandates `style-src 'nonce-{random}'` — no `unsafe-inline` — which
+ * blocks inline style ATTRIBUTES, including the ones React emits for a `style`
+ * prop during SSR. A colour, a gradient or a mask delivered that way vanishes
+ * the moment the CSP is real.
+ *
+ * Layout values that are genuinely measured at runtime (a computed height, a
+ * pose transform) are NOT matched here: they cannot be expressed as a class, and
+ * P1 A1 explicitly permits them. That carve-out is narrower than FE-01 read
+ * literally, and it is recorded in the P1 report.
+ */
+const STYLE_COLOR_PROPS =
+  /\b(?:color|backgroundColor|background|backgroundImage|borderColor|border(?:Top|Right|Bottom|Left)Color|fill|stroke|boxShadow|WebkitMaskImage|maskImage|WebkitMask|mask)\s*:/;
+
+/** Every `style={{ ... }}` block in a file, with the line it starts on. */
+const styleProps = (source) => {
+  const out = [];
+  const marker = "style={{";
+  let from = 0;
+  for (;;) {
+    const start = source.indexOf(marker, from);
+    if (start === -1) break;
+    let depth = 0;
+    let i = start + marker.length - 2; // sit on the first `{`
+    let end = -1;
+    for (; i < source.length; i++) {
+      if (source[i] === "{") depth++;
+      else if (source[i] === "}") {
+        depth--;
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+      }
+    }
+    if (end === -1) break;
+    out.push({
+      line: source.slice(0, start).split("\n").length,
+      body: source.slice(start, end + 1),
+    });
+    from = end + 1;
+  }
+  return out;
+};
+
 const walk = (dir, out = []) => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
@@ -120,19 +167,29 @@ if (existsSync(SRC)) {
   for (const file of walk(SRC)) {
     const rel = relative(root, file);
     if (EXEMPT.has(rel)) continue;
-    readFileSync(file, "utf8")
-      .split("\n")
-      .forEach((line, i) => {
-        // Strip line comments so prose about a colour is not a violation.
-        const code = line.replace(/\/\/.*$/, "");
-        if (!code.trim() || code.trimStart().startsWith("*")) return;
-        const where = `${rel}:${i + 1}`;
-        if (HEX.test(code)) failures.push(`${where}  inline hex — move it to @anneal/design`);
-        if (SPRING.test(code))
-          failures.push(`${where}  inline spring — use springs.* from @anneal/design`);
-        if (TWEEN.test(code))
-          failures.push(`${where}  inline duration — use durations.* from @anneal/design`);
-      });
+    const source = readFileSync(file, "utf8");
+
+    for (const { line, body } of styleProps(source)) {
+      const match = body.match(STYLE_COLOR_PROPS);
+      if (match) {
+        failures.push(
+          `${rel}:${line}  \`${match[0].replace(/\s*:$/, "")}\` in a style prop — TRD FE-01 blocks ` +
+            "inline style attributes; use a generated class from @anneal/design",
+        );
+      }
+    }
+
+    source.split("\n").forEach((line, i) => {
+      // Strip line comments so prose about a colour is not a violation.
+      const code = line.replace(/\/\/.*$/, "");
+      if (!code.trim() || code.trimStart().startsWith("*")) return;
+      const where = `${rel}:${i + 1}`;
+      if (HEX.test(code)) failures.push(`${where}  inline hex — move it to @anneal/design`);
+      if (SPRING.test(code))
+        failures.push(`${where}  inline spring — use springs.* from @anneal/design`);
+      if (TWEEN.test(code))
+        failures.push(`${where}  inline duration — use durations.* from @anneal/design`);
+    });
   }
 }
 

@@ -367,65 +367,84 @@
   --sw-bg: #E67728;
   --sw-fg: #331803;
   --sw-border: rgba(51, 24, 3, 0.28);
+  --sw-ink: #8d4816;
 }
 
 .swatch-cream {
   --sw-bg: #B4996A;
   --sw-fg: #2B2115;
   --sw-border: rgba(43, 33, 21, 0.28);
+  --sw-ink: #705d40;
 }
 
 .swatch-cobalt {
   --sw-bg: #7887DC;
   --sw-fg: #FDF6EC;
   --sw-border: rgba(253, 246, 236, 0.28);
+  --sw-ink: #bbbfe4;
 }
 
 .swatch-leaf {
   --sw-bg: #C7D9C1;
   --sw-fg: #22301F;
   --sw-border: rgba(34, 48, 31, 0.28);
+  --sw-ink: #758570;
 }
 
 .swatch-ink {
   --sw-bg: #C9C9C1;
   --sw-fg: #242420;
   --sw-border: rgba(36, 36, 32, 0.28);
+  --sw-ink: #777771;
 }
 
 .swatch-brick {
   --sw-bg: #D7241D;
   --sw-fg: #FDF6EC;
   --sw-border: rgba(253, 246, 236, 0.28);
+  --sw-ink: #ea8d85;
 }
 
 .swatch-mustard {
   --sw-bg: #EDE489;
   --sw-fg: #2E2A12;
   --sw-border: rgba(46, 42, 18, 0.28);
+  --sw-ink: #8e874e;
 }
 
 .swatch-rose {
   --sw-bg: #E39BAA;
   --sw-fg: #331219;
   --sw-border: rgba(51, 18, 25, 0.28);
+  --sw-ink: #8b5762;
 }
 
 .swatch-teal {
   --sw-bg: #9ECEBB;
   --sw-fg: #13291F;
   --sw-border: rgba(19, 41, 31, 0.28);
+  --sw-ink: #597c6d;
 }
 
 .swatch-plum {
   --sw-bg: #BCA8DC;
   --sw-fg: #241539;
   --sw-border: rgba(36, 21, 57, 0.28);
+  --sw-ink: #705f8b;
+}
+
+.swatch-untinted {
+  --sw-ink: #8a8578;
+  --sw-border: rgba(138, 133, 120, 0.35);
 }
 
 .swatch-surface {
   background-color: var(--sw-bg);
   border-color: var(--sw-border);
+}
+
+.swatch-fill {
+  background-color: var(--sw-bg);
 }
 
 .swatch-ink {
@@ -441,6 +460,22 @@
   color: var(--sw-bg);
 }
 
+.texture-swatch {
+  border: 1px solid var(--sw-border);
+}
+
+.texture-swatch-active {
+  border: 2px solid var(--sw-ink);
+}
+
+.swatch-ring {
+  box-shadow: 0 0 0 2px var(--sw-fg);
+}
+
+.hold-hint {
+  background-color: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
 /* ---------------------------------------------------------------- */
 /* Structural utilities                                             */
 /* ---------------------------------------------------------------- */
@@ -451,8 +486,20 @@
   height: 100%;
 }
 
+.bar-sunset {
+  background-image: linear-gradient(180deg, var(--sunset-amber), var(--sunset-orange));
+}
+
+.bar-sunset-x {
+  background-image: linear-gradient(90deg, var(--sunset-amber), var(--sunset-orange));
+}
+
 .aspect-card-art {
   aspect-ratio: 312 / 192;
+}
+
+.aspect-deck-banner {
+  aspect-ratio: 312 / 96;
 }
 
 .card-dimmed {
@@ -499,6 +546,326 @@
 .transition-token-surface {
   transition-property: background-color, border-color;
   transition-duration: 500ms;
+}
+
+/* ---------------------------------------------------------------- */
+/* Activity grid intensity                                          */
+/* ---------------------------------------------------------------- */
+
+.day-cell-empty {
+  background-color: transparent;
+}
+
+.day-cell-0 {
+  background-color: var(--border);
+}
+
+.day-cell-25 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 25%, transparent);
+}
+
+.day-cell-26 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 26%, transparent);
+}
+
+.day-cell-27 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 27%, transparent);
+}
+
+.day-cell-28 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 28%, transparent);
+}
+
+.day-cell-29 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 29%, transparent);
+}
+
+.day-cell-30 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 30%, transparent);
+}
+
+.day-cell-31 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 31%, transparent);
+}
+
+.day-cell-32 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 32%, transparent);
+}
+
+.day-cell-33 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 33%, transparent);
+}
+
+.day-cell-34 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 34%, transparent);
+}
+
+.day-cell-35 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 35%, transparent);
+}
+
+.day-cell-36 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 36%, transparent);
+}
+
+.day-cell-37 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 37%, transparent);
+}
+
+.day-cell-38 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 38%, transparent);
+}
+
+.day-cell-39 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 39%, transparent);
+}
+
+.day-cell-40 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 40%, transparent);
+}
+
+.day-cell-41 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 41%, transparent);
+}
+
+.day-cell-42 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 42%, transparent);
+}
+
+.day-cell-43 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 43%, transparent);
+}
+
+.day-cell-44 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 44%, transparent);
+}
+
+.day-cell-45 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 45%, transparent);
+}
+
+.day-cell-46 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 46%, transparent);
+}
+
+.day-cell-47 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 47%, transparent);
+}
+
+.day-cell-48 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 48%, transparent);
+}
+
+.day-cell-49 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 49%, transparent);
+}
+
+.day-cell-50 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 50%, transparent);
+}
+
+.day-cell-51 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 51%, transparent);
+}
+
+.day-cell-52 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 52%, transparent);
+}
+
+.day-cell-53 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 53%, transparent);
+}
+
+.day-cell-54 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 54%, transparent);
+}
+
+.day-cell-55 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 55%, transparent);
+}
+
+.day-cell-56 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 56%, transparent);
+}
+
+.day-cell-57 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 57%, transparent);
+}
+
+.day-cell-58 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 58%, transparent);
+}
+
+.day-cell-59 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 59%, transparent);
+}
+
+.day-cell-60 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 60%, transparent);
+}
+
+.day-cell-61 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 61%, transparent);
+}
+
+.day-cell-62 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 62%, transparent);
+}
+
+.day-cell-63 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 63%, transparent);
+}
+
+.day-cell-64 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 64%, transparent);
+}
+
+.day-cell-65 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 65%, transparent);
+}
+
+.day-cell-66 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 66%, transparent);
+}
+
+.day-cell-67 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 67%, transparent);
+}
+
+.day-cell-68 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 68%, transparent);
+}
+
+.day-cell-69 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 69%, transparent);
+}
+
+.day-cell-70 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 70%, transparent);
+}
+
+.day-cell-71 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 71%, transparent);
+}
+
+.day-cell-72 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 72%, transparent);
+}
+
+.day-cell-73 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 73%, transparent);
+}
+
+.day-cell-74 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 74%, transparent);
+}
+
+.day-cell-75 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 75%, transparent);
+}
+
+.day-cell-76 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 76%, transparent);
+}
+
+.day-cell-77 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 77%, transparent);
+}
+
+.day-cell-78 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 78%, transparent);
+}
+
+.day-cell-79 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 79%, transparent);
+}
+
+.day-cell-80 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 80%, transparent);
+}
+
+.day-cell-81 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 81%, transparent);
+}
+
+.day-cell-82 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 82%, transparent);
+}
+
+.day-cell-83 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 83%, transparent);
+}
+
+.day-cell-84 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 84%, transparent);
+}
+
+.day-cell-85 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 85%, transparent);
+}
+
+.day-cell-86 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 86%, transparent);
+}
+
+.day-cell-87 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 87%, transparent);
+}
+
+.day-cell-88 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 88%, transparent);
+}
+
+.day-cell-89 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 89%, transparent);
+}
+
+.day-cell-90 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 90%, transparent);
+}
+
+.day-cell-91 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 91%, transparent);
+}
+
+.day-cell-92 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 92%, transparent);
+}
+
+.day-cell-93 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 93%, transparent);
+}
+
+.day-cell-94 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 94%, transparent);
+}
+
+.day-cell-95 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 95%, transparent);
+}
+
+.day-cell-96 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 96%, transparent);
+}
+
+.day-cell-97 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 97%, transparent);
+}
+
+.day-cell-98 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 98%, transparent);
+}
+
+.day-cell-99 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 99%, transparent);
+}
+
+.day-cell-100 {
+  background-color: color-mix(in srgb, var(--sunset-orange) 100%, transparent);
+}
+
+.day-cell-today {
+  outline: 1px solid var(--foreground-weak);
 }
 
 /* ---------------------------------------------------------------- */

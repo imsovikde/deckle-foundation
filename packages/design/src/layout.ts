@@ -91,6 +91,32 @@ export const snapIconSize = (size: number): IconSize => {
 export const lineIconMaxSize = 16;
 
 /* ------------------------------------------------------------------ */
+/* Activity grid                                                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The streak calendar tints each day cell by how much happened on it, mixing the
+ * sunset accent into the page at `intensity`. The formula is the shipped one and
+ * is not changed:
+ *
+ *     intensity = min(1, 0.25 + (count / maxCount) * 0.75)
+ *
+ * It is CONTINUOUS, and a continuous colour cannot live in a class. It also
+ * cannot live in a `style` prop — TRD FE-01 blocks inline style attributes, and
+ * a colour is exactly what P1 says must not be passed that way. So the mix
+ * percentage is rounded to a whole number and one class is emitted per step.
+ *
+ * This is the single place in the extraction where the result is imperceptibly
+ * different rather than identical: the mix lands within half a percent of where
+ * it did before. Reported rather than hidden.
+ */
+export const activityIntensityPercent = (count: number, maxCount: number): number =>
+  count === 0 ? 0 : Math.round(Math.min(1, 0.25 + (count / Math.max(1, maxCount)) * 0.75) * 100);
+
+/** The steps the stylesheet emits: 0 (an inactive day) then 25..100. */
+export const activityIntensitySteps = [0, ...Array.from({ length: 76 }, (_, i) => i + 25)] as const;
+
+/* ------------------------------------------------------------------ */
 /* Stacking                                                            */
 /* ------------------------------------------------------------------ */
 

@@ -9,12 +9,17 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
+import { durations, pressScale, springs, staticColors } from "@anneal/design";
+import { cn } from "@/lib/utils";
 import { useSound } from "./providers";
 import { Doodle, TextureCanvas } from "./primitives";
 import { DOODLES, DOODLE_CATEGORIES, STARTER_ICONS } from "@/lib/doodles";
 import { PALETTE, TEXTURE_SLUGS, findSwatch, findTextureIndex, mixHex } from "@/lib/palette";
 
-const SPRING = { type: "spring", stiffness: 320, damping: 22 } as const;
+const SPRING = springs.picker;
+
+/** A card that has not been given a colour of its own. */
+const INK_UNTINTED = staticColors["ink-untinted"];
 
 /* ------------------------------------------------------------------ */
 /* Hold-to-delete                                                      */
@@ -28,15 +33,21 @@ export function HoldToDelete({
   hint,
   holdMs = 700,
   size = 32,
-  tint = "#c0442e",
+  /**
+   * `danger` paints the control in the destructive token; `inherit` takes the
+   * colour of a `.swatch-ink` ancestor. A colour cannot be passed as a style
+   * prop — TRD FE-01 blocks inline style attributes.
+   */
+  tint = "danger",
 }: {
   onDelete: () => void;
   label: string;
   hint?: string;
   holdMs?: number;
   size?: number;
-  tint?: string;
+  tint?: "danger" | "inherit";
 }) {
+  const tintClass = tint === "danger" ? "text-token-danger" : "text-current";
   const { play } = useSound();
   const reduce = useReducedMotion();
   const progress = useMotionValue(0);
@@ -62,7 +73,7 @@ export function HoldToDelete({
     run.current?.stop();
     run.current = null;
     setHolding(false);
-    animate(progress, 0, { type: "spring", stiffness: 300, damping: 30 });
+    animate(progress, 0, springs.drag);
   };
 
   const arm = () => {
@@ -79,8 +90,10 @@ export function HoldToDelete({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="absolute right-0 bottom-full mb-1.5 rounded-md px-1.5 py-0.5 text-[11px] whitespace-nowrap"
-            style={{ color: tint, backgroundColor: "rgba(0,0,0,0.06)" }}
+            className={cn(
+              "hold-hint absolute right-0 bottom-full mb-1.5 rounded-md px-1.5 py-0.5 text-[11px] whitespace-nowrap",
+              tintClass,
+            )}
           >
             {armed ? "press ⏎ again" : hint}
           </motion.span>
@@ -102,7 +115,7 @@ export function HoldToDelete({
           }
           setHolding(true);
           run.current = animate(progress, 1, {
-            duration: holdMs / 1000,
+            duration: holdMs / 1000, // caller-supplied hold, not a design token
             ease: "linear",
             onComplete: () => {
               setHolding(false);
@@ -123,10 +136,14 @@ export function HoldToDelete({
             clearTimer();
           }
         }}
-        whileHover={{ scale: 1.1 }}
+        whileHover={{ scale: pressScale.hover }}
         animate={{ scale: holding ? 0.94 : 1 }}
-        className="relative flex shrink-0 touch-none items-center justify-center rounded-full select-none"
-        style={{ width: size, height: size, color: tint }}
+        className={cn(
+          "relative flex shrink-0 touch-none items-center justify-center rounded-full select-none",
+          tintClass,
+        )}
+        // A caller-chosen pixel size, measured at runtime — permitted inline (P1, A1).
+        style={{ width: size, height: size }}
       >
         <svg
           className="absolute inset-0 -rotate-90"
@@ -264,12 +281,13 @@ export function useSurprise(apply: (v: { color: string; texture: string; icon: s
 export function LookPicker({
   value,
   onChange,
-  labelColor,
+  inheritInk = false,
   onSurprise,
 }: {
   value: Look;
   onChange: (next: Look) => void;
-  labelColor?: string;
+  /** Take the colour of a `.swatch-ink` ancestor rather than the default label tone. */
+  inheritInk?: boolean;
   onSurprise?: () => void;
 }) {
   const { play } = useSound();
@@ -277,18 +295,16 @@ export function LookPicker({
   const [nonce, setNonce] = useState(0);
 
   const swatch = value.color ? findSwatch(value.color) : null;
-  const ink = swatch ? mixHex(swatch.bg, swatch.fg) : "#8a8578";
-  const labelStyle = labelColor ? { color: labelColor } : undefined;
+  // `--sw-ink` (published by the swatch class on the wrapper) tints the CSS; the
+  // canvas painter needs the same value as a real colour string.
+  const inkSwatchClass = swatch ? `swatch-${swatch.slug}` : "swatch-untinted";
+  const ink = swatch ? mixHex(swatch.bg, swatch.fg) : INK_UNTINTED;
+  const labelClass = inheritInk ? "text-current" : "text-foreground-weak";
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className={cn("flex flex-col gap-2.5", inkSwatchClass)}>
       <div className="flex items-baseline justify-between">
-        <span
-          className="text-foreground-weak text-[10px] tracking-wide uppercase"
-          style={labelStyle}
-        >
-          colour
-        </span>
+        <span className={cn("text-[10px] tracking-wide uppercase", labelClass)}>colour</span>
         <motion.button
           key={nonce}
           type="button"
@@ -302,9 +318,11 @@ export function LookPicker({
             onChange({ color: null, texture: null });
           }}
           {...(reduce ? {} : { animate: { x: [0, -2, 2, 0] } })}
-          transition={{ duration: 0.3 }}
-          className="text-foreground-weak hover:text-foreground text-[10px] tracking-wide uppercase underline decoration-dashed underline-offset-2"
-          {...(labelStyle ? { style: labelStyle } : {})}
+          transition={{ duration: durations.base }}
+          className={cn(
+            "hover:text-foreground text-[10px] tracking-wide uppercase underline decoration-dashed underline-offset-2",
+            labelClass,
+          )}
         >
           {onSurprise || (value.color === null && value.texture === null)
             ? "✨ surprise me"
@@ -331,24 +349,21 @@ export function LookPicker({
               animate={
                 active && !reduce ? { rotate: [0, -8, 8, 0], scale: 1.1 } : { rotate: 0, scale: 1 }
               }
-              transition={{ ...SPRING, rotate: { duration: 0.35, ease: "easeInOut" } }}
-              className="size-6 rounded-full"
-              style={{
-                backgroundColor: s.bg,
-                border: `1px solid ${s.border}`,
-                boxShadow: active ? `0 0 0 2px ${s.fg}` : undefined,
+              transition={{
+                ...SPRING,
+                rotate: { duration: durations.flourish, ease: "easeInOut" },
               }}
+              className={cn(
+                "swatch-surface size-6 rounded-full border",
+                `swatch-${s.slug}`,
+                active && "swatch-ring",
+              )}
             />
           );
         })}
       </div>
 
-      <span
-        className="text-foreground-weak mt-1 text-[10px] tracking-wide uppercase"
-        style={labelStyle}
-      >
-        texture
-      </span>
+      <span className={cn("mt-1 text-[10px] tracking-wide uppercase", labelClass)}>texture</span>
 
       <div className="flex gap-2">
         {TEXTURE_SLUGS.map((slug, i) => {
@@ -367,10 +382,10 @@ export function LookPicker({
               whileTap={{ scale: 0.95 }}
               animate={{ scale: active && !reduce ? 1.06 : 1 }}
               transition={SPRING}
-              className="h-[34px] w-[56px] overflow-hidden rounded-md"
-              style={{
-                border: active ? `2px solid ${ink}` : "1px solid rgba(138, 133, 120, 0.35)",
-              }}
+              className={cn(
+                "h-[34px] w-[56px] overflow-hidden rounded-md",
+                active ? "texture-swatch-active" : "texture-swatch swatch-untinted",
+              )}
             >
               <TextureCanvas textureIndex={i} ink={ink} seed={11 + i} observe={false} />
             </motion.button>
@@ -403,7 +418,7 @@ function IconButton({
       title={slug}
       onClick={() => onPick(slug)}
       {...(reduce ? {} : { whileHover: { scale: 1.18 } })}
-      whileTap={{ scale: 0.92 }}
+      whileTap={{ scale: pressScale.tap }}
       className="hover:bg-surface-raised flex size-9 items-center justify-center rounded-lg border border-transparent hover:border-border"
     >
       <Doodle slug={slug} size={20} />
@@ -477,7 +492,7 @@ export function IconPicker({
           initial={reduce ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)" }}
           animate={{ opacity: 1, filter: "blur(0px)" }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)" }}
-          transition={{ type: "spring", visualDuration: 0.2, bounce: 0.1 }}
+          transition={springs.tick}
           className="border-border bg-surface text-foreground absolute inset-0 z-10 flex flex-col rounded-2xl border p-3 shadow-xl"
         >
           <div className="mb-2 flex items-center gap-2">

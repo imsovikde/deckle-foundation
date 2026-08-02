@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { PALETTE } from "@/lib/palette";
+import { durations, springs, stagger } from "@anneal/design";
+import { cn } from "@/lib/utils";
 
 /**
  * The fanned postage stamps in the hero.
@@ -13,17 +14,22 @@ import { PALETTE } from "@/lib/palette";
 
 type Face = "glasses" | "bob" | "bun" | "smile" | "wink";
 
-const swatch = (slug: string) => PALETTE.find((s) => s.slug === slug)!;
-
-const STAMPS: { face: Face; color: string; x: number; y: number; rotate: number; z: number }[] = [
-  { face: "glasses", color: "cream", x: -74, y: 2, rotate: -9, z: 1 },
-  { face: "bob", color: "ink", x: -37, y: -4, rotate: -3, z: 2 },
-  { face: "bun", color: "leaf", x: 0, y: 0, rotate: 2, z: 3 },
-  { face: "smile", color: "plum", x: 37, y: -3, rotate: 7, z: 4 },
-  { face: "wink", color: "rose", x: 74, y: 4, rotate: 12, z: 5 },
+/**
+ * Order matters: `.stamp-fan > *:nth-child(n)` in globals.css carries each
+ * stamp's static offset, because a `style` attribute would not survive FE-01's
+ * CSP. Rotation and depth stay here — Motion animates those through the CSSOM.
+ */
+const STAMPS: { face: Face; color: string; rotate: number; z: number }[] = [
+  { face: "glasses", color: "cream", rotate: -9, z: 1 },
+  { face: "bob", color: "ink", rotate: -3, z: 2 },
+  { face: "bun", color: "leaf", rotate: 2, z: 3 },
+  { face: "smile", color: "plum", rotate: 7, z: 4 },
+  { face: "wink", color: "rose", rotate: 12, z: 5 },
 ];
 
-function FaceArt({ face, ink }: { face: Face; ink: string }) {
+function FaceArt({ face }: { face: Face }) {
+  // `--sw-fg` is published by the `.swatch-*` class on the stamp above.
+  const ink = "var(--sw-fg)";
   const line = { stroke: ink, strokeWidth: 2, strokeLinecap: "round" as const, fill: "none" };
   return (
     <svg viewBox="0 0 60 74" className="h-full w-full" aria-hidden>
@@ -89,37 +95,36 @@ export function StampCluster({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={`pointer-events-none relative mx-auto h-[104px] w-[236px] max-sm:h-[82px] max-sm:w-[186px] ${className ?? ""}`}
+      className={cn(
+        "stamp-fan pointer-events-none relative mx-auto h-[104px] w-[236px] max-sm:h-[82px] max-sm:w-[186px]",
+        className,
+      )}
     >
-      {STAMPS.map((s, i) => {
-        const sw = swatch(s.color);
-        return (
-          <motion.div
-            key={s.face}
-            className="absolute top-1/2 left-1/2"
-            style={{ zIndex: s.z }}
-            initial={reduce ? false : { opacity: 0, y: -18, rotate: s.rotate - 14, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, rotate: s.rotate, scale: 1 }}
-            transition={
-              reduce
-                ? { duration: 0 }
-                : { type: "spring", visualDuration: 0.55, bounce: 0.36, delay: 0.06 + i * 0.07 }
-            }
+      {STAMPS.map((s, i) => (
+        <motion.div
+          key={s.face}
+          className="absolute top-1/2 left-1/2"
+          style={{ zIndex: s.z }}
+          initial={reduce ? false : { opacity: 0, y: -18, rotate: s.rotate - 14, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, rotate: s.rotate, scale: 1 }}
+          transition={
+            reduce
+              ? { duration: durations.none }
+              : { ...springs.stamp, delay: 0.06 + stagger("stamp", i) }
+          }
+        >
+          <div
+            className={cn(
+              "stamp-edge swatch-fill relative grid h-[92px] w-[74px] place-items-center max-sm:h-[72px] max-sm:w-[58px]",
+              `swatch-${s.color}`,
+            )}
           >
-            <div
-              className="stamp-edge relative grid h-[92px] w-[74px] place-items-center max-sm:h-[72px] max-sm:w-[58px]"
-              style={{
-                backgroundColor: sw.bg,
-                transform: `translate(calc(-50% + ${s.x}px), calc(-50% + ${s.y}px))`,
-              }}
-            >
-              <div className="h-[74%] w-[74%]">
-                <FaceArt face={s.face} ink={sw.fg} />
-              </div>
+            <div className="h-[74%] w-[74%]">
+              <FaceArt face={s.face} />
             </div>
-          </motion.div>
-        );
-      })}
+          </div>
+        </motion.div>
+      ))}
     </div>
   );
 }

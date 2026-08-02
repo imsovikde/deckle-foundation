@@ -57,6 +57,9 @@ importers:
       '@anneal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@anneal/design':
+        specifier: workspace:*
+        version: link:../../packages/design
       '@anneal/domain':
         specifier: workspace:*
         version: link:../../packages/domain
