@@ -1,0 +1,430 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-foreground-weak: var(--foreground-weak);
+  --color-foreground-faint: var(--foreground-faint);
+}
+
+/* Height-driven breakpoints, copied from the target build. */
+@custom-variant tall (@media (min-height: 1000px) and (max-height: 1249.98px));
+@custom-variant taller (@media (min-height: 1250px));
+@custom-variant fit (@media (min-width: 768px) and (min-height: 600px));
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f7f6f2;
+  --surface: #fff;
+  --surface-raised: #fbfaf7;
+  --border: #e8e4da;
+  --border-strong: #d9d4c7;
+  --foreground: #1a1a18;
+  --foreground-weak: #6b6863;
+  --foreground-faint: #9c978c;
+  --shadow-tint: 0 0 0;
+
+  --sunset-orange: #f07216;
+  --sunset-amber: #ffb26b;
+  --sunset-pink: #ff5e8a;
+  --sunset-blush: #f9c3d2;
+  --sunset-lilac: #d6c5db;
+}
+
+.dark {
+  --background: #0b0b0c;
+  --surface: #141416;
+  --surface-raised: #1b1b1e;
+  --border: #26262b;
+  --border-strong: #34343b;
+  --foreground: #ededf0;
+  --foreground-weak: #a1a1aa;
+  --foreground-faint: #6b6b73;
+  --shadow-tint: 0 0 0;
+
+  --sunset-orange: #d4650f;
+  --sunset-amber: #e0975a;
+  --sunset-pink: #d94f76;
+  --sunset-blush: #c994a6;
+  --sunset-lilac: #a898b3;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--sunset-amber) 45%, transparent);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Dock                                                                */
+/* ------------------------------------------------------------------ */
+
+.dock-bottom {
+  bottom: 1.5rem;
+}
+
+@media (max-width: 639px) {
+  .dock-bottom {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Perforated postage-stamp edge                                       */
+/* ------------------------------------------------------------------ */
+
+.stamp-edge {
+  --notch: 3px;
+  --step: 9px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 50% 0, #0000 96%, #000) 0 0 / var(--step) 100% repeat-x,
+    radial-gradient(circle var(--notch) at 50% 100%, #0000 96%, #000) 0 100% / var(--step) 100%
+      repeat-x,
+    radial-gradient(circle var(--notch) at 0 50%, #0000 96%, #000) 0 0 / 100% var(--step) repeat-y,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 96%, #000) 100% 0 / 100% var(--step)
+      repeat-y;
+  mask:
+    radial-gradient(circle var(--notch) at 50% 0, #0000 96%, #000) 0 0 / var(--step) 100% repeat-x,
+    radial-gradient(circle var(--notch) at 50% 100%, #0000 96%, #000) 0 100% / var(--step) 100%
+      repeat-x,
+    radial-gradient(circle var(--notch) at 0 50%, #0000 96%, #000) 0 0 / 100% var(--step) repeat-y,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 96%, #000) 100% 0 / 100% var(--step)
+      repeat-y;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* ------------------------------------------------------------------ */
+/* Animated conic beam border                                          */
+/* ------------------------------------------------------------------ */
+
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.beam-sunset {
+  isolation: isolate;
+  position: relative;
+}
+
+.beam-sunset::before,
+.beam-sunset::after {
+  content: "";
+  border-radius: inherit;
+  animation: beam-spin 3.2s linear infinite;
+  position: absolute;
+}
+
+.beam-sunset::before {
+  background: conic-gradient(
+    from var(--beam-angle),
+    #ffa06e4d,
+    #ffa06e4d 55%,
+    #ffb26b 68%,
+    #ff5e8a 79%,
+    #ffd27f 89%,
+    #ffa06e4d 100%
+  );
+  padding: 1.5px;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.beam-sunset::after {
+  z-index: -1;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent,
+    transparent 58%,
+    #ffb26b 70%,
+    #ff5e8a 80%,
+    #ffd27f 90%,
+    transparent 100%
+  );
+  filter: blur(8px);
+  opacity: 0.1;
+  inset: -1px;
+  transition: opacity 0.25s;
+}
+
+.beam-sunset:hover::after {
+  opacity: 0.24;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sunset surfaces                                                     */
+/* ------------------------------------------------------------------ */
+
+.sunset-fill {
+  isolation: isolate;
+  color: #fff8f0;
+  background: linear-gradient(
+    135deg,
+    var(--sunset-amber) 0,
+    var(--sunset-orange) 55%,
+    var(--sunset-pink) 125%
+  );
+  position: relative;
+}
+
+.sunset-fill::after {
+  content: "";
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    var(--sunset-amber),
+    var(--sunset-orange) 55%,
+    var(--sunset-pink)
+  );
+  filter: blur(9px);
+  opacity: 0.25;
+  transition: opacity 0.25s;
+  position: absolute;
+  inset: -2px;
+}
+
+.sunset-fill:hover::after {
+  opacity: 0.5;
+}
+
+.sunset-orb {
+  background: linear-gradient(140deg, var(--sunset-lilac) 0, #ecc2cb 45%, #f7bfa4 100%);
+  border-radius: 9999px;
+  overflow: clip;
+  position: relative;
+  box-shadow:
+    inset -2px -4px 8px #a76a6033,
+    inset 1px 2px 5px #ffffff80,
+    0 1px 5px #e4823a40;
+}
+
+.sunset-orb::before {
+  content: "";
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(46% 38% at 30% 22%, #fffc 0, #fff0 72%);
+  position: absolute;
+  inset: 0;
+}
+
+.sunset-orb-core {
+  background: radial-gradient(circle, #fb923c 0, #fb923cbf 42%, #fb923c00 72%);
+  border-radius: 9999px;
+  position: absolute;
+}
+
+.sunset-tint {
+  border-color: color-mix(in srgb, var(--sunset-orange) 40%, var(--border));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sunset-amber) 24%, transparent),
+    color-mix(in srgb, var(--sunset-pink) 18%, transparent)
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Play / stop orb micro-interactions                                  */
+/* ------------------------------------------------------------------ */
+
+@keyframes play-jelly {
+  0% {
+    transform: translate(0) scale(1);
+  }
+  30% {
+    transform: translate(1px) scale(1.3, 0.72);
+  }
+  55% {
+    transform: translate(1.5px) scale(0.86, 1.18);
+  }
+  75% {
+    transform: translate(1.5px) scale(1.1, 0.95);
+  }
+  to {
+    transform: translate(1.5px) scale(1.06);
+  }
+}
+
+@keyframes play-ping {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes stop-jelly {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.25, 0.75);
+  }
+  55% {
+    transform: scale(0.88, 1.15);
+  }
+  75% {
+    transform: scale(1.08, 0.96);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.play-ping {
+  border-radius: inherit;
+  border: 1.5px solid var(--sunset-orange);
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.review-orb:hover .play-glyph {
+  animation: play-jelly 0.55s ease-out forwards;
+}
+
+.review-orb:hover .play-ping,
+.stop-orb:hover .play-ping {
+  animation: play-ping 0.7s ease-out forwards;
+}
+
+.stop-orb:hover .stop-glyph {
+  animation: stop-jelly 0.55s ease-out forwards;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ambient drifting aura                                               */
+/* ------------------------------------------------------------------ */
+
+.sunset-aura {
+  z-index: -1;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+}
+
+.sunset-aura > i {
+  opacity: 0.07;
+  will-change: transform;
+  border-radius: 9999px;
+  width: 55vmax;
+  height: 55vmax;
+  animation: aura-drift 24s ease-in-out infinite alternate;
+  position: absolute;
+}
+
+.dark .sunset-aura > i {
+  opacity: 0.05;
+}
+
+.sunset-aura > i:nth-child(1) {
+  background: radial-gradient(circle, var(--sunset-orange) 0, transparent 62%);
+  top: -32vmax;
+  left: 18vw;
+}
+
+.sunset-aura > i:nth-child(2) {
+  background: radial-gradient(circle, var(--sunset-pink) 0, transparent 62%);
+  animation-duration: 30s;
+  animation-delay: -8s;
+  bottom: -28vmax;
+  right: -24vmax;
+}
+
+.sunset-aura > i:nth-child(3) {
+  background: radial-gradient(circle, var(--sunset-amber) 0, transparent 62%);
+  animation-duration: 27s;
+  animation-delay: -16s;
+  bottom: -30vmax;
+  left: -26vmax;
+}
+
+@keyframes aura-drift {
+  0% {
+    transform: translate(0) scale(1);
+  }
+  to {
+    transform: translate(4vmax, -3vmax) scale(1.12);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Paper grain for coloured cards                                      */
+/* ------------------------------------------------------------------ */
+
+.grain {
+  position: relative;
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+.dark .grain::after {
+  mix-blend-mode: soft-light;
+  opacity: 0.1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Misc                                                                */
+/* ------------------------------------------------------------------ */
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam-sunset::before,
+  .beam-sunset::after,
+  .sunset-aura > i,
+  .sunset-fill::after,
+  .review-orb:hover .play-glyph,
+  .review-orb:hover .play-ping,
+  .stop-orb:hover .play-ping,
+  .stop-orb:hover .stop-glyph {
+    animation: none;
+  }
+}

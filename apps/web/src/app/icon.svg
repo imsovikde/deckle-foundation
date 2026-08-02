@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="deckle">
+  <title>deckle</title>
+  <!--
+    Favicon variant: carries its own cream field so the mark stays legible on
+    both light and dark browser chrome, and the stack is scaled up slightly
+    because favicons render at 16-32px.
+  -->
+  <rect width="64" height="64" rx="14" fill="#F7F3E9" />
+  <g transform="rotate(-13 32 32) scale(1.06) translate(-1.9 -1.9)">
+    <rect x="20" y="15" width="30" height="40" rx="5"
+          fill="#A2571A" stroke="#F7F3E9" stroke-width="2.6" />
+    <rect x="17" y="13" width="30" height="40" rx="5"
+          fill="#B96A1F" stroke="#F7F3E9" stroke-width="2.6" />
+    <rect x="14" y="11" width="30" height="40" rx="5"
+          fill="#CE7C26" stroke="#F7F3E9" stroke-width="2.6" />
+  </g>
+</svg>

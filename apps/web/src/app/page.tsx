@@ -1,10 +1,91 @@
-// Placeholder shell only. No product UI exists yet by design — see
-// .claude/docs/architecture.md before adding anything here.
-export default function Page() {
+"use client";
+
+import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
+import { LogoCorner, SunsetAura } from "@/components/Chrome";
+import { StampCluster } from "@/components/StampCluster";
+import { TopNav } from "@/components/TopNav";
+import { ToolStrip } from "@/components/ToolStrip";
+import { HeroPreview } from "@/components/HeroPreview";
+import { BRAND } from "@/lib/brand";
+
+const rise = (delay: number, reduce: boolean) =>
+  reduce
+    ? { initial: false as const, animate: {} }
+    : {
+        initial: { opacity: 0, y: 14 },
+        animate: { opacity: 1, y: 0 },
+        transition: { type: "spring" as const, visualDuration: 0.55, bounce: 0.18, delay },
+      };
+
+export default function LandingPage() {
+  const reduce = useReducedMotion() ?? false;
+
   return (
-    <main>
-      <h1>Anneal</h1>
-      <p>Infrastructure scaffold. No features implemented yet.</p>
+    <main className="fit:h-dvh fit:overflow-hidden fit:pt-14 fit:pb-2 tall:gap-7 taller:max-w-5xl taller:gap-9 relative mx-auto flex min-h-dvh w-full max-w-3xl flex-col items-center justify-center gap-3 px-6 pt-16 pb-6 text-center max-sm:justify-start max-sm:gap-1.5 max-sm:pb-1">
+      <SunsetAura />
+      <LogoCorner />
+      <TopNav />
+
+      <div className="flex flex-col items-center gap-[clamp(0.3rem,1.25vh,0.875rem)] max-sm:gap-[0.3rem]">
+        <motion.p
+          {...rise(0, reduce)}
+          className="tall:text-2xl taller:text-3xl font-serif text-xl tracking-tight lowercase"
+        >
+          {BRAND.name}
+        </motion.p>
+
+        <div className="relative max-sm:-mt-1">
+          <StampCluster />
+        </div>
+
+        <motion.h1
+          {...rise(0.08, reduce)}
+          className="tall:text-5xl taller:text-6xl font-serif text-[clamp(1.45rem,6.4vw,2.25rem)] leading-[1.05] tracking-tight"
+        >
+          <span className="whitespace-nowrap font-serif">{BRAND.tagline}</span>
+          <br />
+          {BRAND.taglineAccent}
+        </motion.h1>
+
+        <motion.p
+          {...rise(0.14, reduce)}
+          className="text-foreground-weak taller:text-lg max-w-lg text-base leading-relaxed"
+        >
+          Connect <span className="text-foreground">{BRAND.name}&apos;s MCP</span> to Claude,
+          ChatGPT, or any MCP client and turn your notes into flashcards you actually review.
+        </motion.p>
+
+        <motion.div {...rise(0.2, reduce)} className="mt-1">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/app"
+              data-tactile="commit"
+              className="bg-foreground text-background inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-medium shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.97]"
+            >
+              Start your library
+            </Link>
+            <Link
+              href="/demo"
+              className="beam-sunset text-foreground-weak hover:text-foreground inline-flex items-center rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]"
+            >
+              Try Demo
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+
+      <motion.div
+        {...rise(0.26, reduce)}
+        className="border-border tall:max-w-3xl taller:max-w-4xl relative w-full max-w-2xl overflow-hidden rounded-2xl border shadow-2xl shadow-black/10 dark:shadow-black/40"
+      >
+        <div className="bg-surface-raised absolute inset-0" />
+        <HeroPreview />
+      </motion.div>
+
+      <motion.div {...rise(0.32, reduce)} className="w-full">
+        <ToolStrip />
+      </motion.div>
     </main>
   );
 }
