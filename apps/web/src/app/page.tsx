@@ -62,13 +62,13 @@ export default function LandingPage() {
             <Link
               href="/app"
               data-tactile="commit"
-              className="bg-foreground text-background inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-medium shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.97]"
+              className="bg-foreground text-background inline-flex min-h-11 items-center gap-2.5 rounded-full px-5 text-sm font-medium shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.97]"
             >
               Start your library
             </Link>
             <Link
               href="/demo"
-              className="beam-sunset text-foreground-weak hover:text-foreground inline-flex items-center rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]"
+              className="beam-sunset text-foreground-weak hover:text-foreground inline-flex min-h-11 items-center rounded-full px-5 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]"
             >
               Try Demo
             </Link>

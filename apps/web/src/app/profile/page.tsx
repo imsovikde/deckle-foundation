@@ -138,7 +138,7 @@ export default function ProfilePage() {
         <Link
           href="/app"
           onClick={() => play("back")}
-          className="group text-foreground-faint hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+          className="group text-foreground-faint hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors"
         >
           <span className="transition-transform group-hover:-translate-x-0.5">
             <ArrowLeftIcon size={13} />
@@ -172,7 +172,7 @@ export default function ProfilePage() {
                 type="button"
                 onClick={exportJson}
                 data-tactile="commit"
-                className="bg-foreground text-background inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]"
+                className="bg-foreground text-background inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]"
               >
                 <DownloadIcon size={15} /> Export JSON
               </button>
@@ -180,7 +180,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                className="border-border hover:border-border-strong inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]"
+                className="border-border hover:border-border-strong inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]"
               >
                 <UploadIcon size={15} /> Import JSON
               </button>
@@ -233,7 +233,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={toggle}
-              className="border-border hover:border-border-strong rounded-full border px-4 py-2 text-sm transition-colors"
+              className="border-border hover:border-border-strong inline-flex min-h-11 items-center rounded-full border px-4 text-sm transition-colors"
             >
               Switch to {theme === "dark" ? "light" : "dark"}
             </button>

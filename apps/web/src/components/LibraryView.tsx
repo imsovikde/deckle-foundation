@@ -149,7 +149,7 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
           <Link
             href={basePath}
             onClick={() => play("back")}
-            className="group text-foreground-faint hover:text-foreground inline-flex max-w-[14rem] items-center gap-1.5 text-sm transition-colors"
+            className="group text-foreground-faint hover:text-foreground inline-flex min-h-11 max-w-[14rem] items-center gap-1.5 text-sm transition-colors"
           >
             <span className="transition-transform group-hover:-translate-x-0.5">
               <ArrowLeftIcon size={13} />

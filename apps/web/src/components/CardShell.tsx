@@ -5,7 +5,7 @@ import { motion, useMotionValue, useSpring, type MotionStyle, type PanInfo } fro
 import { dragTransition, durations, springs } from "@anneal/design";
 import { useSound } from "./providers";
 import { useTilt } from "./primitives";
-import { CARD_H, CARD_PAD, CARD_W, SEL_H, SEL_W, type Pose } from "@/lib/poses";
+import type { CardMetrics, Pose } from "@/lib/poses";
 
 export type CardState = "idle" | "selected" | "tucked";
 
@@ -24,6 +24,7 @@ const SETTLE = springs.settle;
  * pose, spring layout transitions, drag, hover lift and pointer tilt.
  */
 export function CardShell({
+  metrics,
   pose,
   state,
   interactive,
@@ -41,6 +42,8 @@ export function CardShell({
   className,
   children,
 }: {
+  /** Card geometry for the current viewport — see lib/poses.ts. */
+  metrics: CardMetrics;
   pose: Pose;
   state: CardState;
   interactive: boolean;
@@ -61,8 +64,8 @@ export function CardShell({
   const { play } = useSound();
   const selected = state === "selected";
 
-  const w = selected ? SEL_W : CARD_W;
-  const h = selected ? SEL_H : CARD_H;
+  const w = selected ? metrics.selW : metrics.cardW;
+  const h = selected ? metrics.selH : metrics.cardH;
   const scale = pose.scale ?? (state === "tucked" ? 0.7 : 1);
 
   const x = pose.x - w / 2;
@@ -177,8 +180,8 @@ export function CardShell({
         position: "absolute",
         left: "50%",
         top: 0,
-        width: CARD_W,
-        height: CARD_H,
+        width: metrics.cardW,
+        height: metrics.cardH,
         zIndex: z,
         outline: "none",
         pointerEvents: inert ? "none" : undefined,
@@ -205,7 +208,7 @@ export function CardShell({
         transition={reduce ? { duration: durations.none } : SETTLE}
         {...tilt.bind}
         style={{
-          padding: CARD_PAD,
+          padding: metrics.cardPad,
           rotate,
           rotateX: tilt.rotateX,
           rotateY: tilt.rotateY,

@@ -113,7 +113,7 @@ export function ReviewSession({
         <Link
           href={backHref}
           onClick={() => play("back")}
-          className="group text-foreground-faint hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+          className="group text-foreground-faint hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors"
         >
           <span className="transition-transform group-hover:-translate-x-0.5">
             <ArrowLeftIcon size={13} />
@@ -156,7 +156,7 @@ export function ReviewSession({
             <Link
               href={backHref}
               onClick={() => play("back")}
-              className="sunset-fill mt-6 inline-flex rounded-full px-5 py-2.5 text-sm font-medium shadow-sm ring-1 ring-white/25 ring-inset"
+              className="sunset-fill mt-6 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-medium shadow-sm ring-1 ring-white/25 ring-inset"
             >
               Back to {title.toLowerCase()}
             </Link>

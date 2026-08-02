@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CardShell, type Flight } from "./CardShell";
 import { HoldToDelete, IconPicker, LookPicker, useSurprise, type Look } from "./pickers";
@@ -12,13 +12,13 @@ import { useSound } from "./providers";
 import { ArrowRightIcon, CloseIcon, PencilIcon, PlusIcon } from "./icons";
 import { mixHex, resolveSwatch, resolveTextureIndex, swatchClass } from "@/lib/palette";
 import {
-  CARD_H,
   MODES,
   carouselPoses,
   fanHeight,
   fanPoses,
   gridHeight,
   gridPoses,
+  metricsFor,
   modDist,
   selectedPose,
   selectedScale,
@@ -107,6 +107,7 @@ export function LibraryCanvas({
   const [creating, setCreating] = useState(false);
   const [flightKind, setFlightKind] = useState<Flight>(null);
   const [lastMode, setLastMode] = useState(mode);
+  const canvasRef = useRef<HTMLDivElement>(null);
 
   // A mode switch replays the deal with a rotation flourish. Adjusting state
   // during render (rather than in an effect) avoids a wasted paint at the old pose.
@@ -125,13 +126,17 @@ export function LibraryCanvas({
   // The "new" tile is always the last slot.
   const slots = items.length + 1;
 
+  // Card geometry is derived from the live viewport, so every mode has to be
+  // told which viewport it is laying out for.
+  const metrics = metricsFor(vw);
+
   const poses: Pose[] = useMemo(() => {
     const contentW = Math.min(vw, 1600);
     switch (mode) {
       case "grid":
         return gridPoses(slots, contentW - 48, vh);
       case "stack":
-        return stackPoses(slots, activeIndex);
+        return stackPoses(slots, activeIndex, vw);
       case "carousel":
         return carouselPoses(slots, activeIndex, contentW, vh);
       case "fan":
@@ -145,17 +150,17 @@ export function LibraryCanvas({
       case "grid":
         return gridHeight(slots, Math.min(vw, 1600) - 48, vh);
       case "stack":
-        return stackHeight(slots) + 120;
+        return stackHeight(slots, vw) + 120;
       case "carousel":
-        return CARD_H + 120;
+        return metrics.cardH + 120;
       case "fan":
       default:
-        return fanHeight(slots);
+        return fanHeight(slots, Math.min(vw, 1600));
     }
-  }, [mode, slots, vw, vh]);
+  }, [mode, slots, vw, vh, metrics.cardH]);
 
-  const selScale = selectedScale(vh, vw < 640);
-  const selPose = selectedPose(selScale);
+  const selScale = selectedScale(vw, vh);
+  const selPose = selectedPose(selScale, vw);
 
   const step = useCallback(
     (dir: -1 | 1) => {
@@ -185,11 +190,30 @@ export function LibraryCanvas({
 
   const anyOpen = selected !== null || creating;
 
+  /*
+   * An expanded card is positioned inside the canvas, and the canvas starts
+   * below the page header — so on a short viewport (a phone with the on-screen
+   * keyboard open is the case that matters) the card can open below the fold.
+   * Bring it to the middle of the viewport instead of asking the user to go
+   * looking for the thing they just tapped.
+   */
+  useEffect(() => {
+    if (!anyOpen) return;
+    const el = canvasRef.current;
+    if (!el) return;
+    const top =
+      el.getBoundingClientRect().top + window.scrollY + selPose.y - window.innerHeight / 2;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    // `selPose.y` is derived from the same viewport measurements as `anyOpen`'s
+    // trigger, so re-running on its identity would loop; the open edge is enough.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anyOpen, reduce]);
+
   // Cards are laid out from live viewport measurements, so they only exist client-side.
   if (!mounted) return <div className="relative isolate w-full" style={{ height }} />;
 
   return (
-    <div className="relative isolate w-full" style={{ height }}>
+    <div ref={canvasRef} className="relative isolate w-full" style={{ height }}>
       {/* click-away backdrop */}
       <AnimatePresence>
         {anyOpen && (
@@ -220,6 +244,7 @@ export function LibraryCanvas({
           return (
             <CardShell
               key={item.id}
+              metrics={metrics}
               pose={pose}
               state={isSelected ? "selected" : "idle"}
               interactive={!anyOpen}
@@ -271,6 +296,7 @@ export function LibraryCanvas({
         {/* The dashed "new" tile */}
         <CardShell
           key="__new__"
+          metrics={metrics}
           // Invariant: poses[items.length] is the trailing "new" tile slot, always defined
           // (slots = items.length + 1).
           pose={creating ? selPose : (poses[items.length] ?? selPose)}

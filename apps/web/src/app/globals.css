@@ -66,6 +66,12 @@
   right: calc(env(safe-area-inset-right, 0px) + 0.5rem);
 }
 
+/* The centred marketing nav, aligned with the two corner clusters. */
+.chrome-top-nav {
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  height: 2.75rem;
+}
+
 /*
  * The demo banner. In the flow on a phone so it cannot land on top of the mark
  * and the global toggles; floating from `sm` up, exactly as it shipped.

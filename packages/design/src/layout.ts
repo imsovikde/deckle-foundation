@@ -201,6 +201,13 @@ export const cardGeometry = {
 export const cardGutter = 16;
 
 /**
+ * Cards grow up to 1.3x on very wide displays, between 1440 and 2400 px.
+ * Unchanged from the shipped value.
+ */
+export const bigScale = (vw: number): number =>
+  1 + 0.3 * ((Math.max(1440, Math.min(2400, vw)) - 1440) / 960);
+
+/**
  * At or above this width the shipped geometry fits with its gutters and the
  * compact scale is exactly 1 — so every desktop width is bit-identical to
  * before this package existed. `360 + 2 * 16`.

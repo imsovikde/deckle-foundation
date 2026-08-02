@@ -1,15 +1,42 @@
-/** Layout geometry for the four library modes. Ported from bundle module 2428. */
+/**
+ * Layout geometry for the four library modes.
+ *
+ * The MECHANICS are unchanged: the same hand-tuned fan table, the same
+ * column-fitting grid, the same circular stack and carousel, the same spring
+ * choreography driving them. What changed is that the card SIZE is now derived
+ * from the viewport instead of being fixed.
+ *
+ * WHY. The shipped constants were `cardW: 228` and `selW: 360`. A selected card
+ * was therefore 40 px wider than a 320 px phone and could not be shown at all,
+ * and `spreadLimit` went NEGATIVE below about 340 px — `(320 - 112) - 228 = -20`
+ * — which flipped the sign of the fan and dealt the cards in reverse order. The
+ * canvas was not merely cramped on a small screen; it was wrong.
+ *
+ * `compactCardScale` (in `@anneal/design`) is exactly `1` at and above 392 px,
+ * so every desktop width is bit-identical to before. Below that it shrinks the
+ * whole geometry together, which keeps every proportion the design depends on.
+ */
 
-export const CARD_W = 228;
-export const CARD_H = 288;
-export const SEL_W = 360;
-export const SEL_H = 464;
-export const CARD_PAD = 20;
-export const TOP_PAD = 24;
+import { bigScale as bigScaleToken, cardGeometry, cardGutter, cardMetrics } from "@anneal/design";
 
-export const GRID_GAP_X = 40;
-export const GRID_GAP_Y = 44;
-export const ROW_PITCH = 332;
+export type CardMetrics = ReturnType<typeof cardMetrics>;
+
+/** Resolve the geometry for a viewport width. */
+export const metricsFor = (vw: number): CardMetrics => cardMetrics(vw);
+
+/**
+ * The DESKTOP reference values, unchanged. Exported for anything that needs a
+ * fixed frame of reference; layout code should use `metricsFor(vw)` instead.
+ */
+export const CARD_W = cardGeometry.cardW;
+export const CARD_H = cardGeometry.cardH;
+export const SEL_W = cardGeometry.selW;
+export const SEL_H = cardGeometry.selH;
+export const CARD_PAD = cardGeometry.cardPad;
+export const TOP_PAD = cardGeometry.topPad;
+export const GRID_GAP_X = cardGeometry.gridGapX;
+export const GRID_GAP_Y = cardGeometry.gridGapY;
+export const ROW_PITCH = cardGeometry.rowPitch;
 
 export type Pose = { x: number; y: number; rotate: number; z: number; scale?: number };
 export type LayoutMode = "fan" | "grid" | "stack" | "carousel";
@@ -53,7 +80,7 @@ const FAN_TABLE: Record<number, { x: number; y: number; rotate: number }[]> = {
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Cards grow up to 1.3x on very wide displays. */
-export const bigScale = (vw: number) => 1 + 0.3 * ((clamp(vw, 1440, 2400) - 1440) / 960);
+export const bigScale = bigScaleToken;
 
 export const viewportMetrics = (vw: number) => {
   const t = (clamp(vw, 400, 1080) - 400) / 680;
@@ -67,24 +94,42 @@ export const viewportMetrics = (vw: number) => {
   };
 };
 
-/** Largest spread factor that still keeps the outermost card on screen. */
-const spreadLimit = (vw: number, maxAbsX: number, scale = 1) =>
-  maxAbsX === 0 ? Infinity : ((vw - 112) / scale - CARD_W) / (2 * maxAbsX);
+/**
+ * Horizontal margin the fan keeps clear. 56 px either side on a desktop, as
+ * shipped, but never more than 6% of a narrow viewport — at 320 px the old
+ * fixed 56 px consumed more than a third of the screen.
+ */
+const fanEdge = (vw: number) => Math.min(56, Math.max(cardGutter, vw * 0.06));
 
-const rowY = (row: number) => 60 + CARD_H / 2 + ROW_PITCH * row;
+/**
+ * Largest spread factor that still keeps the outermost card on screen.
+ * Clamped at zero: a negative factor mirrors the fan and deals it backwards.
+ */
+const spreadLimit = (vw: number, maxAbsX: number, cardW: number, scale = 1) => {
+  if (maxAbsX === 0) return Infinity;
+  return Math.max(0, ((vw - 2 * fanEdge(vw)) / scale - cardW) / (2 * maxAbsX));
+};
+
+const rowY = (row: number, m: CardMetrics) => 60 + m.cardH / 2 + m.rowPitch * row;
 
 export function fanPoses(count: number, vw: number): Pose[] {
   if (count <= 0) return [];
+  const m = metricsFor(vw);
   const { xSpread, bigScale: big } = viewportMetrics(vw);
   const fit = (table: { x: number }[]) =>
-    Math.min(xSpread, spreadLimit(vw, Math.max(...table.map((p) => Math.abs(p.x))), big));
+    Math.min(xSpread, spreadLimit(vw, Math.max(...table.map((p) => Math.abs(p.x))), m.cardW, big));
 
   if (count <= 6) {
     // FAN_TABLE has an entry for every key 1..6, and count is in that range here.
     const table = FAN_TABLE[count];
     if (!table) return [];
     const k = fit(table);
-    return table.map((p, i) => ({ x: p.x * k, y: rowY(0) + p.y, rotate: p.rotate, z: i + 1 }));
+    return table.map((p, i) => ({
+      x: p.x * k,
+      y: rowY(0, m) + p.y * m.scale,
+      rotate: p.rotate,
+      z: i + 1,
+    }));
   }
 
   const rows = Math.ceil(count / 5);
@@ -99,19 +144,28 @@ export function fanPoses(count: number, vw: number): Pose[] {
     for (let i = 0; i < inRow; i++) {
       const p = table[i];
       if (!p) continue;
-      out.push({ x: p.x * k + nudge, y: rowY(r) + p.y, rotate: p.rotate, z: 10 * r + i + 1 });
+      out.push({
+        x: p.x * k + nudge * m.scale,
+        y: rowY(r, m) + p.y * m.scale,
+        rotate: p.rotate,
+        z: 10 * r + i + 1,
+      });
     }
   }
   return out;
 }
 
-export const fanHeight = (count: number) =>
-  400 + ((count <= 6 ? 1 : Math.max(1, Math.ceil(count / 5))) - 1) * ROW_PITCH;
+export const fanHeight = (count: number, vw: number) => {
+  const m = metricsFor(vw);
+  return (
+    400 * m.scale + ((count <= 6 ? 1 : Math.max(1, Math.ceil(count / 5))) - 1) * m.rowPitch + 60
+  );
+};
 
 /** Choose the column count that maximises the uniform scale. */
-function gridFit(count: number, vw: number, vh: number, autoFit = true) {
+function gridFit(count: number, vw: number, vh: number, m: CardMetrics, autoFit = true) {
   if (count <= 0) return { cols: 1, fit: 1, contentH: 0 };
-  const usableH = Math.max(120, vh - TOP_PAD - 16);
+  const usableH = Math.max(120, vh - m.topPad - 16);
 
   let cols: number;
   if (autoFit) {
@@ -121,8 +175,8 @@ function gridFit(count: number, vw: number, vh: number, autoFit = true) {
     for (let c = 1; c <= maxCols; c++) {
       const rows = Math.ceil(count / c);
       const scale = Math.min(
-        vw / (c * CARD_W + (c - 1) * GRID_GAP_X),
-        usableH / (rows * CARD_H + (rows - 1) * GRID_GAP_Y),
+        vw / (c * m.cardW + (c - 1) * m.gridGapX),
+        usableH / (rows * m.cardH + (rows - 1) * m.gridGapY),
       );
       if (scale > bestScale) {
         bestScale = scale;
@@ -132,15 +186,15 @@ function gridFit(count: number, vw: number, vh: number, autoFit = true) {
     cols = best;
   } else {
     cols = clamp(
-      Math.floor((vw + GRID_GAP_X) / (CARD_W + GRID_GAP_X)),
+      Math.floor((vw + m.gridGapX) / (m.cardW + m.gridGapX)),
       1,
       Math.min(Math.max(count, 1), 8),
     );
   }
 
   const rows = Math.ceil(count / cols);
-  const contentW = cols * CARD_W + (cols - 1) * GRID_GAP_X;
-  const rawH = rows * CARD_H + (rows - 1) * GRID_GAP_Y;
+  const contentW = cols * m.cardW + (cols - 1) * m.gridGapX;
+  const rawH = rows * m.cardH + (rows - 1) * m.gridGapY;
   const fit = autoFit
     ? clamp(Math.min(vw / contentW, usableH / rawH), 0.5, bigScale(vw))
     : clamp(vw / contentW, 0.5, 1);
@@ -150,9 +204,10 @@ function gridFit(count: number, vw: number, vh: number, autoFit = true) {
 
 export function gridPoses(count: number, vw: number, vh: number, autoFit = true): Pose[] {
   if (count <= 0) return [];
-  const { cols, fit } = gridFit(count, vw, vh, autoFit);
-  const stepX = (CARD_W + GRID_GAP_X) * fit;
-  const stepY = (CARD_H + GRID_GAP_Y) * fit;
+  const m = metricsFor(vw);
+  const { cols, fit } = gridFit(count, vw, vh, m, autoFit);
+  const stepX = (m.cardW + m.gridGapX) * fit;
+  const stepY = (m.cardH + m.gridGapY) * fit;
   const out: Pose[] = [];
   for (let i = 0; i < count; i++) {
     const row = Math.floor(i / cols);
@@ -160,7 +215,7 @@ export function gridPoses(count: number, vw: number, vh: number, autoFit = true)
     const inRow = Math.min(cols, count - row * cols);
     out.push({
       x: (col - (inRow - 1) / 2) * stepX,
-      y: TOP_PAD + (CARD_H * fit) / 2 + row * stepY,
+      y: m.topPad + (m.cardH * fit) / 2 + row * stepY,
       rotate: i % 2 === 0 ? -0.5 : 0.5,
       z: i + 1,
       scale: fit,
@@ -169,10 +224,12 @@ export function gridPoses(count: number, vw: number, vh: number, autoFit = true)
   return out;
 }
 
-export const gridHeight = (count: number, vw: number, vh: number, autoFit = true) =>
-  autoFit
-    ? Math.max(vh, TOP_PAD + gridFit(count, vw, vh).contentH + 24)
-    : TOP_PAD + gridFit(count, vw, vh, false).contentH + 24;
+export const gridHeight = (count: number, vw: number, vh: number, autoFit = true) => {
+  const m = metricsFor(vw);
+  return autoFit
+    ? Math.max(vh, m.topPad + gridFit(count, vw, vh, m).contentH + 24)
+    : m.topPad + gridFit(count, vw, vh, m, false).contentH + 24;
+};
 
 /** Positive modulo — circular distance helpers for stack / carousel. */
 export const modDist = (i: number, active: number, n: number) => (((i - active) % n) + n) % n;
@@ -185,15 +242,16 @@ export const signedDist = (i: number, active: number, n: number) => {
 const STACK_SCALE = 1;
 const CAROUSEL_SCALES = [1, 0.82, 0.64];
 
-export function stackPoses(count: number, active: number, scale = 1): Pose[] {
+export function stackPoses(count: number, active: number, vw: number, scale = 1): Pose[] {
+  const m = metricsFor(vw);
   const base = STACK_SCALE * scale;
-  const top = TOP_PAD + CARD_H * base;
+  const top = m.topPad + m.cardH * base;
   return Array.from({ length: count }, (_, i) => {
     const depth = Math.min(modDist(i, active, count), 6);
     const s = base * Math.pow(0.97, depth);
     return {
       x: 0,
-      y: top + 10 * scale * depth - (CARD_H * s) / 2,
+      y: top + 10 * scale * depth - (m.cardH * s) / 2,
       rotate: 0,
       z: Math.max(1, 40 - modDist(i, active, count)),
       scale: s,
@@ -201,8 +259,10 @@ export function stackPoses(count: number, active: number, scale = 1): Pose[] {
   });
 }
 
-export const stackHeight = (count: number, scale = 1) =>
-  (CARD_H * STACK_SCALE + 10 * Math.min(Math.max(count - 1, 0), 6)) * scale;
+export const stackHeight = (count: number, vw: number, scale = 1) => {
+  const m = metricsFor(vw);
+  return (m.cardH * STACK_SCALE + 10 * Math.min(Math.max(count - 1, 0), 6)) * scale;
+};
 
 export function carouselPoses(
   count: number,
@@ -211,11 +271,12 @@ export function carouselPoses(
   vh: number,
   scale?: number,
 ): Pose[] {
+  const m = metricsFor(vw);
   const big = scale ?? bigScale(vw);
   const unit = Math.min(200, 0.17 * vw);
   const offsets = [0, unit, 1.8 * unit];
-  const fit = Math.min(big, (vh - TOP_PAD - 16) / CARD_H);
-  const centerY = TOP_PAD + (CARD_H * fit) / 2;
+  const fit = Math.min(big, (vh - m.topPad - 16) / m.cardH);
+  const centerY = m.topPad + (m.cardH * fit) / 2;
 
   return Array.from({ length: count }, (_, i) => {
     const d = signedDist(i, active, count);
@@ -232,17 +293,32 @@ export function carouselPoses(
   });
 }
 
-/** Scale for the expanded/selected card. */
-export const selectedScale = (vh: number, compact = false) =>
-  compact ? clamp((vh - 72) / SEL_W, 0.72, 1) : Math.min(1.2, bigScale(vh));
+/**
+ * Scale for the expanded card, fitted to BOTH axes.
+ *
+ * The shipped version divided a height by a width — `(vh - 72) / SEL_W` — so it
+ * never constrained the card horizontally at all, which is how a 360 px card
+ * ended up on a 320 px screen. On desktop this returns exactly what it did:
+ * `bigScale(vh)` capped at 1.2, because the fit terms are never the smallest.
+ */
+export const selectedScale = (vw: number, vh: number) => {
+  const m = metricsFor(vw);
+  const roomy = Math.min(1.2, bigScale(vh));
+  const fitW = (vw - 2 * cardGutter) / m.selW;
+  const fitH = (vh - 72) / m.selH;
+  return clamp(Math.min(roomy, fitW, fitH), 0.5, 1.2);
+};
 
 export const isLayoutMode = (v: unknown): v is LayoutMode =>
   typeof v === "string" && (MODES as string[]).includes(v);
 
-export const selectedPose = (scale = 1, lifted = false): Pose => ({
-  x: 0,
-  y: (lifted ? -28 : 28) + (SEL_H * scale) / 2,
-  rotate: 0,
-  z: 100,
-  scale,
-});
+export const selectedPose = (scale = 1, vw: number, lifted = false): Pose => {
+  const m = metricsFor(vw);
+  return {
+    x: 0,
+    y: (lifted ? -28 : 28) + (m.selH * scale) / 2,
+    rotate: 0,
+    z: 100,
+    scale,
+  };
+};

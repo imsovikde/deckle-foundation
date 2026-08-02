@@ -11,7 +11,13 @@ const LINKS = [
   { href: "/", label: "home" },
   { href: "/docs", label: "docs" },
   { href: "/pricing", label: "pricing" },
-];
+] as const;
+
+const FOOTER_LINKS = [
+  { href: "/docs", label: "docs" },
+  { href: "/pricing", label: "pricing" },
+  { href: "/demo", label: "demo" },
+] as const;
 
 /**
  * The centred pill nav. The active link carries a small sunset dot that slides
@@ -23,7 +29,7 @@ export function TopNav() {
   return (
     <nav
       aria-label={BRAND.name}
-      className="pointer-events-none fixed inset-x-0 top-4 z-40 flex h-9 items-center justify-center"
+      className="chrome-top-nav pointer-events-none fixed inset-x-0 z-40 flex items-center justify-center"
     >
       <div className="pointer-events-auto flex items-center gap-0.5 text-[13px]">
         {LINKS.map((link, i) => {
@@ -34,7 +40,9 @@ export function TopNav() {
               <Link
                 href={link.href}
                 className={cn(
-                  "relative rounded-full px-2 py-0.5 transition-colors duration-200",
+                  // 44px tall so the target clears the P1 minimum at 320px; the
+                  // extra height is transparent padding, so nothing looks taller.
+                  "relative inline-flex min-h-11 items-center rounded-full px-3 transition-colors duration-200",
                   active ? "text-foreground" : "text-foreground-faint hover:text-foreground",
                 )}
               >
@@ -60,22 +68,22 @@ export function MarketingFooter() {
   return (
     <footer className="text-foreground-faint mx-auto w-full max-w-3xl px-6 pt-16 pb-12 text-center text-xs">
       <p className="font-serif lowercase">{BRAND.name}</p>
-      <p className="mt-2">
-        <Link href="/docs" className="hover:text-foreground transition-colors">
-          docs
-        </Link>
-        <span className="px-2 opacity-50">·</span>
-        <Link href="/pricing" className="hover:text-foreground transition-colors">
-          pricing
-        </Link>
-        <span className="px-2 opacity-50">·</span>
-        <Link href="/demo" className="hover:text-foreground transition-colors">
-          demo
-        </Link>
-        <span className="px-2 opacity-50">·</span>
+      <p className="mt-1 flex flex-wrap items-center justify-center">
+        {FOOTER_LINKS.map((link, i) => (
+          <span key={link.href} className="inline-flex items-center">
+            {i > 0 && <span className="opacity-50">·</span>}
+            <Link
+              href={link.href}
+              className="hover:text-foreground inline-flex min-h-11 items-center px-3 transition-colors"
+            >
+              {link.label}
+            </Link>
+          </span>
+        ))}
+        <span className="opacity-50">·</span>
         <a
           href={`mailto:${BRAND.supportEmail}`}
-          className="hover:text-foreground transition-colors"
+          className="hover:text-foreground inline-flex min-h-11 items-center px-3 transition-colors"
         >
           contact
         </a>

@@ -129,7 +129,7 @@ function Faq({ q, a }: { q: string; a: string }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="hover:text-foreground flex w-full items-center justify-between gap-4 py-4 text-left text-sm transition-colors"
+        className="hover:text-foreground flex min-h-11 w-full items-center justify-between gap-4 py-4 text-left text-sm transition-colors"
       >
         <span>{q}</span>
         <motion.span
@@ -191,7 +191,7 @@ export default function DocsPage() {
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="border-border text-foreground-weak hover:text-foreground hover:border-border-strong rounded-full border px-3 py-1.5 text-xs transition-colors"
+              className="border-border text-foreground-weak hover:text-foreground hover:border-border-strong inline-flex min-h-11 items-center rounded-full border px-4 text-xs transition-colors"
             >
               {s.label}
             </a>
@@ -227,7 +227,7 @@ export default function DocsPage() {
                     <button
                       type="button"
                       onClick={copy}
-                      className="border-border hover:bg-surface-raised inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition-colors"
+                      className="border-border hover:bg-surface-raised inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors"
                     >
                       {copied ? <CheckIcon size={13} /> : null}
                       {copied ? "Copied" : "Copy"}
@@ -265,13 +265,13 @@ export default function DocsPage() {
           <Link
             href="/app"
             data-tactile="commit"
-            className="bg-foreground text-background inline-flex items-center rounded-full px-5 py-2.5 text-sm font-medium shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.97]"
+            className="bg-foreground text-background inline-flex min-h-11 items-center rounded-full px-5 text-sm font-medium shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.97]"
           >
             Start your library
           </Link>
           <Link
             href="/demo"
-            className="beam-sunset text-foreground-weak hover:text-foreground inline-flex items-center rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]"
+            className="beam-sunset text-foreground-weak hover:text-foreground inline-flex min-h-11 items-center rounded-full px-5 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]"
           >
             Try Demo
           </Link>
@@ -296,7 +296,7 @@ export default function DocsPage() {
         </p>
         <a
           href={`mailto:${BRAND.supportEmail}`}
-          className="sunset-tint border-border text-foreground mt-4 inline-flex items-center rounded-full border px-4 py-2 text-sm transition-transform duration-200 hover:-translate-y-0.5"
+          className="sunset-tint border-border text-foreground mt-4 inline-flex min-h-11 items-center rounded-full border px-4 text-sm transition-transform duration-200 hover:-translate-y-0.5"
         >
           {BRAND.supportEmail}
         </a>

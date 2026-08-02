@@ -139,41 +139,48 @@ export function HoldToDelete({
         whileHover={{ scale: pressScale.hover }}
         animate={{ scale: holding ? 0.94 : 1 }}
         className={cn(
-          "relative flex shrink-0 touch-none items-center justify-center rounded-full select-none",
+          // The RING is `size`; the TARGET is never under 44 x 44, whatever the
+          // caller asks for. A destructive control that is hard to hit is not
+          // safer, it is just worse.
+          "relative flex min-h-11 min-w-11 shrink-0 touch-none items-center justify-center rounded-full select-none",
           tintClass,
         )}
-        // A caller-chosen pixel size, measured at runtime — permitted inline (P1, A1).
-        style={{ width: size, height: size }}
       >
-        <svg
-          className="absolute inset-0 -rotate-90"
-          viewBox="0 0 32 32"
-          width={size}
-          height={size}
-          aria-hidden
+        <span
+          className="pointer-events-none relative flex items-center justify-center"
+          // A caller-chosen pixel size, measured at runtime — permitted inline (P1, A1).
+          style={{ width: size, height: size }}
         >
-          <circle
-            cx="16"
-            cy="16"
-            r={13}
-            fill="none"
-            stroke="currentColor"
-            strokeOpacity={0.2}
-            strokeWidth="2"
-          />
-          <motion.circle
-            cx="16"
-            cy="16"
-            r={13}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeDasharray={RING}
-            style={{ strokeDashoffset: dashOffset }}
-          />
-        </svg>
-        <Doodle slug="delete" size={0.5 * size} />
+          <svg
+            className="absolute inset-0 -rotate-90"
+            viewBox="0 0 32 32"
+            width={size}
+            height={size}
+            aria-hidden
+          >
+            <circle
+              cx="16"
+              cy="16"
+              r={13}
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity={0.2}
+              strokeWidth="2"
+            />
+            <motion.circle
+              cx="16"
+              cy="16"
+              r={13}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeDasharray={RING}
+              style={{ strokeDashoffset: dashOffset }}
+            />
+          </svg>
+          <Doodle slug="delete" size={0.5 * size} />
+        </span>
       </motion.button>
     </span>
   );
