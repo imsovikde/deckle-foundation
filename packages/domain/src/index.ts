@@ -8,7 +8,7 @@
  *   - Deterministic: time and randomness are INJECTED, never ambient.
  *   - Compiles and tests against the React Native target from day one (AR-03).
  *
- * Nothing is implemented yet. See .claude/docs/architecture.md.
+ * See .claude/docs/architecture.md.
  */
 
 /** Injected clock. Never call Date.now() directly inside this package. */
@@ -22,3 +22,5 @@ export interface IdSource {
 }
 
 export const DOMAIN_SCHEMA_VERSION = 1 as const;
+
+export * from "./event-log.js";
