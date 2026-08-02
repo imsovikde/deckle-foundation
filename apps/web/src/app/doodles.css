@@ -1,0 +1,1838 @@
+/* ------------------------------------------------------------------------- *
+ * GENERATED FILE — DO NOT EDIT.
+ *
+ * Written by @anneal/design (packages/design/src/emit/css.ts).
+ * Edit the token modules in packages/design/src, then run:
+ *
+ *     pnpm design:emit
+ *
+ * `pnpm verify` re-emits this file and fails on any difference, so a hand edit
+ * here is a build failure, not a silent divergence (CLAUDE.md rule 14).
+ * ------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------- */
+/* Doodle masks (452 assets)                                        */
+/* ---------------------------------------------------------------- */
+
+.doodle {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background-color: currentColor;
+  -webkit-mask-image: var(--doodle-src);
+  mask-image: var(--doodle-src);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.dd-2-double-tap {
+  --doodle-src: url("/doodles/2-double-tap.svg");
+}
+
+.dd-2-scroll-left {
+  --doodle-src: url("/doodles/2-scroll-left.svg");
+}
+
+.dd-2-scroll-right {
+  --doodle-src: url("/doodles/2-scroll-right.svg");
+}
+
+.dd-2-scroll-up {
+  --doodle-src: url("/doodles/2-scroll-up.svg");
+}
+
+.dd-2-scroll-up-1 {
+  --doodle-src: url("/doodles/2-scroll-up-1.svg");
+}
+
+.dd-2-tap {
+  --doodle-src: url("/doodles/2-tap.svg");
+}
+
+.dd-2-tap-1 {
+  --doodle-src: url("/doodles/2-tap-1.svg");
+}
+
+.dd-2-touch-hold {
+  --doodle-src: url("/doodles/2-touch-hold.svg");
+}
+
+.dd-3-scroll-down {
+  --doodle-src: url("/doodles/3-scroll-down.svg");
+}
+
+.dd-3-scroll-up {
+  --doodle-src: url("/doodles/3-scroll-up.svg");
+}
+
+.dd-3-tap {
+  --doodle-src: url("/doodles/3-tap.svg");
+}
+
+.dd-3-tap-scroll {
+  --doodle-src: url("/doodles/3-tap-scroll.svg");
+}
+
+.dd-analytics {
+  --doodle-src: url("/doodles/analytics.svg");
+}
+
+.dd-anchor {
+  --doodle-src: url("/doodles/anchor.svg");
+}
+
+.dd-apple {
+  --doodle-src: url("/doodles/apple.svg");
+}
+
+.dd-arrow {
+  --doodle-src: url("/doodles/arrow.svg");
+}
+
+.dd-arrow-circle-down {
+  --doodle-src: url("/doodles/arrow-circle-down.svg");
+}
+
+.dd-arrow-circle-left {
+  --doodle-src: url("/doodles/arrow-circle-left.svg");
+}
+
+.dd-arrow-circle-right {
+  --doodle-src: url("/doodles/arrow-circle-right.svg");
+}
+
+.dd-arrow-circle-up {
+  --doodle-src: url("/doodles/arrow-circle-up.svg");
+}
+
+.dd-arrow-down {
+  --doodle-src: url("/doodles/arrow-down.svg");
+}
+
+.dd-arrow-down-2 {
+  --doodle-src: url("/doodles/arrow-down-2.svg");
+}
+
+.dd-arrow-left {
+  --doodle-src: url("/doodles/arrow-left.svg");
+}
+
+.dd-arrow-ne {
+  --doodle-src: url("/doodles/arrow-ne.svg");
+}
+
+.dd-arrow-nw {
+  --doodle-src: url("/doodles/arrow-nw.svg");
+}
+
+.dd-arrow-right {
+  --doodle-src: url("/doodles/arrow-right.svg");
+}
+
+.dd-arrow-se {
+  --doodle-src: url("/doodles/arrow-se.svg");
+}
+
+.dd-arrow-single-down {
+  --doodle-src: url("/doodles/arrow-single-down.svg");
+}
+
+.dd-arrow-single-left {
+  --doodle-src: url("/doodles/arrow-single-left.svg");
+}
+
+.dd-arrow-single-right {
+  --doodle-src: url("/doodles/arrow-single-right.svg");
+}
+
+.dd-arrow-single-up {
+  --doodle-src: url("/doodles/arrow-single-up.svg");
+}
+
+.dd-arrow-square-down {
+  --doodle-src: url("/doodles/arrow-square-down.svg");
+}
+
+.dd-arrow-square-left {
+  --doodle-src: url("/doodles/arrow-square-left.svg");
+}
+
+.dd-arrow-square-right {
+  --doodle-src: url("/doodles/arrow-square-right.svg");
+}
+
+.dd-arrow-square-up {
+  --doodle-src: url("/doodles/arrow-square-up.svg");
+}
+
+.dd-arrow-sw {
+  --doodle-src: url("/doodles/arrow-sw.svg");
+}
+
+.dd-arrow-up {
+  --doodle-src: url("/doodles/arrow-up.svg");
+}
+
+.dd-arrow-up-2 {
+  --doodle-src: url("/doodles/arrow-up-2.svg");
+}
+
+.dd-at-the-rate {
+  --doodle-src: url("/doodles/at-the-rate.svg");
+}
+
+.dd-automation {
+  --doodle-src: url("/doodles/automation.svg");
+}
+
+.dd-backward {
+  --doodle-src: url("/doodles/backward.svg");
+}
+
+.dd-bag {
+  --doodle-src: url("/doodles/bag.svg");
+}
+
+.dd-bag-2 {
+  --doodle-src: url("/doodles/bag-2.svg");
+}
+
+.dd-balloon {
+  --doodle-src: url("/doodles/balloon.svg");
+}
+
+.dd-balloon-2 {
+  --doodle-src: url("/doodles/balloon-2.svg");
+}
+
+.dd-bank {
+  --doodle-src: url("/doodles/bank.svg");
+}
+
+.dd-basket {
+  --doodle-src: url("/doodles/basket.svg");
+}
+
+.dd-behance {
+  --doodle-src: url("/doodles/behance.svg");
+}
+
+.dd-bell {
+  --doodle-src: url("/doodles/bell.svg");
+}
+
+.dd-bell-2 {
+  --doodle-src: url("/doodles/bell-2.svg");
+}
+
+.dd-bill {
+  --doodle-src: url("/doodles/bill.svg");
+}
+
+.dd-bisexual {
+  --doodle-src: url("/doodles/bisexual.svg");
+}
+
+.dd-blood {
+  --doodle-src: url("/doodles/blood.svg");
+}
+
+.dd-blood-bag {
+  --doodle-src: url("/doodles/blood-bag.svg");
+}
+
+.dd-bluetooth {
+  --doodle-src: url("/doodles/bluetooth.svg");
+}
+
+.dd-bookmark {
+  --doodle-src: url("/doodles/bookmark.svg");
+}
+
+.dd-bot {
+  --doodle-src: url("/doodles/bot.svg");
+}
+
+.dd-bottle {
+  --doodle-src: url("/doodles/bottle.svg");
+}
+
+.dd-box {
+  --doodle-src: url("/doodles/box.svg");
+}
+
+.dd-box-2 {
+  --doodle-src: url("/doodles/box-2.svg");
+}
+
+.dd-bug {
+  --doodle-src: url("/doodles/bug.svg");
+}
+
+.dd-bulb {
+  --doodle-src: url("/doodles/bulb.svg");
+}
+
+.dd-burger {
+  --doodle-src: url("/doodles/burger.svg");
+}
+
+.dd-bus {
+  --doodle-src: url("/doodles/bus.svg");
+}
+
+.dd-cake {
+  --doodle-src: url("/doodles/cake.svg");
+}
+
+.dd-calculator {
+  --doodle-src: url("/doodles/calculator.svg");
+}
+
+.dd-calendar {
+  --doodle-src: url("/doodles/calendar.svg");
+}
+
+.dd-call {
+  --doodle-src: url("/doodles/call.svg");
+}
+
+.dd-camera {
+  --doodle-src: url("/doodles/camera.svg");
+}
+
+.dd-camera-2 {
+  --doodle-src: url("/doodles/camera-2.svg");
+}
+
+.dd-candy {
+  --doodle-src: url("/doodles/candy.svg");
+}
+
+.dd-car {
+  --doodle-src: url("/doodles/car.svg");
+}
+
+.dd-card {
+  --doodle-src: url("/doodles/card.svg");
+}
+
+.dd-card-2 {
+  --doodle-src: url("/doodles/card-2.svg");
+}
+
+.dd-card-3 {
+  --doodle-src: url("/doodles/card-3.svg");
+}
+
+.dd-cart-add {
+  --doodle-src: url("/doodles/cart-add.svg");
+}
+
+.dd-cart-delete {
+  --doodle-src: url("/doodles/cart-delete.svg");
+}
+
+.dd-cart-remove {
+  --doodle-src: url("/doodles/cart-remove.svg");
+}
+
+.dd-cash {
+  --doodle-src: url("/doodles/cash.svg");
+}
+
+.dd-caution {
+  --doodle-src: url("/doodles/caution.svg");
+}
+
+.dd-center-align {
+  --doodle-src: url("/doodles/center-align.svg");
+}
+
+.dd-center-align-2 {
+  --doodle-src: url("/doodles/center-align-2.svg");
+}
+
+.dd-checklist {
+  --doodle-src: url("/doodles/checklist.svg");
+}
+
+.dd-chevrons-down {
+  --doodle-src: url("/doodles/chevrons-down.svg");
+}
+
+.dd-chevrons-left {
+  --doodle-src: url("/doodles/chevrons-left.svg");
+}
+
+.dd-chevrons-right {
+  --doodle-src: url("/doodles/chevrons-right.svg");
+}
+
+.dd-chevrons-up {
+  --doodle-src: url("/doodles/chevrons-up.svg");
+}
+
+.dd-chip {
+  --doodle-src: url("/doodles/chip.svg");
+}
+
+.dd-clap {
+  --doodle-src: url("/doodles/clap.svg");
+}
+
+.dd-clock {
+  --doodle-src: url("/doodles/clock.svg");
+}
+
+.dd-cloud {
+  --doodle-src: url("/doodles/cloud.svg");
+}
+
+.dd-cloud-down {
+  --doodle-src: url("/doodles/cloud-down.svg");
+}
+
+.dd-cloud-up {
+  --doodle-src: url("/doodles/cloud-up.svg");
+}
+
+.dd-cloudy-day {
+  --doodle-src: url("/doodles/cloudy-day.svg");
+}
+
+.dd-cloudy-night {
+  --doodle-src: url("/doodles/cloudy-night.svg");
+}
+
+.dd-codepen {
+  --doodle-src: url("/doodles/codepen.svg");
+}
+
+.dd-coffee-cup-1 {
+  --doodle-src: url("/doodles/coffee-cup-1.svg");
+}
+
+.dd-coffee-cup-2 {
+  --doodle-src: url("/doodles/coffee-cup-2.svg");
+}
+
+.dd-coin {
+  --doodle-src: url("/doodles/coin.svg");
+}
+
+.dd-coin-2 {
+  --doodle-src: url("/doodles/coin-2.svg");
+}
+
+.dd-confused-emoji {
+  --doodle-src: url("/doodles/confused-emoji.svg");
+}
+
+.dd-conveyor-belt {
+  --doodle-src: url("/doodles/conveyor-belt.svg");
+}
+
+.dd-cookie {
+  --doodle-src: url("/doodles/cookie.svg");
+}
+
+.dd-cool-emoji {
+  --doodle-src: url("/doodles/cool-emoji.svg");
+}
+
+.dd-copy {
+  --doodle-src: url("/doodles/copy.svg");
+}
+
+.dd-crop {
+  --doodle-src: url("/doodles/crop.svg");
+}
+
+.dd-cross {
+  --doodle-src: url("/doodles/cross.svg");
+}
+
+.dd-crown {
+  --doodle-src: url("/doodles/crown.svg");
+}
+
+.dd-crying-emoji {
+  --doodle-src: url("/doodles/crying-emoji.svg");
+}
+
+.dd-cut {
+  --doodle-src: url("/doodles/cut.svg");
+}
+
+.dd-cutlery {
+  --doodle-src: url("/doodles/cutlery.svg");
+}
+
+.dd-dashboard {
+  --doodle-src: url("/doodles/dashboard.svg");
+}
+
+.dd-dashboard-2 {
+  --doodle-src: url("/doodles/dashboard-2.svg");
+}
+
+.dd-dashboard-3 {
+  --doodle-src: url("/doodles/dashboard-3.svg");
+}
+
+.dd-dashboard-4 {
+  --doodle-src: url("/doodles/dashboard-4.svg");
+}
+
+.dd-delete {
+  --doodle-src: url("/doodles/delete.svg");
+}
+
+.dd-diamond {
+  --doodle-src: url("/doodles/diamond.svg");
+}
+
+.dd-dish {
+  --doodle-src: url("/doodles/dish.svg");
+}
+
+.dd-doc {
+  --doodle-src: url("/doodles/doc.svg");
+}
+
+.dd-doc-add {
+  --doodle-src: url("/doodles/doc-add.svg");
+}
+
+.dd-doc-remove {
+  --doodle-src: url("/doodles/doc-remove.svg");
+}
+
+.dd-dollar {
+  --doodle-src: url("/doodles/dollar.svg");
+}
+
+.dd-dollar-2 {
+  --doodle-src: url("/doodles/dollar-2.svg");
+}
+
+.dd-double-tap {
+  --doodle-src: url("/doodles/double-tap.svg");
+}
+
+.dd-download {
+  --doodle-src: url("/doodles/download.svg");
+}
+
+.dd-drawer {
+  --doodle-src: url("/doodles/drawer.svg");
+}
+
+.dd-dribbble {
+  --doodle-src: url("/doodles/dribbble.svg");
+}
+
+.dd-drink {
+  --doodle-src: url("/doodles/drink.svg");
+}
+
+.dd-dropbox {
+  --doodle-src: url("/doodles/dropbox.svg");
+}
+
+.dd-dropper {
+  --doodle-src: url("/doodles/dropper.svg");
+}
+
+.dd-egg {
+  --doodle-src: url("/doodles/egg.svg");
+}
+
+.dd-eject {
+  --doodle-src: url("/doodles/eject.svg");
+}
+
+.dd-eraser {
+  --doodle-src: url("/doodles/eraser.svg");
+}
+
+.dd-euro {
+  --doodle-src: url("/doodles/euro.svg");
+}
+
+.dd-facebook {
+  --doodle-src: url("/doodles/facebook.svg");
+}
+
+.dd-facebook-2 {
+  --doodle-src: url("/doodles/facebook-2.svg");
+}
+
+.dd-factory {
+  --doodle-src: url("/doodles/factory.svg");
+}
+
+.dd-fast-forward {
+  --doodle-src: url("/doodles/fast-forward.svg");
+}
+
+.dd-fast-rewind {
+  --doodle-src: url("/doodles/fast-rewind.svg");
+}
+
+.dd-fb-messenger {
+  --doodle-src: url("/doodles/fb-messenger.svg");
+}
+
+.dd-femaile {
+  --doodle-src: url("/doodles/femaile.svg");
+}
+
+.dd-file {
+  --doodle-src: url("/doodles/file.svg");
+}
+
+.dd-file-attachment {
+  --doodle-src: url("/doodles/file-attachment.svg");
+}
+
+.dd-file-audio {
+  --doodle-src: url("/doodles/file-audio.svg");
+}
+
+.dd-file-code {
+  --doodle-src: url("/doodles/file-code.svg");
+}
+
+.dd-file-contract {
+  --doodle-src: url("/doodles/file-contract.svg");
+}
+
+.dd-file-csv {
+  --doodle-src: url("/doodles/file-csv.svg");
+}
+
+.dd-file-figma {
+  --doodle-src: url("/doodles/file-figma.svg");
+}
+
+.dd-file-form {
+  --doodle-src: url("/doodles/file-form.svg");
+}
+
+.dd-file-image {
+  --doodle-src: url("/doodles/file-image.svg");
+}
+
+.dd-file-image-2 {
+  --doodle-src: url("/doodles/file-image-2.svg");
+}
+
+.dd-file-invoice {
+  --doodle-src: url("/doodles/file-invoice.svg");
+}
+
+.dd-file-jpg {
+  --doodle-src: url("/doodles/file-jpg.svg");
+}
+
+.dd-file-list {
+  --doodle-src: url("/doodles/file-list.svg");
+}
+
+.dd-file-mov {
+  --doodle-src: url("/doodles/file-mov.svg");
+}
+
+.dd-file-mp4 {
+  --doodle-src: url("/doodles/file-mp4.svg");
+}
+
+.dd-file-notes {
+  --doodle-src: url("/doodles/file-notes.svg");
+}
+
+.dd-file-pdf {
+  --doodle-src: url("/doodles/file-pdf.svg");
+}
+
+.dd-file-png {
+  --doodle-src: url("/doodles/file-png.svg");
+}
+
+.dd-file-spreadsheet {
+  --doodle-src: url("/doodles/file-spreadsheet.svg");
+}
+
+.dd-file-svg {
+  --doodle-src: url("/doodles/file-svg.svg");
+}
+
+.dd-file-text {
+  --doodle-src: url("/doodles/file-text.svg");
+}
+
+.dd-file-vector {
+  --doodle-src: url("/doodles/file-vector.svg");
+}
+
+.dd-file-zip {
+  --doodle-src: url("/doodles/file-zip.svg");
+}
+
+.dd-filter {
+  --doodle-src: url("/doodles/filter.svg");
+}
+
+.dd-fire {
+  --doodle-src: url("/doodles/fire.svg");
+}
+
+.dd-first-aid {
+  --doodle-src: url("/doodles/first-aid.svg");
+}
+
+.dd-firstaid-2 {
+  --doodle-src: url("/doodles/firstaid-2.svg");
+}
+
+.dd-flag {
+  --doodle-src: url("/doodles/flag.svg");
+}
+
+.dd-flag-2 {
+  --doodle-src: url("/doodles/flag-2.svg");
+}
+
+.dd-flashlight {
+  --doodle-src: url("/doodles/flashlight.svg");
+}
+
+.dd-flask {
+  --doodle-src: url("/doodles/flask.svg");
+}
+
+.dd-flask-round {
+  --doodle-src: url("/doodles/flask-round.svg");
+}
+
+.dd-flip {
+  --doodle-src: url("/doodles/flip.svg");
+}
+
+.dd-floppy {
+  --doodle-src: url("/doodles/floppy.svg");
+}
+
+.dd-folded-hands {
+  --doodle-src: url("/doodles/folded-hands.svg");
+}
+
+.dd-folder {
+  --doodle-src: url("/doodles/folder.svg");
+}
+
+.dd-folder-add {
+  --doodle-src: url("/doodles/folder-add.svg");
+}
+
+.dd-folder-delete {
+  --doodle-src: url("/doodles/folder-delete.svg");
+}
+
+.dd-folder-empty {
+  --doodle-src: url("/doodles/folder-empty.svg");
+}
+
+.dd-folder-remove {
+  --doodle-src: url("/doodles/folder-remove.svg");
+}
+
+.dd-fork {
+  --doodle-src: url("/doodles/fork.svg");
+}
+
+.dd-forward {
+  --doodle-src: url("/doodles/forward.svg");
+}
+
+.dd-frame {
+  --doodle-src: url("/doodles/frame.svg");
+}
+
+.dd-franc {
+  --doodle-src: url("/doodles/franc.svg");
+}
+
+.dd-free-drag {
+  --doodle-src: url("/doodles/free-drag.svg");
+}
+
+.dd-gay {
+  --doodle-src: url("/doodles/gay.svg");
+}
+
+.dd-genderless {
+  --doodle-src: url("/doodles/genderless.svg");
+}
+
+.dd-gift {
+  --doodle-src: url("/doodles/gift.svg");
+}
+
+.dd-globe {
+  --doodle-src: url("/doodles/globe.svg");
+}
+
+.dd-google {
+  --doodle-src: url("/doodles/google.svg");
+}
+
+.dd-grid {
+  --doodle-src: url("/doodles/grid.svg");
+}
+
+.dd-grid-2 {
+  --doodle-src: url("/doodles/grid-2.svg");
+}
+
+.dd-grinning-squinting-emoji {
+  --doodle-src: url("/doodles/grinning-squinting-emoji.svg");
+}
+
+.dd-guitar {
+  --doodle-src: url("/doodles/guitar.svg");
+}
+
+.dd-hand {
+  --doodle-src: url("/doodles/hand.svg");
+}
+
+.dd-hand-truck {
+  --doodle-src: url("/doodles/hand-truck.svg");
+}
+
+.dd-happy-emoji {
+  --doodle-src: url("/doodles/happy-emoji.svg");
+}
+
+.dd-headphone {
+  --doodle-src: url("/doodles/headphone.svg");
+}
+
+.dd-heart {
+  --doodle-src: url("/doodles/heart.svg");
+}
+
+.dd-heart-beat {
+  --doodle-src: url("/doodles/heart-beat.svg");
+}
+
+.dd-heart-eyes-emoji {
+  --doodle-src: url("/doodles/heart-eyes-emoji.svg");
+}
+
+.dd-hetro {
+  --doodle-src: url("/doodles/hetro.svg");
+}
+
+.dd-hide {
+  --doodle-src: url("/doodles/hide.svg");
+}
+
+.dd-home {
+  --doodle-src: url("/doodles/home.svg");
+}
+
+.dd-home-1 {
+  --doodle-src: url("/doodles/home-1.svg");
+}
+
+.dd-horizontal-scroll {
+  --doodle-src: url("/doodles/horizontal-scroll.svg");
+}
+
+.dd-hot-air-balloon {
+  --doodle-src: url("/doodles/hot-air-balloon.svg");
+}
+
+.dd-ice-cream {
+  --doodle-src: url("/doodles/ice-cream.svg");
+}
+
+.dd-icon {
+  --doodle-src: url("/doodles/icon.svg");
+}
+
+.dd-info {
+  --doodle-src: url("/doodles/info.svg");
+}
+
+.dd-injection {
+  --doodle-src: url("/doodles/injection.svg");
+}
+
+.dd-instagram {
+  --doodle-src: url("/doodles/instagram.svg");
+}
+
+.dd-intersex {
+  --doodle-src: url("/doodles/intersex.svg");
+}
+
+.dd-key {
+  --doodle-src: url("/doodles/key.svg");
+}
+
+.dd-laugh-emoji {
+  --doodle-src: url("/doodles/laugh-emoji.svg");
+}
+
+.dd-layer {
+  --doodle-src: url("/doodles/layer.svg");
+}
+
+.dd-left-align {
+  --doodle-src: url("/doodles/left-align.svg");
+}
+
+.dd-left-align-2 {
+  --doodle-src: url("/doodles/left-align-2.svg");
+}
+
+.dd-lesbian {
+  --doodle-src: url("/doodles/lesbian.svg");
+}
+
+.dd-link {
+  --doodle-src: url("/doodles/link.svg");
+}
+
+.dd-linkedin {
+  --doodle-src: url("/doodles/linkedin.svg");
+}
+
+.dd-list {
+  --doodle-src: url("/doodles/list.svg");
+}
+
+.dd-location {
+  --doodle-src: url("/doodles/location.svg");
+}
+
+.dd-location-pin {
+  --doodle-src: url("/doodles/location-pin.svg");
+}
+
+.dd-lock {
+  --doodle-src: url("/doodles/lock.svg");
+}
+
+.dd-login {
+  --doodle-src: url("/doodles/login.svg");
+}
+
+.dd-logout {
+  --doodle-src: url("/doodles/logout.svg");
+}
+
+.dd-lungs {
+  --doodle-src: url("/doodles/lungs.svg");
+}
+
+.dd-magic-wand {
+  --doodle-src: url("/doodles/magic-wand.svg");
+}
+
+.dd-mail {
+  --doodle-src: url("/doodles/mail.svg");
+}
+
+.dd-mail-gift {
+  --doodle-src: url("/doodles/mail-gift.svg");
+}
+
+.dd-mail-open {
+  --doodle-src: url("/doodles/mail-open.svg");
+}
+
+.dd-mail-surprise {
+  --doodle-src: url("/doodles/mail-surprise.svg");
+}
+
+.dd-male {
+  --doodle-src: url("/doodles/male.svg");
+}
+
+.dd-map {
+  --doodle-src: url("/doodles/map.svg");
+}
+
+.dd-maximize {
+  --doodle-src: url("/doodles/maximize.svg");
+}
+
+.dd-medical-logo {
+  --doodle-src: url("/doodles/medical-logo.svg");
+}
+
+.dd-megaphone {
+  --doodle-src: url("/doodles/megaphone.svg");
+}
+
+.dd-menu {
+  --doodle-src: url("/doodles/menu.svg");
+}
+
+.dd-menu-2 {
+  --doodle-src: url("/doodles/menu-2.svg");
+}
+
+.dd-message {
+  --doodle-src: url("/doodles/message.svg");
+}
+
+.dd-message-2 {
+  --doodle-src: url("/doodles/message-2.svg");
+}
+
+.dd-mic {
+  --doodle-src: url("/doodles/mic.svg");
+}
+
+.dd-mic-2 {
+  --doodle-src: url("/doodles/mic-2.svg");
+}
+
+.dd-microscope {
+  --doodle-src: url("/doodles/microscope.svg");
+}
+
+.dd-minimize {
+  --doodle-src: url("/doodles/minimize.svg");
+}
+
+.dd-money-plant {
+  --doodle-src: url("/doodles/money-plant.svg");
+}
+
+.dd-move {
+  --doodle-src: url("/doodles/move.svg");
+}
+
+.dd-movie-clapper {
+  --doodle-src: url("/doodles/movie-clapper.svg");
+}
+
+.dd-multi-touch {
+  --doodle-src: url("/doodles/multi-touch.svg");
+}
+
+.dd-music {
+  --doodle-src: url("/doodles/music.svg");
+}
+
+.dd-music-2 {
+  --doodle-src: url("/doodles/music-2.svg");
+}
+
+.dd-music-3 {
+  --doodle-src: url("/doodles/music-3.svg");
+}
+
+.dd-mute {
+  --doodle-src: url("/doodles/mute.svg");
+}
+
+.dd-navigation {
+  --doodle-src: url("/doodles/navigation.svg");
+}
+
+.dd-navigation-2 {
+  --doodle-src: url("/doodles/navigation-2.svg");
+}
+
+.dd-night {
+  --doodle-src: url("/doodles/night.svg");
+}
+
+.dd-non-binary-transgender {
+  --doodle-src: url("/doodles/non-binary-transgender.svg");
+}
+
+.dd-note {
+  --doodle-src: url("/doodles/note.svg");
+}
+
+.dd-offer {
+  --doodle-src: url("/doodles/offer.svg");
+}
+
+.dd-ok {
+  --doodle-src: url("/doodles/ok.svg");
+}
+
+.dd-other-gender {
+  --doodle-src: url("/doodles/other-gender.svg");
+}
+
+.dd-page-move {
+  --doodle-src: url("/doodles/page-move.svg");
+}
+
+.dd-paint-brush {
+  --doodle-src: url("/doodles/paint-brush.svg");
+}
+
+.dd-paint-brush-2 {
+  --doodle-src: url("/doodles/paint-brush-2.svg");
+}
+
+.dd-paint-bucket {
+  --doodle-src: url("/doodles/paint-bucket.svg");
+}
+
+.dd-paint-bucket-2 {
+  --doodle-src: url("/doodles/paint-bucket-2.svg");
+}
+
+.dd-paint-roller {
+  --doodle-src: url("/doodles/paint-roller.svg");
+}
+
+.dd-paper-clip {
+  --doodle-src: url("/doodles/paper-clip.svg");
+}
+
+.dd-paper-clip-2 {
+  --doodle-src: url("/doodles/paper-clip-2.svg");
+}
+
+.dd-paste {
+  --doodle-src: url("/doodles/paste.svg");
+}
+
+.dd-pause {
+  --doodle-src: url("/doodles/pause.svg");
+}
+
+.dd-paypal {
+  --doodle-src: url("/doodles/paypal.svg");
+}
+
+.dd-pen {
+  --doodle-src: url("/doodles/pen.svg");
+}
+
+.dd-pen-tool {
+  --doodle-src: url("/doodles/pen-tool.svg");
+}
+
+.dd-pencil {
+  --doodle-src: url("/doodles/pencil.svg");
+}
+
+.dd-pencil-2 {
+  --doodle-src: url("/doodles/pencil-2.svg");
+}
+
+.dd-pencil-3 {
+  --doodle-src: url("/doodles/pencil-3.svg");
+}
+
+.dd-pencil-ruler {
+  --doodle-src: url("/doodles/pencil-ruler.svg");
+}
+
+.dd-phone {
+  --doodle-src: url("/doodles/phone.svg");
+}
+
+.dd-phone-setting {
+  --doodle-src: url("/doodles/phone-setting.svg");
+}
+
+.dd-photo {
+  --doodle-src: url("/doodles/photo.svg");
+}
+
+.dd-pie {
+  --doodle-src: url("/doodles/pie.svg");
+}
+
+.dd-piggy-bank {
+  --doodle-src: url("/doodles/piggy-bank.svg");
+}
+
+.dd-pills {
+  --doodle-src: url("/doodles/pills.svg");
+}
+
+.dd-pin {
+  --doodle-src: url("/doodles/pin.svg");
+}
+
+.dd-pinterest {
+  --doodle-src: url("/doodles/pinterest.svg");
+}
+
+.dd-pizza {
+  --doodle-src: url("/doodles/pizza.svg");
+}
+
+.dd-pizza-2 {
+  --doodle-src: url("/doodles/pizza-2.svg");
+}
+
+.dd-plane {
+  --doodle-src: url("/doodles/plane.svg");
+}
+
+.dd-play {
+  --doodle-src: url("/doodles/play.svg");
+}
+
+.dd-png {
+  --doodle-src: url("/doodles/png.svg");
+}
+
+.dd-point-down {
+  --doodle-src: url("/doodles/point-down.svg");
+}
+
+.dd-point-left {
+  --doodle-src: url("/doodles/point-left.svg");
+}
+
+.dd-point-right {
+  --doodle-src: url("/doodles/point-right.svg");
+}
+
+.dd-point-up {
+  --doodle-src: url("/doodles/point-up.svg");
+}
+
+.dd-popsicle {
+  --doodle-src: url("/doodles/popsicle.svg");
+}
+
+.dd-pound {
+  --doodle-src: url("/doodles/pound.svg");
+}
+
+.dd-product-hunt {
+  --doodle-src: url("/doodles/product-hunt.svg");
+}
+
+.dd-puzzle {
+  --doodle-src: url("/doodles/puzzle.svg");
+}
+
+.dd-puzzle-2 {
+  --doodle-src: url("/doodles/puzzle-2.svg");
+}
+
+.dd-qr {
+  --doodle-src: url("/doodles/qr.svg");
+}
+
+.dd-question {
+  --doodle-src: url("/doodles/question.svg");
+}
+
+.dd-question-2 {
+  --doodle-src: url("/doodles/question-2.svg");
+}
+
+.dd-rain-heavy {
+  --doodle-src: url("/doodles/rain-heavy.svg");
+}
+
+.dd-rain-light {
+  --doodle-src: url("/doodles/rain-light.svg");
+}
+
+.dd-record {
+  --doodle-src: url("/doodles/record.svg");
+}
+
+.dd-rectangle {
+  --doodle-src: url("/doodles/rectangle.svg");
+}
+
+.dd-right-align {
+  --doodle-src: url("/doodles/right-align.svg");
+}
+
+.dd-right-align-2 {
+  --doodle-src: url("/doodles/right-align-2.svg");
+}
+
+.dd-rocket {
+  --doodle-src: url("/doodles/rocket.svg");
+}
+
+.dd-rotate {
+  --doodle-src: url("/doodles/rotate.svg");
+}
+
+.dd-rss {
+  --doodle-src: url("/doodles/rss.svg");
+}
+
+.dd-ruble {
+  --doodle-src: url("/doodles/ruble.svg");
+}
+
+.dd-ruler {
+  --doodle-src: url("/doodles/ruler.svg");
+}
+
+.dd-rupee {
+  --doodle-src: url("/doodles/rupee.svg");
+}
+
+.dd-sad-emoji {
+  --doodle-src: url("/doodles/sad-emoji.svg");
+}
+
+.dd-safe {
+  --doodle-src: url("/doodles/safe.svg");
+}
+
+.dd-sale {
+  --doodle-src: url("/doodles/sale.svg");
+}
+
+.dd-satellite {
+  --doodle-src: url("/doodles/satellite.svg");
+}
+
+.dd-saving {
+  --doodle-src: url("/doodles/saving.svg");
+}
+
+.dd-scan {
+  --doodle-src: url("/doodles/scan.svg");
+}
+
+.dd-scan-2 {
+  --doodle-src: url("/doodles/scan-2.svg");
+}
+
+.dd-scan-fingerprint {
+  --doodle-src: url("/doodles/scan-fingerprint.svg");
+}
+
+.dd-screen-rotate {
+  --doodle-src: url("/doodles/screen-rotate.svg");
+}
+
+.dd-scroll-down {
+  --doodle-src: url("/doodles/scroll-down.svg");
+}
+
+.dd-scroll-left {
+  --doodle-src: url("/doodles/scroll-left.svg");
+}
+
+.dd-scroll-left-1 {
+  --doodle-src: url("/doodles/scroll-left-1.svg");
+}
+
+.dd-scroll-up {
+  --doodle-src: url("/doodles/scroll-up.svg");
+}
+
+.dd-search {
+  --doodle-src: url("/doodles/search.svg");
+}
+
+.dd-send {
+  --doodle-src: url("/doodles/send.svg");
+}
+
+.dd-send-2 {
+  --doodle-src: url("/doodles/send-2.svg");
+}
+
+.dd-send-3 {
+  --doodle-src: url("/doodles/send-3.svg");
+}
+
+.dd-server {
+  --doodle-src: url("/doodles/server.svg");
+}
+
+.dd-server-2 {
+  --doodle-src: url("/doodles/server-2.svg");
+}
+
+.dd-setting {
+  --doodle-src: url("/doodles/setting.svg");
+}
+
+.dd-setting-2 {
+  --doodle-src: url("/doodles/setting-2.svg");
+}
+
+.dd-setting-3 {
+  --doodle-src: url("/doodles/setting-3.svg");
+}
+
+.dd-shape {
+  --doodle-src: url("/doodles/shape.svg");
+}
+
+.dd-shield {
+  --doodle-src: url("/doodles/shield.svg");
+}
+
+.dd-shield-2 {
+  --doodle-src: url("/doodles/shield-2.svg");
+}
+
+.dd-ship {
+  --doodle-src: url("/doodles/ship.svg");
+}
+
+.dd-shocked-emoji {
+  --doodle-src: url("/doodles/shocked-emoji.svg");
+}
+
+.dd-shop {
+  --doodle-src: url("/doodles/shop.svg");
+}
+
+.dd-shopping-cart {
+  --doodle-src: url("/doodles/shopping-cart.svg");
+}
+
+.dd-shopping-cart-2 {
+  --doodle-src: url("/doodles/shopping-cart-2.svg");
+}
+
+.dd-shopping-cart-3 {
+  --doodle-src: url("/doodles/shopping-cart-3.svg");
+}
+
+.dd-shuffle {
+  --doodle-src: url("/doodles/shuffle.svg");
+}
+
+.dd-signal {
+  --doodle-src: url("/doodles/signal.svg");
+}
+
+.dd-skype {
+  --doodle-src: url("/doodles/skype.svg");
+}
+
+.dd-smiling-emoji {
+  --doodle-src: url("/doodles/smiling-emoji.svg");
+}
+
+.dd-smiling-with-eyes-emoji {
+  --doodle-src: url("/doodles/smiling-with-eyes-emoji.svg");
+}
+
+.dd-snapchat {
+  --doodle-src: url("/doodles/snapchat.svg");
+}
+
+.dd-snow {
+  --doodle-src: url("/doodles/snow.svg");
+}
+
+.dd-snowflake {
+  --doodle-src: url("/doodles/snowflake.svg");
+}
+
+.dd-snowman {
+  --doodle-src: url("/doodles/snowman.svg");
+}
+
+.dd-sofa {
+  --doodle-src: url("/doodles/sofa.svg");
+}
+
+.dd-speaker {
+  --doodle-src: url("/doodles/speaker.svg");
+}
+
+.dd-spoon {
+  --doodle-src: url("/doodles/spoon.svg");
+}
+
+.dd-spotify {
+  --doodle-src: url("/doodles/spotify.svg");
+}
+
+.dd-square {
+  --doodle-src: url("/doodles/square.svg");
+}
+
+.dd-star {
+  --doodle-src: url("/doodles/star.svg");
+}
+
+.dd-stethoscope {
+  --doodle-src: url("/doodles/stethoscope.svg");
+}
+
+.dd-stopwatch {
+  --doodle-src: url("/doodles/stopwatch.svg");
+}
+
+.dd-suitcase {
+  --doodle-src: url("/doodles/suitcase.svg");
+}
+
+.dd-sun {
+  --doodle-src: url("/doodles/sun.svg");
+}
+
+.dd-sun-2 {
+  --doodle-src: url("/doodles/sun-2.svg");
+}
+
+.dd-sun-3 {
+  --doodle-src: url("/doodles/sun-3.svg");
+}
+
+.dd-sun-4 {
+  --doodle-src: url("/doodles/sun-4.svg");
+}
+
+.dd-sunny {
+  --doodle-src: url("/doodles/sunny.svg");
+}
+
+.dd-surprised-emoji {
+  --doodle-src: url("/doodles/surprised-emoji.svg");
+}
+
+.dd-swipe-left {
+  --doodle-src: url("/doodles/swipe-left.svg");
+}
+
+.dd-swipe-right {
+  --doodle-src: url("/doodles/swipe-right.svg");
+}
+
+.dd-switch {
+  --doodle-src: url("/doodles/switch.svg");
+}
+
+.dd-switch-1 {
+  --doodle-src: url("/doodles/switch-1.svg");
+}
+
+.dd-sync {
+  --doodle-src: url("/doodles/sync.svg");
+}
+
+.dd-tablet {
+  --doodle-src: url("/doodles/tablet.svg");
+}
+
+.dd-tablet-2 {
+  --doodle-src: url("/doodles/tablet-2.svg");
+}
+
+.dd-tag {
+  --doodle-src: url("/doodles/tag.svg");
+}
+
+.dd-tag-2 {
+  --doodle-src: url("/doodles/tag-2.svg");
+}
+
+.dd-tap {
+  --doodle-src: url("/doodles/tap.svg");
+}
+
+.dd-tap-1 {
+  --doodle-src: url("/doodles/tap-1.svg");
+}
+
+.dd-target {
+  --doodle-src: url("/doodles/target.svg");
+}
+
+.dd-target-2 {
+  --doodle-src: url("/doodles/target-2.svg");
+}
+
+.dd-test-tube {
+  --doodle-src: url("/doodles/test-tube.svg");
+}
+
+.dd-thumbs-down {
+  --doodle-src: url("/doodles/thumbs-down.svg");
+}
+
+.dd-thumbs-up {
+  --doodle-src: url("/doodles/thumbs-up.svg");
+}
+
+.dd-thumbs-up-2 {
+  --doodle-src: url("/doodles/thumbs-up-2.svg");
+}
+
+.dd-thunderstorm {
+  --doodle-src: url("/doodles/thunderstorm.svg");
+}
+
+.dd-tick {
+  --doodle-src: url("/doodles/tick.svg");
+}
+
+.dd-tick-2 {
+  --doodle-src: url("/doodles/tick-2.svg");
+}
+
+.dd-tik-tok {
+  --doodle-src: url("/doodles/tik-tok.svg");
+}
+
+.dd-tooth {
+  --doodle-src: url("/doodles/tooth.svg");
+}
+
+.dd-tornado {
+  --doodle-src: url("/doodles/tornado.svg");
+}
+
+.dd-touch-hold {
+  --doodle-src: url("/doodles/touch-hold.svg");
+}
+
+.dd-transform {
+  --doodle-src: url("/doodles/transform.svg");
+}
+
+.dd-transgender {
+  --doodle-src: url("/doodles/transgender.svg");
+}
+
+.dd-transgender-2 {
+  --doodle-src: url("/doodles/transgender-2.svg");
+}
+
+.dd-tree {
+  --doodle-src: url("/doodles/tree.svg");
+}
+
+.dd-tree-2 {
+  --doodle-src: url("/doodles/tree-2.svg");
+}
+
+.dd-trend-down {
+  --doodle-src: url("/doodles/trend-down.svg");
+}
+
+.dd-trend-down-square {
+  --doodle-src: url("/doodles/trend-down-square.svg");
+}
+
+.dd-trend-up {
+  --doodle-src: url("/doodles/trend-up.svg");
+}
+
+.dd-trend-up-square {
+  --doodle-src: url("/doodles/trend-up-square.svg");
+}
+
+.dd-trophy {
+  --doodle-src: url("/doodles/trophy.svg");
+}
+
+.dd-trophy-2 {
+  --doodle-src: url("/doodles/trophy-2.svg");
+}
+
+.dd-truck {
+  --doodle-src: url("/doodles/truck.svg");
+}
+
+.dd-tumblr {
+  --doodle-src: url("/doodles/tumblr.svg");
+}
+
+.dd-tv {
+  --doodle-src: url("/doodles/tv.svg");
+}
+
+.dd-twitch {
+  --doodle-src: url("/doodles/twitch.svg");
+}
+
+.dd-twitter {
+  --doodle-src: url("/doodles/twitter.svg");
+}
+
+.dd-uber {
+  --doodle-src: url("/doodles/uber.svg");
+}
+
+.dd-unbox {
+  --doodle-src: url("/doodles/unbox.svg");
+}
+
+.dd-unhide {
+  --doodle-src: url("/doodles/unhide.svg");
+}
+
+.dd-unlink {
+  --doodle-src: url("/doodles/unlink.svg");
+}
+
+.dd-upload {
+  --doodle-src: url("/doodles/upload.svg");
+}
+
+.dd-user {
+  --doodle-src: url("/doodles/user.svg");
+}
+
+.dd-user-add {
+  --doodle-src: url("/doodles/user-add.svg");
+}
+
+.dd-user-caution {
+  --doodle-src: url("/doodles/user-caution.svg");
+}
+
+.dd-user-delete {
+  --doodle-src: url("/doodles/user-delete.svg");
+}
+
+.dd-user-female {
+  --doodle-src: url("/doodles/user-female.svg");
+}
+
+.dd-user-male {
+  --doodle-src: url("/doodles/user-male.svg");
+}
+
+.dd-user-remove {
+  --doodle-src: url("/doodles/user-remove.svg");
+}
+
+.dd-v {
+  --doodle-src: url("/doodles/v.svg");
+}
+
+.dd-vector {
+  --doodle-src: url("/doodles/vector.svg");
+}
+
+.dd-vibrate {
+  --doodle-src: url("/doodles/vibrate.svg");
+}
+
+.dd-video-camera {
+  --doodle-src: url("/doodles/video-camera.svg");
+}
+
+.dd-volume-down {
+  --doodle-src: url("/doodles/volume-down.svg");
+}
+
+.dd-volume-up {
+  --doodle-src: url("/doodles/volume-up.svg");
+}
+
+.dd-wallet {
+  --doodle-src: url("/doodles/wallet.svg");
+}
+
+.dd-warehouse {
+  --doodle-src: url("/doodles/warehouse.svg");
+}
+
+.dd-water {
+  --doodle-src: url("/doodles/water.svg");
+}
+
+.dd-wave-left {
+  --doodle-src: url("/doodles/wave-left.svg");
+}
+
+.dd-wave-right {
+  --doodle-src: url("/doodles/wave-right.svg");
+}
+
+.dd-webflow {
+  --doodle-src: url("/doodles/webflow.svg");
+}
+
+.dd-whatsapp {
+  --doodle-src: url("/doodles/whatsapp.svg");
+}
+
+.dd-wheelchair {
+  --doodle-src: url("/doodles/wheelchair.svg");
+}
+
+.dd-wind {
+  --doodle-src: url("/doodles/wind.svg");
+}
+
+.dd-windows {
+  --doodle-src: url("/doodles/windows.svg");
+}
+
+.dd-wink-emoji {
+  --doodle-src: url("/doodles/wink-emoji.svg");
+}
+
+.dd-won {
+  --doodle-src: url("/doodles/won.svg");
+}
+
+.dd-worried-emoji {
+  --doodle-src: url("/doodles/worried-emoji.svg");
+}
+
+.dd-y-combinator {
+  --doodle-src: url("/doodles/y-combinator.svg");
+}
+
+.dd-yen {
+  --doodle-src: url("/doodles/yen.svg");
+}
+
+.dd-youtube {
+  --doodle-src: url("/doodles/youtube.svg");
+}
+
+.dd-zap {
+  --doodle-src: url("/doodles/zap.svg");
+}
+
+.dd-zoom-in {
+  --doodle-src: url("/doodles/zoom-in.svg");
+}
+
+.dd-zoom-in-2 {
+  --doodle-src: url("/doodles/zoom-in-2.svg");
+}
+
+.dd-zoom-out {
+  --doodle-src: url("/doodles/zoom-out.svg");
+}
+
+.dd-zoom-out-1 {
+  --doodle-src: url("/doodles/zoom-out-1.svg");
+}
+
+.dd-zoom-out-2 {
+  --doodle-src: url("/doodles/zoom-out-2.svg");
+}

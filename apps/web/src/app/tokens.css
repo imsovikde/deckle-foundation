@@ -1,0 +1,662 @@
+/* ------------------------------------------------------------------------- *
+ * GENERATED FILE — DO NOT EDIT.
+ *
+ * Written by @anneal/design (packages/design/src/emit/css.ts).
+ * Edit the token modules in packages/design/src, then run:
+ *
+ *     pnpm design:emit
+ *
+ * `pnpm verify` re-emits this file and fails on any difference, so a hand edit
+ * here is a build failure, not a silent divergence (CLAUDE.md rule 14).
+ * ------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------- */
+/* Theme custom properties                                          */
+/* ---------------------------------------------------------------- */
+
+:root {
+  --background: #f7f6f2;
+  --surface: #fff;
+  --surface-raised: #fbfaf7;
+  --border: #e8e4da;
+  --border-strong: #d9d4c7;
+  --foreground: #1a1a18;
+  --foreground-weak: #6b6863;
+  --foreground-faint: #9c978c;
+  --sunset-orange: #f07216;
+  --sunset-amber: #ffb26b;
+  --sunset-pink: #ff5e8a;
+  --sunset-blush: #f9c3d2;
+  --sunset-lilac: #d6c5db;
+  --shadow-tint: 0 0 0;
+  --ink-untinted: #8a8578;
+  --danger: #c0442e;
+  --mark-card-back: #A2571A;
+  --mark-card-mid: #B96A1F;
+  --mark-card-front: #CE7C26;
+  --book-fill-1: #fff;
+  --book-fill-2: #efe5cf;
+  --book-fill-3: #e7d9be;
+}
+
+.dark {
+  --background: #0b0b0c;
+  --surface: #141416;
+  --surface-raised: #1b1b1e;
+  --border: #26262b;
+  --border-strong: #34343b;
+  --foreground: #ededf0;
+  --foreground-weak: #a1a1aa;
+  --foreground-faint: #6b6b73;
+  --sunset-orange: #d4650f;
+  --sunset-amber: #e0975a;
+  --sunset-pink: #d94f76;
+  --sunset-blush: #c994a6;
+  --sunset-lilac: #a898b3;
+}
+
+/* ---------------------------------------------------------------- */
+/* Colour utilities (TRD FE-01 — no inline style attributes)        */
+/* ---------------------------------------------------------------- */
+
+.bg-token-background {
+  background-color: var(--background);
+}
+
+.text-token-background {
+  color: var(--background);
+}
+
+.border-token-background {
+  border-color: var(--background);
+}
+
+.fill-token-background {
+  fill: var(--background);
+}
+
+.stroke-token-background {
+  stroke: var(--background);
+}
+
+.bg-token-surface {
+  background-color: var(--surface);
+}
+
+.text-token-surface {
+  color: var(--surface);
+}
+
+.border-token-surface {
+  border-color: var(--surface);
+}
+
+.fill-token-surface {
+  fill: var(--surface);
+}
+
+.stroke-token-surface {
+  stroke: var(--surface);
+}
+
+.bg-token-surface-raised {
+  background-color: var(--surface-raised);
+}
+
+.text-token-surface-raised {
+  color: var(--surface-raised);
+}
+
+.border-token-surface-raised {
+  border-color: var(--surface-raised);
+}
+
+.fill-token-surface-raised {
+  fill: var(--surface-raised);
+}
+
+.stroke-token-surface-raised {
+  stroke: var(--surface-raised);
+}
+
+.bg-token-border {
+  background-color: var(--border);
+}
+
+.text-token-border {
+  color: var(--border);
+}
+
+.border-token-border {
+  border-color: var(--border);
+}
+
+.fill-token-border {
+  fill: var(--border);
+}
+
+.stroke-token-border {
+  stroke: var(--border);
+}
+
+.bg-token-border-strong {
+  background-color: var(--border-strong);
+}
+
+.text-token-border-strong {
+  color: var(--border-strong);
+}
+
+.border-token-border-strong {
+  border-color: var(--border-strong);
+}
+
+.fill-token-border-strong {
+  fill: var(--border-strong);
+}
+
+.stroke-token-border-strong {
+  stroke: var(--border-strong);
+}
+
+.bg-token-foreground {
+  background-color: var(--foreground);
+}
+
+.text-token-foreground {
+  color: var(--foreground);
+}
+
+.border-token-foreground {
+  border-color: var(--foreground);
+}
+
+.fill-token-foreground {
+  fill: var(--foreground);
+}
+
+.stroke-token-foreground {
+  stroke: var(--foreground);
+}
+
+.bg-token-foreground-weak {
+  background-color: var(--foreground-weak);
+}
+
+.text-token-foreground-weak {
+  color: var(--foreground-weak);
+}
+
+.border-token-foreground-weak {
+  border-color: var(--foreground-weak);
+}
+
+.fill-token-foreground-weak {
+  fill: var(--foreground-weak);
+}
+
+.stroke-token-foreground-weak {
+  stroke: var(--foreground-weak);
+}
+
+.bg-token-foreground-faint {
+  background-color: var(--foreground-faint);
+}
+
+.text-token-foreground-faint {
+  color: var(--foreground-faint);
+}
+
+.border-token-foreground-faint {
+  border-color: var(--foreground-faint);
+}
+
+.fill-token-foreground-faint {
+  fill: var(--foreground-faint);
+}
+
+.stroke-token-foreground-faint {
+  stroke: var(--foreground-faint);
+}
+
+.bg-token-sunset-orange {
+  background-color: var(--sunset-orange);
+}
+
+.text-token-sunset-orange {
+  color: var(--sunset-orange);
+}
+
+.border-token-sunset-orange {
+  border-color: var(--sunset-orange);
+}
+
+.fill-token-sunset-orange {
+  fill: var(--sunset-orange);
+}
+
+.stroke-token-sunset-orange {
+  stroke: var(--sunset-orange);
+}
+
+.bg-token-sunset-amber {
+  background-color: var(--sunset-amber);
+}
+
+.text-token-sunset-amber {
+  color: var(--sunset-amber);
+}
+
+.border-token-sunset-amber {
+  border-color: var(--sunset-amber);
+}
+
+.fill-token-sunset-amber {
+  fill: var(--sunset-amber);
+}
+
+.stroke-token-sunset-amber {
+  stroke: var(--sunset-amber);
+}
+
+.bg-token-sunset-pink {
+  background-color: var(--sunset-pink);
+}
+
+.text-token-sunset-pink {
+  color: var(--sunset-pink);
+}
+
+.border-token-sunset-pink {
+  border-color: var(--sunset-pink);
+}
+
+.fill-token-sunset-pink {
+  fill: var(--sunset-pink);
+}
+
+.stroke-token-sunset-pink {
+  stroke: var(--sunset-pink);
+}
+
+.bg-token-sunset-blush {
+  background-color: var(--sunset-blush);
+}
+
+.text-token-sunset-blush {
+  color: var(--sunset-blush);
+}
+
+.border-token-sunset-blush {
+  border-color: var(--sunset-blush);
+}
+
+.fill-token-sunset-blush {
+  fill: var(--sunset-blush);
+}
+
+.stroke-token-sunset-blush {
+  stroke: var(--sunset-blush);
+}
+
+.bg-token-sunset-lilac {
+  background-color: var(--sunset-lilac);
+}
+
+.text-token-sunset-lilac {
+  color: var(--sunset-lilac);
+}
+
+.border-token-sunset-lilac {
+  border-color: var(--sunset-lilac);
+}
+
+.fill-token-sunset-lilac {
+  fill: var(--sunset-lilac);
+}
+
+.stroke-token-sunset-lilac {
+  stroke: var(--sunset-lilac);
+}
+
+.bg-token-danger {
+  background-color: var(--danger);
+}
+
+.text-token-danger {
+  color: var(--danger);
+}
+
+.border-token-danger {
+  border-color: var(--danger);
+}
+
+.fill-token-danger {
+  fill: var(--danger);
+}
+
+.stroke-token-danger {
+  stroke: var(--danger);
+}
+
+.bg-token-ink-untinted {
+  background-color: var(--ink-untinted);
+}
+
+.text-token-ink-untinted {
+  color: var(--ink-untinted);
+}
+
+.border-token-ink-untinted {
+  border-color: var(--ink-untinted);
+}
+
+.fill-token-ink-untinted {
+  fill: var(--ink-untinted);
+}
+
+.stroke-token-ink-untinted {
+  stroke: var(--ink-untinted);
+}
+
+/* ---------------------------------------------------------------- */
+/* Card swatches                                                    */
+/* ---------------------------------------------------------------- */
+
+.swatch-burnt-orange {
+  --sw-bg: #E67728;
+  --sw-fg: #331803;
+  --sw-border: rgba(51, 24, 3, 0.28);
+}
+
+.swatch-cream {
+  --sw-bg: #B4996A;
+  --sw-fg: #2B2115;
+  --sw-border: rgba(43, 33, 21, 0.28);
+}
+
+.swatch-cobalt {
+  --sw-bg: #7887DC;
+  --sw-fg: #FDF6EC;
+  --sw-border: rgba(253, 246, 236, 0.28);
+}
+
+.swatch-leaf {
+  --sw-bg: #C7D9C1;
+  --sw-fg: #22301F;
+  --sw-border: rgba(34, 48, 31, 0.28);
+}
+
+.swatch-ink {
+  --sw-bg: #C9C9C1;
+  --sw-fg: #242420;
+  --sw-border: rgba(36, 36, 32, 0.28);
+}
+
+.swatch-brick {
+  --sw-bg: #D7241D;
+  --sw-fg: #FDF6EC;
+  --sw-border: rgba(253, 246, 236, 0.28);
+}
+
+.swatch-mustard {
+  --sw-bg: #EDE489;
+  --sw-fg: #2E2A12;
+  --sw-border: rgba(46, 42, 18, 0.28);
+}
+
+.swatch-rose {
+  --sw-bg: #E39BAA;
+  --sw-fg: #331219;
+  --sw-border: rgba(51, 18, 25, 0.28);
+}
+
+.swatch-teal {
+  --sw-bg: #9ECEBB;
+  --sw-fg: #13291F;
+  --sw-border: rgba(19, 41, 31, 0.28);
+}
+
+.swatch-plum {
+  --sw-bg: #BCA8DC;
+  --sw-fg: #241539;
+  --sw-border: rgba(36, 21, 57, 0.28);
+}
+
+.swatch-surface {
+  background-color: var(--sw-bg);
+  border-color: var(--sw-border);
+}
+
+.swatch-ink {
+  color: var(--sw-fg);
+}
+
+.swatch-border {
+  border-color: var(--sw-border);
+}
+
+.swatch-invert {
+  background-color: var(--sw-fg);
+  color: var(--sw-bg);
+}
+
+/* ---------------------------------------------------------------- */
+/* Structural utilities                                             */
+/* ---------------------------------------------------------------- */
+
+.texture-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.aspect-card-art {
+  aspect-ratio: 312 / 192;
+}
+
+.card-dimmed {
+  opacity: 0.35;
+}
+
+.card-buried {
+  opacity: 0;
+}
+
+.z-selected-card {
+  z-index: 80;
+}
+
+.z-scrim {
+  z-index: 70;
+}
+
+.z-nav-bar {
+  z-index: 90;
+}
+
+.z-tool-pill {
+  z-index: 92;
+}
+
+.z-top-chrome {
+  z-index: 50;
+}
+
+.z-overlay {
+  z-index: 120;
+}
+
+.rounded-card {
+  border-radius: 16px;
+}
+
+.transition-token-colors {
+  transition-property: color, background-color, border-color;
+  transition-duration: 200ms;
+}
+
+.transition-token-surface {
+  transition-property: background-color, border-color;
+  transition-duration: 500ms;
+}
+
+/* ---------------------------------------------------------------- */
+/* Icon sizes                                                       */
+/* ---------------------------------------------------------------- */
+
+.icon-10 {
+  width: 10px;
+  height: 10px;
+  font-size: 10px;
+}
+
+.icon-11 {
+  width: 11px;
+  height: 11px;
+  font-size: 11px;
+}
+
+.icon-12 {
+  width: 12px;
+  height: 12px;
+  font-size: 12px;
+}
+
+.icon-13 {
+  width: 13px;
+  height: 13px;
+  font-size: 13px;
+}
+
+.icon-14 {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+}
+
+.icon-15 {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.icon-16 {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.icon-17 {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.icon-18 {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.icon-19 {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+}
+
+.icon-20 {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.icon-21 {
+  width: 21px;
+  height: 21px;
+  font-size: 21px;
+}
+
+.icon-22 {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+.icon-24 {
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.icon-26 {
+  width: 26px;
+  height: 26px;
+  font-size: 26px;
+}
+
+.icon-27 {
+  width: 27px;
+  height: 27px;
+  font-size: 27px;
+}
+
+.icon-28 {
+  width: 28px;
+  height: 28px;
+  font-size: 28px;
+}
+
+.icon-30 {
+  width: 30px;
+  height: 30px;
+  font-size: 30px;
+}
+
+.icon-32 {
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+}
+
+.icon-34 {
+  width: 34px;
+  height: 34px;
+  font-size: 34px;
+}
+
+.icon-36 {
+  width: 36px;
+  height: 36px;
+  font-size: 36px;
+}
+
+.icon-40 {
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+}
+
+.icon-44 {
+  width: 44px;
+  height: 44px;
+  font-size: 44px;
+}
+
+.icon-48 {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+}
+
+.icon-56 {
+  width: 56px;
+  height: 56px;
+  font-size: 56px;
+}
+
+.icon-64 {
+  width: 64px;
+  height: 64px;
+  font-size: 64px;
+}

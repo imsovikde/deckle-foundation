@@ -1,0 +1,225 @@
+/**
+ * `emit-css` — generates the web token stylesheet from the token modules.
+ *
+ * PURE: it returns strings and touches nothing. `emit/write.mjs` does the I/O,
+ * which is what lets this package keep its zero-platform-import guarantee while
+ * still owning the generated artefact.
+ *
+ * What it emits, and why each part exists:
+ *
+ *   - The theme custom properties, light and dark. These are what `globals.css`
+ *     already declared; they move here so a colour lives in exactly one place.
+ *   - Colour UTILITY CLASSES. TRD FE-01 requires `style-src` with no
+ *     `unsafe-inline`, which blocks inline `style` attributes — including the
+ *     ones React emits for a `style` prop during SSR. Every colour that was
+ *     passed as a style prop becomes a class here.
+ *   - Icon size classes and the doodle mask classes, for the same reason. The
+ *     doodle primitive set `mask-image` inline; under a real CSP every icon in
+ *     the product rendered 0 x 0.
+ *
+ * Component CSS — `.stamp-edge`, `.beam-sunset`, `.sunset-aura`, the keyframes —
+ * deliberately stays in `globals.css`. It is not a token and does not belong in
+ * a token package (P1, A1).
+ */
+
+import {
+  bookColors,
+  darkColors,
+  lightColors,
+  markColors,
+  paletteSwatches,
+  staticColors,
+  swatchBorderAlpha,
+  type ThemedColorToken,
+} from "../color.js";
+import { cssDurations } from "../motion.js";
+import { iconSizes, radii, zIndex } from "../layout.js";
+
+const BANNER = `/* ------------------------------------------------------------------------- *
+ * GENERATED FILE — DO NOT EDIT.
+ *
+ * Written by @anneal/design (packages/design/src/emit/css.ts).
+ * Edit the token modules in packages/design/src, then run:
+ *
+ *     pnpm design:emit
+ *
+ * \`pnpm verify\` re-emits this file and fails on any difference, so a hand edit
+ * here is a build failure, not a silent divergence (CLAUDE.md rule 14).
+ * ------------------------------------------------------------------------- */`;
+
+/** `#rrggbb` -> `r, g, b`. Accepts the 3- and 6-digit forms the tokens use. */
+const channels = (hex: string): [number, number, number] => {
+  const h = hex.replace("#", "");
+  const full =
+    h.length === 3
+      ? h
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : h;
+  return [
+    parseInt(full.slice(0, 2), 16),
+    parseInt(full.slice(2, 4), 16),
+    parseInt(full.slice(4, 6), 16),
+  ];
+};
+
+/**
+ * Must match `alpha()` in the card palette exactly — the swatch border is the
+ * swatch foreground at 28%, and the two must not drift.
+ */
+const rgba = (hex: string, a: number): string => {
+  const [r, g, b] = channels(hex);
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+};
+
+const block = (selector: string, decls: string[]): string =>
+  `${selector} {\n${decls.map((d) => `  ${d}`).join("\n")}\n}`;
+
+const themeVars = (colors: Record<string, string>): string[] =>
+  Object.entries(colors).map(([name, value]) => `--${name}: ${value};`);
+
+/**
+ * The tokens that get colour utility classes. Only themed tokens plus the two
+ * static ones that components actually reach for.
+ */
+const UTILITY_TOKENS: readonly string[] = [
+  ...(Object.keys(lightColors) as ThemedColorToken[]),
+  "danger",
+  "ink-untinted",
+];
+
+const colorUtilities = (): string =>
+  UTILITY_TOKENS.flatMap((token) => [
+    block(`.bg-token-${token}`, [`background-color: var(--${token});`]),
+    block(`.text-token-${token}`, [`color: var(--${token});`]),
+    block(`.border-token-${token}`, [`border-color: var(--${token});`]),
+    block(`.fill-token-${token}`, [`fill: var(--${token});`]),
+    block(`.stroke-token-${token}`, [`stroke: var(--${token});`]),
+  ]).join("\n\n");
+
+/**
+ * Card swatches. Each swatch publishes three custom properties; the consumer
+ * classes below read them. This is what replaces the per-card inline
+ * `backgroundColor` / `color` / `borderColor` style props on the canvas.
+ */
+const swatchClasses = (): string => {
+  const defs = paletteSwatches.map((s) =>
+    block(`.swatch-${s.slug}`, [
+      `--sw-bg: ${s.bg};`,
+      `--sw-fg: ${s.fg};`,
+      `--sw-border: ${rgba(s.fg, swatchBorderAlpha)};`,
+    ]),
+  );
+  const consumers = [
+    block(".swatch-surface", [
+      "background-color: var(--sw-bg);",
+      "border-color: var(--sw-border);",
+    ]),
+    block(".swatch-ink", ["color: var(--sw-fg);"]),
+    block(".swatch-border", ["border-color: var(--sw-border);"]),
+    block(".swatch-invert", ["background-color: var(--sw-fg);", "color: var(--sw-bg);"]),
+  ];
+  return [...defs, ...consumers].join("\n\n");
+};
+
+const iconSizeClasses = (): string =>
+  iconSizes
+    .map((size) =>
+      block(`.icon-${size}`, [`width: ${size}px;`, `height: ${size}px;`, `font-size: ${size}px;`]),
+    )
+    .join("\n\n");
+
+const DOODLE_BASE = block(".doodle", [
+  "display: inline-block;",
+  "flex-shrink: 0;",
+  "vertical-align: middle;",
+  "background-color: currentColor;",
+  "-webkit-mask-image: var(--doodle-src);",
+  "mask-image: var(--doodle-src);",
+  "-webkit-mask-repeat: no-repeat;",
+  "mask-repeat: no-repeat;",
+  "-webkit-mask-size: contain;",
+  "mask-size: contain;",
+  "-webkit-mask-position: center;",
+  "mask-position: center;",
+]);
+
+/**
+ * One class per doodle asset. The slug list is passed in by the writer, which
+ * reads the actual asset directory — so the stylesheet cannot claim a doodle
+ * that is not on disk, and cannot miss one that is.
+ */
+const doodleClasses = (slugs: readonly string[]): string =>
+  [
+    DOODLE_BASE,
+    ...[...slugs]
+      .slice()
+      .sort()
+      .map((slug) => block(`.dd-${slug}`, [`--doodle-src: url("/doodles/${slug}.svg");`])),
+  ].join("\n\n");
+
+/**
+ * Generated replacements for the remaining non-colour style props that carried
+ * a token value. Each one existed as an inline style before this package.
+ */
+const structuralUtilities = (): string =>
+  [
+    block(".texture-canvas", ["display: block;", "width: 100%;", "height: 100%;"]),
+    // The art panel on a card face — a fixed ratio, not a measured one.
+    block(".aspect-card-art", ["aspect-ratio: 312 / 192;"]),
+    // Canvas card depth states. Finite set, so classes rather than a style prop.
+    block(".card-dimmed", ["opacity: 0.35;"]),
+    block(".card-buried", ["opacity: 0;"]),
+    block(".z-selected-card", [`z-index: ${zIndex.selectedCard};`]),
+    block(".z-scrim", [`z-index: ${zIndex.scrim};`]),
+    block(".z-nav-bar", [`z-index: ${zIndex.navBar};`]),
+    block(".z-tool-pill", [`z-index: ${zIndex.toolPill};`]),
+    block(".z-top-chrome", [`z-index: ${zIndex.topChrome};`]),
+    block(".z-overlay", [`z-index: ${zIndex.overlay};`]),
+    block(".rounded-card", [`border-radius: ${radii.xl}px;`]),
+    block(".transition-token-colors", [
+      "transition-property: color, background-color, border-color;",
+      `transition-duration: ${cssDurations.colors}ms;`,
+    ]),
+    block(".transition-token-surface", [
+      "transition-property: background-color, border-color;",
+      `transition-duration: ${cssDurations.surface}ms;`,
+    ]),
+  ].join("\n\n");
+
+const section = (title: string, body: string): string =>
+  `/* ---------------------------------------------------------------- */\n/* ${title.padEnd(64)} */\n/* ---------------------------------------------------------------- */\n\n${body}`;
+
+/** The full token stylesheet. */
+export function emitTokensCss(): string {
+  return [
+    BANNER,
+    section(
+      "Theme custom properties",
+      [
+        block(":root", [
+          ...themeVars(lightColors),
+          ...themeVars(staticColors),
+          ...themeVars(markColors),
+          ...themeVars(bookColors),
+        ]),
+        block(".dark", themeVars(darkColors)),
+      ].join("\n\n"),
+    ),
+    section("Colour utilities (TRD FE-01 — no inline style attributes)", colorUtilities()),
+    section("Card swatches", swatchClasses()),
+    section("Structural utilities", structuralUtilities()),
+    section("Icon sizes", iconSizeClasses()),
+  ].join("\n\n");
+}
+
+/**
+ * The doodle stylesheet, emitted separately because it is 450-odd asset URLs
+ * rather than design values, and mixing them makes the token file unreadable.
+ */
+export function emitDoodlesCss(slugs: readonly string[]): string {
+  return [BANNER, section(`Doodle masks (${slugs.length} assets)`, doodleClasses(slugs))].join(
+    "\n\n",
+  );
+}

@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/*
+ * GENERATED from @anneal/design (CLAUDE.md rule 14). Every colour, radius, icon
+ * size and swatch lives there; `pnpm verify` re-emits these two files and fails
+ * on drift. Never hand-edit them — edit packages/design/src and `pnpm design:emit`.
+ *
+ * Everything BELOW the imports is component CSS — the stamp edge, the conic beam,
+ * the aura, the keyframes. That is not a token and deliberately does not live in
+ * the token package.
+ */
+@import "./tokens.css";
+@import "./doodles.css";
+
 @theme inline {
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
@@ -21,42 +33,6 @@
 @custom-variant taller (@media (min-height: 1250px));
 @custom-variant fit (@media (min-width: 768px) and (min-height: 600px));
 @custom-variant dark (&:where(.dark, .dark *));
-
-:root {
-  --background: #f7f6f2;
-  --surface: #fff;
-  --surface-raised: #fbfaf7;
-  --border: #e8e4da;
-  --border-strong: #d9d4c7;
-  --foreground: #1a1a18;
-  --foreground-weak: #6b6863;
-  --foreground-faint: #9c978c;
-  --shadow-tint: 0 0 0;
-
-  --sunset-orange: #f07216;
-  --sunset-amber: #ffb26b;
-  --sunset-pink: #ff5e8a;
-  --sunset-blush: #f9c3d2;
-  --sunset-lilac: #d6c5db;
-}
-
-.dark {
-  --background: #0b0b0c;
-  --surface: #141416;
-  --surface-raised: #1b1b1e;
-  --border: #26262b;
-  --border-strong: #34343b;
-  --foreground: #ededf0;
-  --foreground-weak: #a1a1aa;
-  --foreground-faint: #6b6b73;
-  --shadow-tint: 0 0 0;
-
-  --sunset-orange: #d4650f;
-  --sunset-amber: #e0975a;
-  --sunset-pink: #d94f76;
-  --sunset-blush: #c994a6;
-  --sunset-lilac: #a898b3;
-}
 
 @layer base {
   html {
