@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CardShell, type Flight } from "./CardShell";
 import { HoldToDelete, IconPicker, LookPicker, useSurprise, type Look } from "./pickers";
-import { IconGlyph, TextureCanvas, textureSeed } from "./primitives";
+import { Doodle, IconGlyph, TextureCanvas, textureSeed } from "./primitives";
 import { staticColors } from "@anneal/design";
 import { cn } from "@/lib/utils";
 import { useMounted, useViewport } from "@/lib/client-state";
 import { useSound } from "./providers";
-import { ArrowRightIcon, CloseIcon, PencilIcon, PlusIcon } from "./icons";
+import { ArrowRightIcon, CloseIcon, PencilIcon } from "./icons";
 import { mixHex, resolveSwatch, resolveTextureIndex, swatchClass } from "@/lib/palette";
 import {
   MODES,
@@ -60,6 +60,8 @@ type Props = {
   }) => void;
   emptyHint: string;
   createLabel: string;
+  /** Doodle for the create tile — a primary action, so never a line icon (P1, A3). */
+  createDoodle: string;
 };
 
 /** Card surface: texture panel on top, title + meta below. */
@@ -98,6 +100,7 @@ export function LibraryCanvas({
   onCreate,
   emptyHint,
   createLabel,
+  createDoodle,
 }: Props) {
   const { play } = useSound();
   const reduce = useReducedMotion() ?? false;
@@ -331,7 +334,7 @@ export function LibraryCanvas({
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-center">
-              <PlusIcon size={22} />
+              <Doodle slug={createDoodle} size={26} />
               <span className="text-sm">{createLabel}</span>
               {items.length === 0 && (
                 <span className="max-w-[80%] text-xs opacity-70">{emptyHint}</span>

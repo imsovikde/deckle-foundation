@@ -12,8 +12,8 @@ import { DemoBanner } from "./DemoBanner";
 import { HoldToDelete } from "./pickers";
 import { BottomBar, ToolButton, ToolLink } from "./BottomBar";
 import { useAppNav } from "./AppNav";
-import { ArrowLeftIcon, PlayIcon, PlusIcon } from "./icons";
-import { IconGlyph, TextureCanvas, textureSeed } from "./primitives";
+import { ArrowLeftIcon, PlusIcon } from "./icons";
+import { Doodle, IconGlyph, TextureCanvas, textureSeed } from "./primitives";
 import { useSound } from "./providers";
 import { useLibrary } from "@/lib/store";
 import { isDue } from "@/lib/schedule";
@@ -209,11 +209,13 @@ export function DeckView({
               label={`Back to ${deck.folderId ? "folder" : "library"}`}
               href={backHref as Route}
             >
-              <ArrowLeftIcon size={18} />
+              {/* An arrow is one of the forms a hand-drawn glyph cannot improve
+                  on at chrome size, so it stays a line icon (P1, A3). */}
+              <ArrowLeftIcon size={16} />
             </ToolLink>
             <span className="bg-border mx-0.5 h-5 w-px" aria-hidden />
             <ToolButton label="Add a card" onSelect={() => setAdding(true)} pressed={adding}>
-              <PlusIcon size={18} />
+              <Doodle slug="doc-add" size={20} />
             </ToolButton>
             <ToolButton
               label={due > 0 ? `Review ${due} due in this deck` : "Nothing due in this deck"}
@@ -221,7 +223,7 @@ export function DeckView({
               disabled={due === 0}
               onSelect={() => router.push(`${basePath}/decks/${deckId}/review`)}
             >
-              <PlayIcon size={16} />
+              <Doodle slug="play" size={18} />
             </ToolButton>
           </>
         }

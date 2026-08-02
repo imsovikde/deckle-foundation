@@ -7,8 +7,8 @@ import { ChromeControls, LogoCorner, SearchModal, SunsetAura } from "./Chrome";
 import { BottomBar, ToolButton, ToolReadout } from "./BottomBar";
 import { useAppNav } from "./AppNav";
 import { LibraryCanvas, type LibraryItem } from "./LibraryCanvas";
-import { ArrowLeftIcon, MODE_ICONS, MODE_LABELS, PlusIcon } from "./icons";
-import { IconGlyph } from "./primitives";
+import { ArrowLeftIcon, MODE_ICONS, MODE_LABELS } from "./icons";
+import { Doodle, IconGlyph } from "./primitives";
 import { useSound } from "./providers";
 import { DemoBanner } from "./DemoBanner";
 import { useLibrary } from "@/lib/store";
@@ -221,6 +221,7 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
               : db.createFolder(input)
           }
           createLabel={folderId ? "New deck" : "New folder"}
+          createDoodle={folderId ? "doc-add" : "folder-add"}
           emptyHint={
             folderId
               ? "Decks hold your cards. Make one to begin."
@@ -266,7 +267,7 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
               emphasis="primary"
               onSelect={() => setActiveIndex(items.length)}
             >
-              <PlusIcon size={18} />
+              <Doodle slug={folderId ? "doc-add" : "folder-add"} size={20} />
             </ToolButton>
           </>
         }
