@@ -44,7 +44,7 @@ export default function LandingPage() {
           {...rise(0.08, reduce)}
           className="tall:text-5xl taller:text-6xl font-serif text-[clamp(1.45rem,6.4vw,2.25rem)] leading-[1.05] tracking-tight"
         >
-          <span className="whitespace-nowrap font-serif">{BRAND.tagline}</span>
+          <span className="font-serif sm:whitespace-nowrap">{BRAND.tagline}</span>
           <br />
           {BRAND.taglineAccent}
         </motion.h1>

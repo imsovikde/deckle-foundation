@@ -18,8 +18,13 @@ export const BRAND = {
   domain: "anneal.app",
   supportEmail: "support@anneal.app",
 
-  tagline: "Everything you're keeping up with,",
-  taglineAccent: "in one place you'll actually open.",
+  /**
+   * The hero's first line is set `whitespace-nowrap` above `sm`, so it has to
+   * stay short enough to fit a 320 px phone at the clamped display size. Below
+   * `sm` it is allowed to wrap, so a longer line degrades rather than overflows.
+   */
+  tagline: "Everything you repeat,",
+  taglineAccent: "in one place you'll open.",
 
   description:
     "Anneal is a zero-friction personal operating system for the things you repeat: habits, tasks, and what you're trying to remember. One account, one log, one set of charts.",
