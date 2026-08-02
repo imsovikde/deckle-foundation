@@ -183,7 +183,6 @@ export function CardShell({
         width: metrics.cardW,
         height: metrics.cardH,
         zIndex: z,
-        outline: "none",
         pointerEvents: inert ? "none" : undefined,
       }}
     >

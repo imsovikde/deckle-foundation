@@ -48,6 +48,36 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Focus                                                               */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The focus indicator floor. WCAG 2.2 AA 2.4.11 and 2.4.13, and this slice's
+ * "visible focus everywhere".
+ *
+ * This is deliberately UNLAYERED so it outranks Tailwind's `outline-none`
+ * utility, which several inputs carry and which left them with no keyboard
+ * indicator at all. The library cards were worse: they set `outline: none` as an
+ * inline style while being `tabIndex={0}`, so they were reachable by keyboard
+ * and completely unmarked when reached.
+ *
+ * The ring is drawn in the FOREGROUND colour with an offset, so it lands on the
+ * page background and contrasts in both themes and over the sunset fill. Shape,
+ * not a colour change — a focus state that is only a tint fails a greyscale
+ * audit and fails anyone who cannot see the tint.
+ */
+:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Top chrome                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -287,8 +317,10 @@
   transition: opacity 0.25s;
 }
 
-.beam-sunset:hover::after {
-  opacity: 0.24;
+@media (hover: hover) {
+  .beam-sunset:hover::after {
+    opacity: 0.24;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -324,8 +356,10 @@
   inset: -2px;
 }
 
-.sunset-fill:hover::after {
-  opacity: 0.5;
+@media (hover: hover) {
+  .sunset-fill:hover::after {
+    opacity: 0.5;
+  }
 }
 
 .sunset-orb {
@@ -423,17 +457,25 @@
   inset: 0;
 }
 
-.review-orb:hover .play-glyph {
-  animation: play-jelly 0.55s ease-out forwards;
-}
+/*
+ * Hover is an ENHANCEMENT and never the only route to anything, but on a touch
+ * screen `:hover` sticks after a tap — so these are gated on a device that can
+ * actually hover (P1 A4: no hover-only affordance, every hover enhancement
+ * inside a hover-capable variant).
+ */
+@media (hover: hover) {
+  .review-orb:hover .play-glyph {
+    animation: play-jelly 0.55s ease-out forwards;
+  }
 
-.review-orb:hover .play-ping,
-.stop-orb:hover .play-ping {
-  animation: play-ping 0.7s ease-out forwards;
-}
+  .review-orb:hover .play-ping,
+  .stop-orb:hover .play-ping {
+    animation: play-ping 0.7s ease-out forwards;
+  }
 
-.stop-orb:hover .stop-glyph {
-  animation: stop-jelly 0.55s ease-out forwards;
+  .stop-orb:hover .stop-glyph {
+    animation: stop-jelly 0.55s ease-out forwards;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -558,4 +600,76 @@
 
 .pad-bottom-bar-tools {
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 9rem);
+}
+
+/* ------------------------------------------------------------------ */
+/* Accessibility overrides                                             */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Reduced transparency. Every translucent, blurred surface becomes opaque —
+ * the blur is decoration, and text over a blur is the first thing to become
+ * unreadable for anyone who asked for this.
+ */
+@media (prefers-reduced-transparency: reduce) {
+  .nav-bar,
+  .tool-pill,
+  .demo-banner > div,
+  .sunset-aura {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .nav-bar,
+  .tool-pill,
+  .demo-banner > div {
+    background: var(--surface);
+  }
+
+  .sunset-aura {
+    display: none;
+  }
+}
+
+/*
+ * Forced colours. The system replaces every colour, and DROPS background
+ * images, gradients and box-shadows entirely — so anything whose meaning was
+ * carried by one of those has to grow a border, which is not dropped.
+ */
+@media (forced-colors: active) {
+  /* The active destination's marker is a box-shadow; give it a real outline. */
+  .nav-item-active {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+
+  /* Primary actions are a gradient fill; without it they read as plain text. */
+  .sunset-fill,
+  .sunset-tint,
+  .sunset-orb {
+    border: 1px solid CanvasText;
+  }
+
+  /* The activity grid is nothing but background colour. */
+  .day-cell-0,
+  [class*="day-cell-"] {
+    border: 1px solid CanvasText;
+  }
+
+  .day-cell-empty {
+    border-color: transparent;
+  }
+
+  /* Decoration that carries no meaning and only adds noise. */
+  .sunset-aura,
+  .grain::after,
+  .beam-sunset::before,
+  .beam-sunset::after {
+    display: none;
+  }
+
+  /* Masked doodles resolve to the forced text colour, which is what we want. */
+  .doodle {
+    background-color: CanvasText;
+  }
 }
