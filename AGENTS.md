@@ -33,9 +33,24 @@ is Anneal's own design, authored there, not a transcription of anything.
 | `docs/design-system/platform-parity.md` | Web + Android parity; the token / layout / motion / sound bridges |
 | `packages/design/` | The runtime source of truth every one of the above compiles down to |
 
-**`design.md` is where colour lives.** Every one of its tokens is Anneal-original, authored
-against measured contrast and ΔE2000 floors and reformed for a habit tracker — **not inherited,
-not renamed from anywhere.** Start with `docs/design-system/README.md`.
+**`design.md` is where colour lives.** Start with `docs/design-system/README.md`.
+
+### The foundation — settled 2026-08-02, permanent
+
+**Anneal is built on top of a complete, working application, not an empty scaffold.** Commit
+`ffddcff` copied a shipping product's source into `apps/web` and adapted it to this monorepo;
+`167df00` restored the matching visual specification. **The code and the design documents describe
+the same system, and that system is Anneal's** — adopted wholesale, by the owner's explicit and
+permanent decision. The 2026-07-30 design-identity rewrite is **withdrawn**; so is the
+inherited-vs-original budget and the rule that reproducing an inherited value was a defect.
+
+- **Do not re-author colours, springs, radii, spacing or typography.** They exist and they ship.
+- **There is no external reference project to read.** Everything is in this repository. Any surviving
+  instruction to read another path or pass `--add-dir` is stale — ignore it and say so.
+- **The product surface that exists is Anneal's**, and every slice's quality gates apply to all of
+  it, not only to what that slice adds.
+- **Mobile responsiveness comes first; the deep desktop pass is sequenced after it.** Desktop may
+  never regress in the meantime.
 
 ## The build programme — `docs/roadmap.md`
 
@@ -109,7 +124,7 @@ Violating any of these is a defect, not a trade-off.
 11. **The web tier holds no secret** beyond the requesting user's own scope. No DB URL, no object-storage write key, no email-provider key in `apps/web`. Every `NEXT_PUBLIC_*` value is public by definition.
 12. **Nothing is shared by default.** Accepting a partnership shares zero data until an explicit grant. Partner data is never persisted offline.
 13. **Android ships alongside web.** `apps/mobile` (Expo / React Native) is a first-class target, not a v2 plan — same UI, same placement, same feel. `AR-03` (domain builds and tests for the RN target in CI) is the gate that keeps this true and must never go red. See `platform-parity.md`. **Resolved 2026-07-31:** `NG5` is withdrawn and `AR-11` puts Android in v1 — see `PRD_Anneal.md` §2.3. The `platform-parity.md` §1 conflict is closed; that file's framing is now stale and should be corrected when S18 starts.
-14. **`packages/design` is the single source of truth for every design value** — every colour, spring, radius, spacing step, breakpoint and sound preset, as plain TypeScript with zero platform imports. Web CSS is **generated** from it (`pnpm verify` fails if `globals.css` drifts from the emitter's output); Expo consumes it directly via NativeWind. **A value written twice — once per platform — is a parity defect.** Never hand-edit `globals.css`; never write a hex, a spring constant or a radius inline in a component.
+14. **`packages/design` is the single source of truth for every design value** — every colour, spring, radius, spacing step, breakpoint and sound preset, as plain TypeScript with zero platform imports. It is **extracted from the values the application already ships**, never authored ahead of them. Web CSS is **generated** from it (`pnpm verify` fails on drift); Expo consumes it directly via NativeWind. **A value written twice — once per platform — is a parity defect.** Never write a hex or a spring constant inline in a component. **Status: not built yet — roadmap slice S1 builds it.** Until then `apps/web/src/app/globals.css` is the truth; after it, never hand-edit the generated stylesheet.
 
 Detail: `.claude/docs/product-rules.md`, `.claude/docs/security-rules.md`, `.claude/docs/architecture.md`.
 
@@ -153,10 +168,8 @@ Repository: **private**, GitHub CLI (`gh`) is installed and authenticated on Roh
 ## Working style
 
 - **Read `PRD_Anneal.md` / `TRD_Anneal.md` before implementing a feature.** Cite the rule ID (`ZF-3`, `AR-02`, `FE-09`, `DM-05`) in code comments and commit bodies so intent survives.
-- **Read the DRD before writing any UI.** Never invent a colour, spacing value, radius, spring, or sound — every one is already specified. `bg-[#...]` and inline spring literals fail review, without exception. Two different things are being protected, for two different reasons:
-  - **The visual identity is Anneal's own**, authored in `design.md` against measured contrast, ΔE2000 and colour-vision floors. Changing a value means changing `packages/design` and re-running the measurements — see `design.md` §16 (change control), not taste.
-  - **The motion physics and layout mechanics are inherited** from a shipped reference model and are **not to be re-derived**: spring constants, the z-index ladder, clearances, the grid intensity formula. Re-deriving them is how a tuned product becomes an untuned one.
+- **Read the DRD before writing any UI.** Never invent a colour, spacing value, radius, spring, or sound — every one already exists in the running application and is described in `design.md`. `bg-[#...]` and inline spring literals fail review, without exception. **The whole visual and motion system is adopted and is not to be re-derived** — colours, springs, the z-index ladder, clearances, the grid intensity formula. Re-deriving them is how a tuned product becomes an untuned one. Changing a value is change control (`design.md` §16), not taste.
 - **`@shadcn/chart` cannot be installed unmodified** — its `ChartStyle` helper uses `dangerouslySetInnerHTML`, which `FE-03` bans with no exceptions. See `data-visualization.md` §3.1. The shadcn MCP server is configured in `.mcp.json`.
 - Prefer editing an existing file over creating a new one. No unrequested README or doc files.
 - If a PRD requirement and the zero-friction principle conflict, stop and raise it.
-- Do not add product UI or feature code unless asked. This repository is currently infrastructure scaffold only — the DRD specifies the UI but does not authorise building it.
+- **The repository is no longer scaffold-only.** `apps/web` holds a working product (see *The foundation* above). Build features into it as the roadmap directs — but still do not add UI or features that no slice or prompt asked for.

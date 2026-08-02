@@ -1,6 +1,28 @@
 # How to spend the $100 on Fable 5 — the simple version
 
-**Written 2026-07-31. Reordered 2026-08-01.** Read this top to bottom once. It takes five minutes.
+**Written 2026-07-31. Reordered 2026-08-01. Rebased on the adopted foundation 2026-08-02.**
+Read this top to bottom once. It takes five minutes.
+
+> ### What changed on 2026-08-02, and why it matters before you read anything else
+>
+> **P1 was run, and the result was rejected** — the shell, the control placement and the responsive
+> behaviour were not good enough, and the habit UI inherited all three. That branch is halted and
+> will not be merged.
+>
+> **The product was then rebuilt on a different premise.** A complete, working application was
+> copied into `apps/web` (commit `ffddcff`) and its matching visual specification restored into
+> `docs/design-system/` (commit `167df00`). **That application is now Anneal's foundation**, and
+> every feature gets built on top of it.
+>
+> Three instructions in the older parts of this document are therefore **dead**, and the prompts
+> have been rewritten to say so:
+>
+> - *"Confirm you can read the reference project at an external path"* and the `--add-dir` flag —
+>   **no longer needed.** The code is in this repository.
+> - *"Never take a colour, radius, spacing value or layout from it"* — **reversed.** The design is
+>   adopted wholesale. `packages/design` extracts what already ships rather than authoring anything.
+> - *"Branch per prompt, merge into `main` between them"* — **replaced.** All six prompts now run on
+>   the single `deckle-foundation` branch.
 
 ---
 
@@ -15,7 +37,7 @@ You do that **six times**. Each message is a file in `docs/prompts/`.
 
 | | You send | It builds | You end up with |
 |---|---|---|---|
-| **P1** | `P1.md` | Tokens, shell, authorization, the event log, **habits end to end** | A habit tracker on `localhost`. **~35 %** |
+| **P1** | `P1.md` | **Phase A:** token extraction, the two-tier bottom bar, doodle icons, the full mobile responsive pass, the identity purge. **Phase B:** authorization, the event log, **habits end to end** | The foundation correct on a phone, with habits on top. **~35 %** |
 | **P2** | `P2.md` | **FSRS flashcards** + the Activity Grid | Both halves working. **~60 %** |
 | **P3** | `P3.md` | **Visualization engine, Insights, drill-down** (`G4`) | Charts you build and click into. **~72 %** |
 | **P4** | `P4.md` | Supabase, login, **usernames + search**, **real-time**, deploy | 🎯 **LIVE, WORKING, REAL-TIME PRODUCT** |
@@ -114,21 +136,19 @@ features begin — a clean seam.
 | **Supabase** | ✅ Connected. Project `Anneal`, ID `tripefxuvwtrnljuzyek`, `ap-south-1` | **Nothing.** Already in P4. Do not create another project |
 | **Vercel** | ✅ Connected | Link this repo to a Vercel project. Only needed from P4 |
 | **shadcn** | ✅ In `.mcp.json` | Nothing |
-| **Deckle folder** | ⚠️ **Needs one flag** | See below — **this is the only thing that will silently break your run** |
+| **Reference folder** | ✅ **No longer needed** | The foundation's source is copied into this repository. Do **not** pass `--add-dir` |
 | **GitHub MCP** | Not authorised | **Not needed.** Your `gh` CLI is already signed in, so Fable 5 commits through your account |
 
-### The one thing you must not forget
+### The flag you no longer need
 
-Deckle lives at `C:\Users\imsov\OneDrive\Desktop\Deckle\deckle` — **outside** the Anneal folder. An
-agent cannot read outside its working folder. Without this flag it will carry on **without the
-reference you told it to use** and never mention it.
+Earlier versions of this plan told you to launch with
+`claude --add-dir "…\Deckle\deckle"` so the agent could read the reference project. **That is
+obsolete as of 2026-08-02** — the entire source was copied into `apps/web`, so everything the agent
+needs is already inside its working folder.
 
-```bash
-claude --add-dir "C:\Users\imsov\OneDrive\Desktop\Deckle\deckle"
-```
-
-Every prompt makes checking this the agent's **first instruction**, so you will know within a
-minute if it went wrong.
+Each prompt now tells the agent that any surviving instruction to read an external path is stale,
+and to report it if it finds one. **Do not pass the flag.** Passing it would point the agent at a
+second copy of the same code and invite it to diff two trees for no reason.
 
 ---
 
@@ -136,8 +156,8 @@ minute if it went wrong.
 
 1. `pnpm verify` — must print exit 0. Never start from a broken tree.
 2. `git status` — clean.
-3. **Merge the previous prompt's branch into `main` yourself.** Each prompt starts a fresh session,
-   so it only inherits work that is actually on `main`.
+3. **Stay on `deckle-foundation`.** All six prompts run on that one branch, so each new session
+   inherits the previous prompt's work automatically. There is nothing to merge between prompts.
 4. Open the prompt file and read the **last section**, "definition of done". That is what you are
    buying.
 5. Paste the **whole file** as your message. Do not edit it at send time — a last-minute clause that
@@ -150,8 +170,12 @@ memory-exhaustion problem to hour six instead of hour one — it does not avoid 
 
 ## 5. After each prompt — the 2-minute check
 
-**After P1:** open `localhost` on your phone. Create a habit. Tap it once — does it log? Refresh
-mid-timer — does the timer survive? Toggle the theme.
+**After P1 — check the shell before you check the feature, because the shell is what failed last
+time.** Open `localhost` on your phone. Walk **every** screen — landing, library, a deck, a review,
+the calendar, profile. Nothing may scroll sideways and no control may be cut off or out of thumb
+reach. Confirm the bottom bar is two tiers: destinations below, and only the current screen's tools
+above. Then create a habit, tap it once — does it log? Refresh mid-timer — does the timer survive?
+Toggle the theme.
 
 **After P2:** do a review session. Rate a card. Open the Activity Grid and switch Week → Month →
 Year.

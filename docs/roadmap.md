@@ -9,26 +9,35 @@ IDs in `PRD_Anneal.md` and `TRD_Anneal.md`, which stay the only copy. Amend thos
 **Authority:** `TRD > PRD > DRD`. Security implementation: `docs/internal-security.md`.
 Vulnerability disclosure: `SECURITY.md`.
 
-### The design system is binding, not advisory
+### The foundation — settled 2026-08-02, and it governs every slice below
 
-**Every slice that renders anything follows `docs/design-system/` in full.** Start at
-[`design-system/README.md`](./design-system/README.md) — it is the map and the reading order. The
-`DRD:` line on each slice below names the sections that govern *that* slice; it is a pointer, not a
-licence to ignore the rest.
+**Anneal is built on top of a working application, not on an empty scaffold.** Commit `ffddcff`
+copied a complete, shipping product's source into `apps/web` and adapted it to this monorepo;
+commit `167df00` restored the matching visual specification into `docs/design-system/`. The code
+and the design documents now describe **the same system**, and that system is the foundation.
 
-- **Never invent a colour, spacing value, radius, spring, easing or sound.** Every one is already
-  specified. `bg-[#…]` and inline spring literals fail review, without exception.
-- **`packages/design` is the only place a design value is defined** (`CLAUDE.md` rule 14). Web CSS
-  is *generated* from it; never hand-edit `globals.css`. A value written twice — once per platform —
-  is a parity defect.
-- **What is inherited vs. what is Anneal's own** is a real budget (`README.md`, ~70–90 % / 10–30 %).
-  **Inherited:** motion physics, spring constants, the z-index ladder, clearances, layout grammar,
-  activity-grid mechanics, the entity-identity algorithm, the grid intensity formula — *do not
-  re-derive these.* **Anneal's own:** the entire colour system in both themes, the ten entity
-  swatches, typography, the material motif, the occurrence-state vocabulary, the day-cell primitive —
-  *writing an inherited value here is a defect.*
-- **Mobile is the reference implementation.** 320 px with the on-screen keyboard open is a
-  first-class layout, not an edge case.
+This supersedes the design-identity rewrite of 2026-07-30 and everything that followed from it.
+The earlier doctrine — that the visual system was Anneal-original and that reproducing an inherited
+value was a defect — **is withdrawn.** The inherited-vs-original budget is gone. There is one
+design, it already runs on localhost, and every slice extends it.
+
+- **The design is adopted, not re-derived.** Do not re-author colours, springs, radii or spacing.
+  `docs/design-system/design.md` §3 and `apps/web/src/app/globals.css` agree; where a value exists
+  in both, that value is correct and stays.
+- **`packages/design` is generated *from* the shipped values, not invented ahead of them**
+  (`CLAUDE.md` rule 14). S1 extracts what already runs, byte-for-byte, and makes `pnpm verify` fail
+  on drift thereafter. After S1, never hand-edit a token; before S1, `globals.css` is the truth.
+- **The product surface that exists is in scope.** Every screen already in `apps/web` is Anneal's,
+  and every slice's quality gates apply to it — not only to what that slice adds.
+- **Mobile is the reference implementation and it comes first.** 320 px with the on-screen keyboard
+  open is a first-class layout, not an edge case. Desktop must never regress — no horizontal
+  overflow at 1024/1440/2560 px — but the deep desktop pass is deliberately sequenced *after* the
+  mobile one (product owner, 2026-08-02).
+- **Android is a door held open at every slice, not a later port.** `pnpm build:rn` stays green,
+  `packages/design` emits a native target from S1, and no web-only assumption enters shared code.
+
+The `DRD:` line on each slice names the sections that govern *that* slice; it is a pointer, not a
+licence to ignore the rest. Start at [`design-system/README.md`](./design-system/README.md).
 
 ## How to work a slice
 
@@ -84,6 +93,17 @@ and `DM-18` hold unchanged, no TRD edit). `NG2`, `NG4`, `NG5` withdrawn — see 
 Real-time propagation is in scope as `PRD:D-19`. Android is in scope as `PRD:AR-11`. Monetisation
 stays out (`NG7` reaffirmed).
 
+**Settled 2026-08-02 — the foundation decisions. Do not re-open any of these:**
+
+| Decision | Consequence |
+|---|---|
+| **The shipped application is the foundation.** Its UI, its features and its visual system are Anneal's, adopted wholesale | The design-identity rewrite of 2026-07-30 is **withdrawn**. The inherited-vs-original budget no longer exists. `S1` extracts; it does not author |
+| **Mobile responsiveness comes first; desktop follows in its own pass** | Every slice is judged at phone widths. Desktop may not regress, but is not redesigned until its own slice |
+| **Two-tier bottom bar** — destinations below, contextual tools above | Owned by `S2`. Nothing in an overflow menu; nothing outside the thumb arc |
+| **Doodle iconography** for navigation, entity identity and primary actions | Owned by `S2`, rendered through `S1`'s generated classes. Line icons survive only below 16 px |
+| **The study/flashcard surface is kept working, and redesigned later** | `S2` makes it responsive. `S8` owns its redesign. **No other slice may treat its interaction model as a template** — habits and tasks get their own |
+| **`P1` carries `S1`, `S2`, `S4`-lite, `S5` and `S6`**, in two phases with a gate between them | `docs/prompts/P1.md`. Phase A (`S1`+`S2`) must be verified before Phase B (`S4`-lite+`S5`+`S6`) begins, so no feature is built into an unrepaired shell |
+
 ---
 
 ## Slices
@@ -119,45 +139,83 @@ known rather than discovered later.
 
 **Status:** verify green — awaiting Rohit's manual verification
 
-### S1 — `packages/design` — the token source of truth
-**Outcome:** every colour, spring, radius, spacing step and sound preset exists once, in TypeScript
-with zero platform imports; `globals.css` is **generated** and `pnpm verify` fails on drift.
-Includes the `/grain-field.svg` asset contract. Nothing visual may be built before this.
+### S1 — `packages/design` — extracting the token source of truth
+**Outcome:** every colour, spring, radius, spacing step and sound preset that **already ships** is
+lifted out of the application into one platform-free TypeScript module; the CSS custom properties
+are **generated** from it and `pnpm verify` fails on drift; a native target emits for Android.
 **Rules:** `PRD:G7`
 **DRD:** `design.md` §3–§13, §16 · `design-tokens.md` §1–§6 · `platform-parity.md` §3 ·
 `data-visualization.md` §4.5 (the `--chart-*` ramp is a token, not a chart concern)
 **Depends on:** S0
-**Done when:** emitter output is byte-identical to `globals.css`; no inline hex, spring or radius
-anywhere; both themes emit; `design.md` §15 contrast figures reproduce from the emitted tokens.
+**Done when:** the emitter reproduces the shipped token block byte-for-byte; the drift check is
+wired into `pnpm verify`; no inline hex or spring literal remains in `apps/web/src`; both themes
+emit; the native emitter produces a consumable module and `pnpm build:rn` stays green.
 
-**Additionally, and these are new gates — see `docs/design-system/README.md` § Corrected:**
-- **`--chart-1` … `--chart-6` emit in both themes**, and `--frozen-ring` emits in both. These are
-  referenced by `data-visualization.md` §4.5 and `design.md` §5.2.1 respectively; before this
-  revision they were used but never emitted, which made S1 unbuildable as specified.
-- **A checked-in verification script** recomputes every contrast ratio, ΔE2000 distance and CVD
-  separation in `design.md` §3/§4/§15 and `data-visualization.md` §4.5 **from the emitted tokens**,
-  and fails CI on drift. The numbers in the DRD are currently trustworthy but only externally
-  verifiable by hand; this closes that gap permanently.
-- **The chart ramp's own gates hold from the emitted values:** monotonic L\* in both themes, every
-  stop ≥ 3 : 1 on its theme's `--surface`, at most one cool stop, and adjacent-series ΔE2000 ≥ 8
-  under deuteranopia and protanopia.
+**Rewritten 2026-08-02 — this slice extracts, it does not author.** Its previous form told the
+implementer to write a token module from the design documents *before* anything visual existed.
+Something visual now exists and runs, so the direction reverses:
 
-> **Before starting S1, run the ember density test** (`docs/design-system/README.md`, the
-> highest-risk box). It is a standalone script that emits three SVGs and depends on nothing in this
-> slice. If ember moves, it must move *before* the token module is written, not after.
+- **Zero value changes.** Every hex, spring constant, radius and spacing step is transcribed from
+  what `apps/web` renders today. `localhost` must look **identical** before and after this slice —
+  that is the acceptance test. If a token in `design.md` disagrees with the shipped value, the
+  shipped value wins and the discrepancy is reported, not silently reconciled.
+- **The emitter owns tokens only.** `globals.css` also holds component CSS (`.stamp-edge`,
+  `.beam-sunset`, `.sunset-aura`, the dock rules). Generating the whole file would drag component
+  styling into the token package. The emitter writes a **separate token stylesheet** that
+  `globals.css` imports; the drift check compares that file alone.
+- **The inline-style hazard is closed here, not discovered later.** `apps/web/src` currently carries
+  **54 inline `style` attributes and 66 inline spring literals**, and the doodle icon primitive
+  renders through an inline `style` attribute. `TRD:FE-01` requires a `style-src` with no
+  `unsafe-inline`, which blocks inline style *attributes* outright — including the ones React emits
+  for a `style` prop during SSR. No CSP is set in either deploy target yet, so this works today and
+  breaks the moment S2 lands. **The mechanism moves into generated CSS classes as part of this
+  slice**, while the emitter is being written and every icon is being touched anyway.
+- **The native emitter is the Android door**, and it is built here rather than at S18. It emits the
+  same values for the React Native / NativeWind target so that a mobile client is a delta, not a
+  port (`PRD:AR-11`, `platform-parity.md` §3).
 
 **Status:** not started
 
-### S2 — App shell, routing, and the overlay system
-**Outcome:** a navigable, deny-by-default application shell — dock, top chrome, responsive layout
-320→2560 px, PWA — with every native dialog replaced by an in-app surface. No user data yet.
+### S2 — The shell, the bottom bar, and the mobile responsive pass
+**Outcome:** the shell that ships today becomes **navigable, correctly placed and completely usable
+on a phone** — a two-tier bottom bar, every control reachable, doodle iconography, deny-by-default
+routing, PWA, no native dialogs — and it stops carrying another product's identity.
 **Rules:** `PRD:IA-01..IA-07` · `PRD:F-11..F-20` · `PRD:AR-09` · `TRD:RT-01..RT-15` ·
 `TRD:FE-01..FE-20` · `TRD:T-09` · `TRD:T-10` · `TRD:T-11`
 **DRD:** `UI-UX.md` §1–§4, §8, §9, §10, §11, §12 · `motion.md` §5.3, §9 · `design.md` §14
 **Depends on:** S1
 **Done when:** route manifest exists and the build fails on an undeclared route (`TRD:RT-02`);
 nonce CSP + Trusted Types live; `alert`/`confirm`/`prompt` and `dangerouslySetInnerHTML` fail CI;
-zero horizontal overflow at 320 px with the keyboard open; all four safe-area insets handled.
+**zero horizontal overflow at 320 / 360 / 375 / 390 / 414 px, and at 320 px with the on-screen
+keyboard open**; all four safe-area insets handled in both orientations; no desktop regression at
+1024 / 1440 / 2560 px.
+
+**Rewritten 2026-08-02 — the shell exists, so this slice repairs it rather than creating it.**
+What this slice now owns, beyond the routing and CSP work it always owned:
+
+- **The two-tier bottom bar** (product owner's decision, 2026-08-02). Tier 1 is a persistent
+  navigation bar of destinations. Tier 2 is the existing floating pill, carrying **only the current
+  screen's tools** — layout modes on the library, ratings in a review, and so on. Global toggles
+  (sound, theme, search) live in the top chrome and are **not** duplicated in the dock, as they are
+  today. **Nothing is hidden behind an overflow menu**, and nothing is placed outside the one-handed
+  thumb arc. The dock today is a single pill holding ten controls; it cannot fit 320 px.
+- **The layout physics that make small phones impossible.** `poses.ts` sets `CARD_W 228` and
+  `SEL_W 360`; a 360 px card cannot fit a 320 px viewport at all. The canvas geometry must become
+  viewport-derived. Its *mechanics* — the fan/grid/stack/carousel model, the spring choreography —
+  are kept; only the constants become responsive.
+- **Doodle iconography** (product owner's decision, 2026-08-02). Navigation destinations, entity
+  identity and primary actions render from the 452 doodle assets already in `public/doodles/`, via
+  the generated CSS classes from S1. Sub-16 px controls keep line icons, because a hand-drawn form
+  does not resolve at that size.
+- **The identity purge.** The foundation still carries the source product's name in code, in copy
+  and **in the served DOM** (`Chrome.tsx` ships it as an `aria-label`), plus its logo, icon and
+  imagery. The name comes out everywhere and a repository guard keeps it out. The card-stack mark
+  stays as Anneal's provisional mark — nothing encodes its shape, so replacing it is a file swap.
+  Marketing surfaces describing the source product's pricing and connector are rewritten to Anneal's
+  actual state or blanked; monetisation stays out of scope (`NG7`).
+- **Android back-gesture safety.** Horizontal rails and the nav bar must keep the screen-edge swipe
+  zones clear (`platform-parity.md`).
+
 **Status:** not started
 
 ### S3 — Identity, session, and step-up
@@ -210,6 +268,15 @@ Establishes the zero-friction harness and the sound engine every later slice reu
 **Done when:** interaction-count tests pass at 320 px (1 tap complete, ≤2 skip); optimistic paint
 ≤100 ms; timer survives refresh, sleep and backgrounding; freeze tokens auto-apply and are
 declinable; no confirmation on any reversible action.
+
+**Amended 2026-08-02 — two conditions that come from how the previous attempt failed:**
+- **Habits are built into a shell that has already been repaired and verified.** `S2` completes and
+  passes its own gates first. The previous attempt built this slice on an unrepaired shell and the
+  result was rejected on exactly that ground.
+- **The study/flashcard interaction is not a template for habits.** It ships in the foundation, it
+  is scheduled for redesign at `S8`, and copying its card/deck/review model into habit logging would
+  propagate an interaction the product owner has already rejected. Habits use `UI-UX.md` §5.1–§5.2's
+  row archetypes and the zero-friction rules, inside the adopted visual language.
 **Status:** not started
 
 ### S7 — Tasks, end to end
@@ -233,6 +300,16 @@ review it line by line.
 deterministic per item; lapses never reset to `NEW`; the weight vector is schema-validated
 server-side; **shared scope never includes FSRS parameters or per-item memory state**
 (`TRD:CQ-15`).
+
+**Amended 2026-08-02 — this slice inherits a working implementation and owns its redesign.** The
+foundation already ships a study surface: a library, decks, cards, a review session and `ts-fsrs`
+as a dependency. Two consequences:
+- **It is kept working from day one.** `S2` makes it responsive without redesigning it. It is never
+  stubbed out, hidden or deleted in the meantime.
+- **The product owner has judged the current review experience inadequate and this slice owns
+  replacing it** (2026-08-02) — reconciling it with `PRD:S-01..S-39`, migrating the client-side
+  library to the repository boundary from `S4`, and moving scheduling into `packages/domain` as a
+  pure function. Until then no other slice may build on its interaction model.
 **Status:** not started
 
 ### S9 — The Activity Grid and the metric registry
