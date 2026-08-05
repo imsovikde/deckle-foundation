@@ -32,6 +32,13 @@ export function appDestinations({
 
   const destinations: Destination[] = [
     {
+      key: "habits",
+      label: "Habits",
+      doodle: "checklist",
+      href: `${basePath}/habits` as Route,
+      active: pathname.startsWith(`${basePath}/habits`),
+    },
+    {
       key: "library",
       label: "Library",
       doodle: "folder",

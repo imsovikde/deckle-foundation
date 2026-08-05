@@ -673,3 +673,92 @@
     background-color: CanvasText;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Habits                                                              */
+/* ------------------------------------------------------------------ */
+
+/*
+ * A habit row is a library card laid on its side: the same entity swatch, the
+ * same `.grain`, the same radius and border weight. Nothing new is invented
+ * here — the material already existed and habits join it (UI-UX §5.2).
+ */
+.habit-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--sw-border);
+  background-color: var(--sw-bg);
+  transition:
+    background-color 500ms,
+    border-color 500ms,
+    opacity 200ms;
+}
+
+/* The icon tile reads as a window cut into the card. */
+.habit-row-tile {
+  background-color: color-mix(in srgb, var(--sw-fg) 12%, transparent);
+  color: var(--sw-fg);
+}
+
+/*
+ * Done is carried by WEIGHT, not by colour alone: the card settles back and the
+ * name is struck through, so the greyscale audit passes and so does anyone who
+ * cannot distinguish the tint.
+ */
+.habit-row.is-done {
+  opacity: 0.72;
+}
+
+.habit-row.is-done .swatch-ink:first-child {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* The fourteen-day strip, in the activity grid's own vocabulary. */
+.habit-strip-on {
+  background-color: color-mix(in srgb, var(--sw-fg) 70%, transparent);
+}
+
+.habit-strip-off {
+  background-color: color-mix(in srgb, var(--sw-fg) 16%, transparent);
+}
+
+/* A satisfied primary action inverts into the card's own ink. */
+.habit-action-done {
+  background-color: var(--sw-fg);
+  color: var(--sw-bg);
+}
+
+.habit-action-running {
+  background-color: var(--danger);
+  color: #fff;
+}
+
+.habit-action-slip {
+  background-color: var(--danger);
+  color: #fff;
+}
+
+.habit-action-hold {
+  border: 1px solid var(--sw-border);
+  color: var(--sw-fg);
+}
+
+@media (forced-colors: active) {
+  .habit-row,
+  .habit-action-done,
+  .habit-action-hold {
+    border: 1px solid CanvasText;
+  }
+  .habit-strip-on {
+    background-color: CanvasText;
+  }
+}
+
+/* A sheet's own bottom clearance: the bar sits above it on a phone. */
+.pad-sheet-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+}
