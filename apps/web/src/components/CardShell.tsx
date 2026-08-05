@@ -86,9 +86,12 @@ export function CardShell({
 
   const target = { opacity: 1, x, y, rotate: pose.rotate, scale, width: w, height: h };
 
-  const initial = reduce
-    ? false
-    : flight?.kind === "drop"
+  // Deterministic regardless of `reduce` — the server can't know the client's
+  // media-query preference, so branching this on it would disagree with the
+  // client's first paint. The reduced-motion outcome (no visible motion) comes
+  // from `transition` collapsing to `duration: durations.none` below instead.
+  const initial =
+    flight?.kind === "drop"
       ? { opacity: 0, x: x - 340, y: y - 420, rotate: 30, scale }
       : { opacity: 0, x, y: y + 30, rotate: pose.rotate, scale };
 
