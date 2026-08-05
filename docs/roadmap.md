@@ -174,7 +174,7 @@ Something visual now exists and runs, so the direction reverses:
   same values for the React Native / NativeWind target so that a mobile client is a delta, not a
   port (`PRD:AR-11`, `platform-parity.md` §3).
 
-**Status:** not started
+**Status:** verify green — awaiting Rohit's manual verification
 
 ### S2 — The shell, the bottom bar, and the mobile responsive pass
 **Outcome:** the shell that ships today becomes **navigable, correctly placed and completely usable
@@ -216,7 +216,7 @@ What this slice now owns, beyond the routing and CSP work it always owned:
 - **Android back-gesture safety.** Horizontal rails and the nav bar must keep the screen-edge swipe
   zones clear (`platform-parity.md`).
 
-**Status:** not started
+**Status:** verify green — awaiting Rohit's manual verification
 
 ### S3 — Identity, session, and step-up
 **Outcome:** sign-up, sign-in, email verification, session management and step-up authentication.
@@ -242,7 +242,7 @@ S17 swap the backend without touching business logic.
 (`TRD:AZ-03`); deny returns 404 not 403; the policy matrix has no unspecified cell
 (`TRD:AZ-09`); serialising an entity directly fails lint. RLS gates (`TRD:DM-18..DM-22`) defer to
 S17 — **OD-3**.
-**Status:** not started
+**Status:** verify green (S4-lite: authorize() + repositories + ActorContext; authentication deferred) — awaiting Rohit's manual verification
 
 ### S5 — The event log and the derived engines (`packages/domain`)
 **Outcome:** the append-only log, and streaks / occurrence state / recurrence / adherence derived
@@ -254,7 +254,7 @@ The cheapest place in the system to find a logic error.
 **Done when:** `check-domain-boundary` green; no ambient `Date.now()`/`Math.random()`; identical
 log ⇒ identical statistics (`PRD:H-37`); occurrence state derived on read, never written
 (`PRD:V-24`); `AR-03` React-Native target green in CI.
-**Status:** not started
+**Status:** verify green — awaiting Rohit's manual verification
 
 ### S6 — Habits, end to end
 **Outcome:** the first complete vertical — schema → repository → contract → API → SDK → UI. A habit
@@ -277,7 +277,7 @@ declinable; no confirmation on any reversible action.
   is scheduled for redesign at `S8`, and copying its card/deck/review model into habit logging would
   propagate an interaction the product owner has already rejected. Habits use `UI-UX.md` §5.1–§5.2's
   row archetypes and the zero-friction rules, inside the adopted visual language.
-**Status:** not started
+**Status:** verify green — awaiting Rohit's manual verification
 
 ### S7 — Tasks, end to end
 **Outcome:** lists, tasks, subtasks, priorities, recurrence (both modes), carry-over tracking.
@@ -524,12 +524,12 @@ verification. Claude may set the first three. Only Rohit's explicit yes sets `do
 | Slice | Name | Status |
 |---|---|---|
 | S0 | Toolchain and the verification floor | **verify green** |
-| S1 | `packages/design` — token source of truth | not started |
-| S2 | App shell, routing, overlay system | not started |
+| S1 | `packages/design` — token source of truth | verify green |
+| S2 | App shell, routing, overlay system | verify green |
 | S3 | Identity, session, step-up | not started |
-| S4 | Authorization, repositories, data model | not started |
-| S5 | Event log and derived engines | not started |
-| S6 | Habits, end to end | not started |
+| S4 | Authorization, repositories, data model | verify green (S4-lite; auth deferred) |
+| S5 | Event log and derived engines | verify green |
+| S6 | Habits, end to end | verify green |
 | S7 | Tasks, end to end | not started |
 | S8 | Study, active recall, FSRS | not started |
 | S9 | Activity Grid and metric registry | not started |
