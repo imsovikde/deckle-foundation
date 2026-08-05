@@ -105,7 +105,7 @@ export function StampCluster({ className }: { className?: string }) {
           key={s.face}
           className="absolute top-1/2 left-1/2"
           style={{ zIndex: s.z }}
-          initial={reduce ? false : { opacity: 0, y: -18, rotate: s.rotate - 14, scale: 0.9 }}
+          initial={{ opacity: 0, y: -18, rotate: s.rotate - 14, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, rotate: s.rotate, scale: 1 }}
           transition={
             reduce

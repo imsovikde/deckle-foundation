@@ -263,7 +263,7 @@ function Sheet({
       <motion.div
         role="dialog"
         aria-label={title}
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
+        initial={{ opacity: 0, y: 24, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
         transition={reduce ? { duration: durations.fast } : springs.overlay}

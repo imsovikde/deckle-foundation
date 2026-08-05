@@ -496,7 +496,7 @@ export function IconPicker({
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={reduce ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)" }}
+          initial={{ opacity: 0, filter: "blur(4px)" }}
           animate={{ opacity: 1, filter: "blur(0px)" }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)" }}
           transition={springs.tick}

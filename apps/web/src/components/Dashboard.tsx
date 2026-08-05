@@ -70,7 +70,7 @@ function ActivityBars({
               className={`min-w-0 flex-1 rounded-t-[3px] ${
                 s.value === 0 ? "bg-token-border" : "bar-sunset"
               }`}
-              initial={reduce ? false : { height: 0 }}
+              initial={{ height: 0 }}
               animate={{ height: s.value === 0 ? 3 : `${pct}%` }}
               transition={
                 reduce
@@ -120,7 +120,7 @@ function ForecastBars({ db, days = 14 }: { db: Db; days?: number }) {
       >
         <motion.span
           className="bg-token-sunset-pink min-w-0 flex-1 rounded-t-[3px]"
-          initial={reduce ? false : { height: 0 }}
+          initial={{ height: 0 }}
           animate={{
             height: series.overdue === 0 ? 3 : `${Math.max(6, (series.overdue / max) * 100)}%`,
           }}
@@ -133,7 +133,7 @@ function ForecastBars({ db, days = 14 }: { db: Db; days?: number }) {
             className={`min-w-0 flex-1 rounded-t-[3px] ${
               v === 0 ? "bg-token-border" : "bg-token-sunset-amber"
             }`}
-            initial={reduce ? false : { height: 0 }}
+            initial={{ height: 0 }}
             animate={{ height: v === 0 ? 3 : `${Math.max(6, (v / max) * 100)}%` }}
             transition={
               reduce
@@ -188,7 +188,7 @@ function MaturityBar({ db }: { db: Db }) {
           <motion.span
             key={b.label}
             className={b.tone}
-            initial={reduce ? false : { width: 0 }}
+            initial={{ width: 0 }}
             animate={{ width: `${(b.value / total) * 100}%` }}
             transition={
               reduce
@@ -259,7 +259,7 @@ function FolderBreakdown({ db }: { db: Db }) {
           <div className="bg-border h-2 w-full overflow-hidden rounded-full">
             <motion.span
               className={`swatch-fill block h-full rounded-full ${r.swatch}`}
-              initial={reduce ? false : { width: 0 }}
+              initial={{ width: 0 }}
               animate={{ width: `${(r.count / max) * 100}%` }}
               transition={
                 reduce

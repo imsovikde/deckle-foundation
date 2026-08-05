@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { springs } from "@anneal/design";
+import { durations, springs } from "@anneal/design";
 import { LogoCorner, SunsetAura } from "@/components/Chrome";
 import { StampCluster } from "@/components/StampCluster";
 import { TopNav } from "@/components/TopNav";
@@ -10,14 +10,21 @@ import { ToolStrip } from "@/components/ToolStrip";
 import { HeroPreview } from "@/components/HeroPreview";
 import { BRAND } from "@/lib/brand";
 
-const rise = (delay: number, reduce: boolean) =>
-  reduce
-    ? { initial: false as const, animate: {} }
-    : {
-        initial: { opacity: 0, y: 14 },
-        animate: { opacity: 1, y: 0 },
-        transition: { ...springs.rise, delay },
-      };
+/**
+ * `initial` is DETERMINISTIC and only the transition depends on reduced motion.
+ *
+ * Branching `initial` on `useReducedMotion()` is a hydration mismatch: the
+ * server does not know the preference and renders the animated start, the
+ * client's first render does know and renders something else. Anyone with
+ * reduced motion enabled hit it on every SSR'd surface. Gating the TRANSITION
+ * instead gives them the same result — the element lands on its final state
+ * with no perceptible motion — from markup both sides agree on.
+ */
+const rise = (delay: number, reduce: boolean) => ({
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0 },
+  transition: reduce ? { duration: durations.none } : { ...springs.rise, delay },
+});
 
 export default function LandingPage() {
   const reduce = useReducedMotion() ?? false;

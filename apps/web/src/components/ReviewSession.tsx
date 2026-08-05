@@ -142,7 +142,7 @@ export function ReviewSession({
       <div className="flex flex-1 items-center justify-center px-6 py-8">
         {finished || total === 0 ? (
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={SPRING}
             className="text-center"
@@ -170,7 +170,7 @@ export function ReviewSession({
                 key={card.id}
                 type="button"
                 onClick={reveal}
-                initial={reduce ? false : { opacity: 0, y: 18, rotateX: -6 }}
+                initial={{ opacity: 0, y: 18, rotateX: -6 }}
                 animate={{ opacity: 1, y: 0, rotateX: 0 }}
                 exit={reduce ? { opacity: 0 } : { opacity: 0, y: -14, filter: "blur(3px)" }}
                 transition={SPRING}
@@ -180,7 +180,7 @@ export function ReviewSession({
                 <p className="font-serif text-2xl leading-snug">{card.front}</p>
                 {revealed ? (
                   <motion.span
-                    initial={reduce ? false : { opacity: 0, y: -6 }}
+                    initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={SPRING}
                     className="flex flex-col items-center gap-4"

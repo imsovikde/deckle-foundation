@@ -104,7 +104,7 @@ export function HeroPreview() {
                 padding: pad,
                 zIndex: c.z,
               }}
-              initial={reduce ? false : { opacity: 0, y: 26, rotate: c.rotate - 6, x }}
+              initial={{ opacity: 0, y: 26, rotate: c.rotate - 6, x }}
               animate={{ opacity: 1, y: 0, rotate: c.rotate, x }}
               transition={
                 reduce

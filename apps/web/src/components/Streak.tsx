@@ -64,7 +64,7 @@ export function DayGlyph({
         return (
           <motion.g
             key={i}
-            initial={reduce ? false : { opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={
               reduce
@@ -103,7 +103,7 @@ export function DayGlyph({
           fill="var(--sunset-blush)"
           opacity={0.85}
           transform="rotate(-7 12 30.5)"
-          initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+          initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 0.85, scale: 1 }}
           transition={reduce ? { duration: durations.none } : { ...SPRING, delay }}
         />

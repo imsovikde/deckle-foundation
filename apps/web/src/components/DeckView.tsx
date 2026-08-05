@@ -165,7 +165,7 @@ export function DeckView({
               <motion.li
                 key={card.id}
                 layout={!reduce}
-                initial={reduce ? false : { opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, filter: "blur(2px)" }}
                 transition={springs.reveal}
