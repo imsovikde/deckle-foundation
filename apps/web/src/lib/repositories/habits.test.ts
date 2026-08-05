@@ -227,3 +227,141 @@ describe("the log stays append-only through the repository", () => {
     expect(names.filter((n) => /deleteEvent|removeEvent|updateEvent|purge/i.test(n))).toEqual([]);
   });
 });
+
+describe("soft delete and restore (PRD H-06)", () => {
+  it("removes the habit from the list without removing the row", () => {
+    const repo = build();
+    const habit = repo.create(ALICE, { name: "Read" })!;
+    expect(repo.remove(ALICE, habit.id)).toBe(true);
+
+    expect(repo.list(ALICE)).toEqual([]);
+    expect(repo.find(ALICE, habit.id)).toBeNull();
+    // The row is still there — that is what makes it reversible.
+    expect(repo.listDeleted(ALICE).map((h) => h.id)).toEqual([habit.id]);
+  });
+
+  it("restores it", () => {
+    const repo = build();
+    const habit = repo.create(ALICE, { name: "Read" })!;
+    repo.remove(ALICE, habit.id);
+    expect(repo.restore(ALICE, habit.id)).toBe(true);
+    expect(repo.list(ALICE).map((h) => h.name)).toEqual(["Read"]);
+  });
+
+  it("cascades to the log by APPENDING tombstones, never by erasing", () => {
+    const repo = build();
+    const habit = repo.create(ALICE, { name: "Read" })!;
+    repo.log(ALICE, {
+      habitId: habit.id,
+      attributedDay: "2026-08-02",
+      zone: "UTC",
+      payload: { type: "completed" },
+    });
+    const before = repo.events(ALICE).length;
+
+    repo.remove(ALICE, habit.id);
+
+    const after = repo.events(ALICE);
+    expect(after.length).toBeGreaterThan(before); // the log only ever grows
+    expect(after.filter((e) => e.tombstone).length).toBe(1);
+    expect(repo.historyFor(ALICE, habit.id)).toEqual([]);
+  });
+
+  it("refuses to delete another actor's habit", () => {
+    const repo = build();
+    const habit = repo.create(ALICE, { name: "Read" })!;
+    expect(repo.remove(MALLORY, habit.id)).toBe(false);
+    expect(repo.remove(MALLORY, "does-not-exist")).toBe(false);
+    expect(repo.list(ALICE)).toHaveLength(1);
+  });
+
+  it("requires full assurance to delete", () => {
+    const repo = build();
+    const habit = repo.create(ALICE, { name: "Read" })!;
+    expect(repo.remove(actor("alice", { aal: 1 }), habit.id)).toBe(false);
+    expect(repo.list(ALICE)).toHaveLength(1);
+  });
+});
+
+describe("archive (PRD H-05)", () => {
+  it("moves the habit out of the active list and back", () => {
+    const repo = build();
+    const habit = repo.create(ALICE, { name: "Read" })!;
+    repo.archive(ALICE, habit.id);
+    expect(repo.list(ALICE)).toEqual([]);
+    expect(repo.listArchived(ALICE).map((h) => h.name)).toEqual(["Read"]);
+
+    repo.unarchive(ALICE, habit.id);
+    expect(repo.list(ALICE).map((h) => h.name)).toEqual(["Read"]);
+    expect(repo.listArchived(ALICE)).toEqual([]);
+  });
+
+  it("refuses to archive another actor's habit", () => {
+    const repo = build();
+    const habit = repo.create(ALICE, { name: "Read" })!;
+    expect(repo.archive(MALLORY, habit.id)).toBe(false);
+    expect(repo.list(ALICE)).toHaveLength(1);
+  });
+});
+
+describe("log entry CRUD (PRD H-07)", () => {
+  const entry = (repo: HabitRepository, habitId: string, day = "2026-08-02") =>
+    repo.log(ALICE, {
+      habitId,
+      attributedDay: day,
+      zone: "UTC",
+      payload: { type: "completed" },
+    })!;
+
+  it("edits by superseding, keeping the original", () => {
+    const repo = build();
+    const habit = repo.create(ALICE, { name: "Read" })!;
+    const first = entry(repo, habit.id);
+
+    const corrected = repo.editLogEntry(ALICE, first.id, { type: "skipped" });
+    expect(corrected).not.toBeNull();
+    expect(corrected!.supersedesId).toBe(first.id);
+
+    expect(repo.events(ALICE)).toHaveLength(2); // history intact
+    const standing = repo.historyFor(ALICE, habit.id);
+    expect(standing).toHaveLength(1);
+    expect(standing[0]!.payload.type).toBe("skipped");
+  });
+
+  it("deletes by tombstone, keeping the original", () => {
+    const repo = build();
+    const habit = repo.create(ALICE, { name: "Read" })!;
+    const first = entry(repo, habit.id);
+
+    expect(repo.deleteLogEntry(ALICE, first.id)).toBe(true);
+    expect(repo.events(ALICE)).toHaveLength(2);
+    expect(repo.historyFor(ALICE, habit.id)).toEqual([]);
+  });
+
+  it("refuses to touch another actor's entry, and says nothing about it", () => {
+    const repo = build();
+    const habit = repo.create(ALICE, { name: "Read" })!;
+    const first = entry(repo, habit.id);
+
+    expect(repo.editLogEntry(MALLORY, first.id, { type: "skipped" })).toBeNull();
+    expect(repo.editLogEntry(MALLORY, "does-not-exist", { type: "skipped" })).toBeNull();
+    expect(repo.deleteLogEntry(MALLORY, first.id)).toBe(false);
+    expect(repo.deleteLogEntry(MALLORY, "does-not-exist")).toBe(false);
+
+    // Untouched.
+    expect(repo.historyFor(ALICE, habit.id)).toHaveLength(1);
+  });
+});
+
+describe("reorder (PRD H-12)", () => {
+  it("stores the order per user and never touches another actor's rows", () => {
+    const repo = build();
+    const a = repo.create(ALICE, { name: "A" })!;
+    const b = repo.create(ALICE, { name: "B" })!;
+    const m = repo.create(MALLORY, { name: "M" })!;
+
+    repo.reorder(ALICE, [b.id, a.id, m.id]);
+    expect(repo.list(ALICE).map((h) => h.name)).toEqual(["B", "A"]);
+    expect(repo.list(MALLORY).map((h) => h.name)).toEqual(["M"]);
+  });
+});

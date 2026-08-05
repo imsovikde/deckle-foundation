@@ -80,6 +80,8 @@ export type HabitRowProps = {
   entry: LoggedEvent | null;
   timer: RunningTimer | undefined;
   onLog: (payload: NewPayload, supersedesId?: string) => void;
+  /** Withdraw today's entry entirely, by tombstone. See `fireOrUndo`. */
+  onUndo: (eventId: string) => void;
   onStartTimer: () => void;
   onStopTimer: () => void;
   onOpen: () => void;
@@ -92,6 +94,7 @@ export function HabitRow({
   entry,
   timer,
   onLog,
+  onUndo,
   onStartTimer,
   onStopTimer,
   onOpen,
@@ -104,8 +107,24 @@ export function HabitRow({
   const done = isSatisfied(habit, payload);
 
   const fire = (next: NewPayload) => {
-    play(done ? "back" : "success");
+    play("success");
     onLog(next, entry?.id);
+  };
+
+  /**
+   * UNDO REMOVES THE ENTRY. It does not replace it with a skip.
+   *
+   * A skip is an honest "not today" and it deliberately COUNTS — it keeps a
+   * streak alive. So logging a skip to undo a completion left the row still
+   * reading as satisfied and the second tap did nothing: the control latched on
+   * and there was no way back. Withdrawing the entry by tombstone returns the
+   * row to "not yet today", which is what the tap means, and the log keeps both
+   * the completion and its withdrawal.
+   */
+  const undo = () => {
+    if (!entry) return;
+    play("back");
+    onUndo(entry.id);
   };
 
   return (
@@ -155,6 +174,7 @@ export function HabitRow({
         running={Boolean(timer)}
         reduce={reduce}
         onFire={fire}
+        onUndo={undo}
         onStartTimer={() => {
           play("click");
           onStartTimer();
@@ -243,6 +263,7 @@ function PrimaryAction({
   running,
   reduce,
   onFire,
+  onUndo,
   onStartTimer,
   onStopTimer,
 }: {
@@ -252,6 +273,7 @@ function PrimaryAction({
   running: boolean;
   reduce: boolean;
   onFire: (p: NewPayload) => void;
+  onUndo: () => void;
   onStartTimer: () => void;
   onStopTimer: () => void;
 }) {
@@ -311,11 +333,13 @@ function PrimaryAction({
             next ? `Tick ${next.label} on ${habit.name}` : `Clear ${habit.name}'s checklist`
           }
           onClick={() =>
-            onFire({
-              type: "checklist",
-              done: next ? [...doneIds, next.id] : [],
-              total: items.length,
-            })
+            done
+              ? onUndo()
+              : onFire({
+                  type: "checklist",
+                  done: next ? [...doneIds, next.id] : [],
+                  total: items.length,
+                })
           }
           className={shell(done ? satisfied : filled)}
         >
@@ -351,7 +375,7 @@ function PrimaryAction({
           {...common}
           aria-label={done ? `Undo ${habit.name}` : `Complete ${habit.name}`}
           aria-pressed={done}
-          onClick={() => onFire(done ? { type: "skipped" } : { type: "completed" })}
+          onClick={() => (done ? onUndo() : onFire({ type: "completed" }))}
           className={shell(done ? satisfied : filled)}
         >
           <CheckIcon size={20} />

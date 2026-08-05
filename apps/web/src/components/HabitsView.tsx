@@ -106,6 +106,7 @@ export function HabitsView() {
                     ...(supersedesId !== undefined ? { supersedesId } : {}),
                   })
                 }
+                onUndo={(eventId) => habits.deleteEntry(eventId)}
                 onStartTimer={() => habits.startTimer(habit.id)}
                 onStopTimer={() => habits.stopTimer(habit.id)}
                 onOpen={() => setOpenId(habit.id)}
@@ -161,9 +162,16 @@ export function HabitsView() {
       />
       {calendar}
 
+      {/*
+        AnimatePresence tracks its children BY KEY. Two sibling conditionals
+        without keys are indistinguishable to it, so the leaving one is never
+        matched to an exit and never unmounts — the sheet stays on screen
+        forever. Caught by driving the real flow in a browser; every automated
+        check was green.
+      */}
       <AnimatePresence>
         {creating && (
-          <Sheet onClose={() => setCreating(false)} reduce={reduce} title="New habit">
+          <Sheet key="create" onClose={() => setCreating(false)} reduce={reduce} title="New habit">
             <CreateHabit
               onCancel={() => setCreating(false)}
               onCreate={(input) => {
@@ -176,7 +184,7 @@ export function HabitsView() {
         )}
 
         {open && (
-          <Sheet onClose={() => setOpenId(null)} reduce={reduce} title={open.name}>
+          <Sheet key={open.id} onClose={() => setOpenId(null)} reduce={reduce} title={open.name}>
             <HabitDetail
               habit={open}
               history={habits.historyFor(open.id)}
