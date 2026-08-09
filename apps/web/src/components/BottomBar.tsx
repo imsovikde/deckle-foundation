@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { pressScale, springs } from "@anneal/design";
+import { durations, pressScale, springs } from "@anneal/design";
 import { Doodle } from "./primitives";
 import { useSound } from "./providers";
 import { cn } from "@/lib/utils";
@@ -72,10 +72,29 @@ function NavItem({ destination }: { destination: Destination }) {
   );
 
   const className = cn(
-    "flex min-h-[52px] min-w-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5",
+    "nav-item flex min-h-[52px] min-w-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5",
     "transition-token-colors",
-    active ? "nav-item-active text-foreground" : "text-foreground-faint hover:text-foreground",
+    active ? "text-foreground" : "text-foreground-faint hover:text-foreground",
   );
+
+  /*
+   * The marker SLIDES between destinations rather than blinking out of one and
+   * into the next (UI-UX §3). One `layoutId` shared by every item is what makes
+   * the two markers the same object to Motion, so the change of active item is
+   * one movement.
+   *
+   * `springs.navDot` is the spring the top nav's dot already uses. The two
+   * markers are the same idea in two places and must not be two different
+   * feels.
+   */
+  const marker = active ? (
+    <motion.span
+      layoutId="nav-dot"
+      className="nav-marker"
+      transition={reduce ? { duration: durations.none } : springs.navDot}
+      aria-hidden
+    />
+  ) : null;
 
   const label_ = showBadge ? `${label}, ${badge}` : label;
   const shared = {
@@ -87,6 +106,7 @@ function NavItem({ destination }: { destination: Destination }) {
   if (href) {
     return (
       <Link {...shared} href={href} onClick={() => play("click")}>
+        {marker}
         {body}
       </Link>
     );
@@ -104,6 +124,7 @@ function NavItem({ destination }: { destination: Destination }) {
         onSelect?.();
       }}
     >
+      {marker}
       {body}
     </motion.button>
   );
