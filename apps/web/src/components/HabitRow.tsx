@@ -128,6 +128,7 @@ export function HabitRow({
 
   const swatch = resolveSwatch(habit.id, habit.colour);
   const textureIndex = resolveTextureIndex(habit.id, habit.texture);
+  const detail = detailLine(habit);
 
   const fire = (next: NewPayload) => {
     play("success");
@@ -238,6 +239,11 @@ export function HabitRow({
           <span className="swatch-ink/70 mt-0.5 block truncate text-xs opacity-70">
             {timer ? HHMMSS(elapsed) : stateLine(habit, payload, streak)}
           </span>
+          {detail && (
+            <span className="swatch-ink mt-0.5 block truncate text-[11px] opacity-55">
+              {detail}
+            </span>
+          )}
           <span className="mt-1.5 flex gap-[2px]" aria-hidden>
             {strip.map((e, i) => (
               <span
@@ -307,6 +313,39 @@ export function isSatisfied(habit: HabitDto, p: StoredPayload | undefined): bool
       return p.done.length >= (habit.config.minRequired ?? Math.max(1, p.total));
     default:
       return false;
+  }
+}
+
+/**
+ * WHAT THE HABIT ASKS OF YOU, on the row, without opening anything.
+ *
+ * `stateLine` says how today is going. This says what "done" actually MEANS —
+ * eight glasses, fifteen minutes, the steps by name. Those facts were only
+ * legible after tapping into the habit, which turned the list into a set of
+ * names whose definitions you had to already remember; "5 min meditation" and
+ * "20 min meditation" were the same row twice. Putting the definition on the
+ * surface is ZF-2: the answer belongs where the question is asked, not one
+ * navigation away.
+ *
+ * `null` where there is nothing to say — a BINARY habit's name IS its
+ * definition, and a line reading "done or not" is chrome.
+ */
+function detailLine(habit: HabitDto): string | null {
+  const target = habit.config.target;
+  // "at least" is the default and goes unsaid; "at most" changes the meaning.
+  const bound = habit.config.comparator === "AT_MOST" ? "at most " : "";
+
+  switch (habit.type) {
+    case "QUANTITATIVE":
+      return target === undefined ? null : `${bound}${target} ${habit.config.unit ?? "times"}`;
+    case "DURATION":
+      return target === undefined ? null : `${bound}${target} min`;
+    case "CHECKLIST": {
+      const labels = (habit.config.items ?? []).map((i) => i.label).filter(Boolean);
+      return labels.length > 0 ? labels.join(" · ") : null;
+    }
+    default:
+      return null;
   }
 }
 

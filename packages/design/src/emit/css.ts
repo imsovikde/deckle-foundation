@@ -121,6 +121,40 @@ const swatchClasses = (): string => {
       `--sw-border: ${rgba(staticColors["ink-untinted"], untintedBorderAlpha)};`,
     ]),
   );
+
+  /*
+   * THE SAME TEN COLOURS, RE-SEATED FOR THE DARK THEME.
+   *
+   * The swatch backgrounds above are light-theme SURFACES — tangerine #E67728,
+   * lemon #EDE489 — and they were being painted at full strength on a #0b0b0c
+   * page, with their dark ink still on top. Ten luminous blocks on near-black:
+   * the cards fought the page for attention, and the text on them was the least
+   * legible thing on screen. That is the "colours are heavy / the detail is not
+   * clearly visible in dark mode" report, and it is not a taste question — it is
+   * a light-theme value used unchanged where it does not belong.
+   *
+   * Dark mode INVERTS the relationship rather than dimming it. The hue moves
+   * from the fill to the ink: the card becomes the page's own surface carrying a
+   * trace of the hue, and the hue itself — lifted toward white — becomes the
+   * text. Identity survives (a plum habit still reads plum), contrast stops
+   * being an accident.
+   *
+   * Derived, not authored: every value below is `color-mix` on the ONE hex the
+   * palette already defines, so the two themes cannot drift and no eleventh
+   * colour is invented (CLAUDE.md rule 14). Measured on the extremes —
+   * tangerine 6.6:1, lemon 10.6:1 — both clear WCAG AA for body text.
+   */
+  const surface = darkColors.surface;
+  defs.push(
+    ...paletteSwatches.map((s) =>
+      block(`.dark .swatch-${s.slug}`, [
+        `--sw-bg: color-mix(in srgb, ${s.bg} 14%, ${surface});`,
+        `--sw-fg: color-mix(in srgb, ${s.bg} 78%, #ffffff);`,
+        `--sw-border: color-mix(in srgb, ${s.bg} 30%, transparent);`,
+        `--sw-ink: color-mix(in srgb, ${s.bg} 52%, ${surface});`,
+      ]),
+    ),
+  );
   const consumers = [
     block(".swatch-surface", [
       "background-color: var(--sw-bg);",

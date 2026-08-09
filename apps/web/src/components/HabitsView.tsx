@@ -10,7 +10,7 @@ import { BottomBar, ToolButton } from "./BottomBar";
 import { useAppNav } from "./AppNav";
 import { HabitRow, isSatisfied } from "./HabitRow";
 import { Doodle, TextureCanvas, textureSeed } from "./primitives";
-import { HoldToDelete, IconPicker, LookPicker, type Look } from "./pickers";
+import { HoldToDelete, IconPicker, LookPicker, useSurprise, type Look } from "./pickers";
 import { ArrowLeftIcon, CloseIcon } from "./icons";
 import { useSound } from "./providers";
 import { cn } from "@/lib/utils";
@@ -237,10 +237,23 @@ export function HabitsView() {
  * A conditional section of the creation form, arriving and leaving as a section
  * rather than appearing instantly.
  *
- * `height: auto` is animated deliberately — it is the one place in this form
- * where a layout property has to move, because the controls below it must
- * travel with it rather than jump. Everything else in the transition is
- * compositor-only.
+ * THE OPEN HEIGHT IS CONTENT-DRIVEN, NEVER MEASURED, and that is the whole
+ * point of the grid.
+ *
+ * This used to animate `height: 0 -> auto`. Motion resolves `auto` by MEASURING
+ * the content once and animating to that pixel value, which it then leaves on
+ * the element. The moment the content changed size afterwards — "Add a step" is
+ * exactly that — the container kept the stale height while its children kept
+ * their real one, and `overflow: hidden` did not save it: the step inputs
+ * carried on painting straight through the colour preview and the picker below.
+ * Measured at 375px: a 0px-tall box holding 201px of content, step 1 ending at
+ * y=620 over a card starting at y=599. That was the reported "step 1 / step 2 /
+ * step 3 borders overlapping", and it was never a z-index or a border.
+ *
+ * `grid-template-rows: 0fr -> 1fr` has no measurement in it. `1fr` floors at
+ * `auto`, so the row is re-resolved against the real content on every layout
+ * pass and a step added after the spring settles simply makes the section
+ * taller. There is nothing left to go stale.
  */
 function Reveal({ show, children }: { show: boolean; children: React.ReactNode }) {
   const reduce = useReducedMotion() ?? false;
@@ -248,13 +261,14 @@ function Reveal({ show, children }: { show: boolean; children: React.ReactNode }
     <AnimatePresence initial={false}>
       {show && (
         <motion.div
-          initial={reduce ? false : { opacity: 0, height: 0, y: -6 }}
-          animate={{ opacity: 1, height: "auto", y: 0 }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0, y: -6 }}
+          initial={reduce ? false : { opacity: 0, gridTemplateRows: "0fr" }}
+          animate={{ opacity: 1, gridTemplateRows: "1fr" }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, gridTemplateRows: "0fr" }}
           transition={reduce ? { duration: durations.none } : springs.panel}
-          className="overflow-hidden"
+          className="grid"
         >
-          {children}
+          {/* `min-h-0` is what lets the row collapse below its content. */}
+          <div className="min-h-0 overflow-hidden">{children}</div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -376,6 +390,20 @@ function CreateHabit({
   const [atMost, setAtMost] = useState(false);
   const [items, setItems] = useState<string[]>([""]);
 
+  /*
+   * The slot machine, on habits too.
+   *
+   * `LookPicker` takes `onSurprise` and falls back to CLEARING the look when it
+   * is absent — so the habit sheet, which never passed one, had a "✨ surprise
+   * me" button that reset the colour and texture to nothing and picked no icon.
+   * The library passed `useSurprise` from the day it shipped; habits simply
+   * never got the wire. Same hook, same cadence, same sounds — one behaviour.
+   */
+  const { shuffle } = useSurprise(({ color, texture, icon: ic }) => {
+    setLook({ color, texture });
+    setIcon(ic);
+  });
+
   const numeric = type === "QUANTITATIVE" || type === "DURATION";
 
   const submit = (e: React.FormEvent) => {
@@ -470,7 +498,7 @@ function CreateHabit({
       </fieldset>
 
       <Reveal show={numeric}>
-        <div className="flex flex-wrap items-center gap-2 pb-px">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setAtMost((v) => !v)}
@@ -503,7 +531,7 @@ function CreateHabit({
       </Reveal>
 
       <Reveal show={type === "CHECKLIST"}>
-        <div className="flex flex-col gap-2 pb-px">
+        <div className="flex flex-col gap-2">
           {items.map((value, i) => (
             <div key={i} className="flex items-center gap-2">
               <input
@@ -536,7 +564,7 @@ function CreateHabit({
       </Reveal>
 
       <LookPreview name={name} icon={icon} look={look} />
-      <LookPicker value={look} onChange={setLook} />
+      <LookPicker value={look} onChange={setLook} onSurprise={shuffle} />
 
       <div className="mt-2 flex items-center justify-between">
         <button
@@ -591,6 +619,10 @@ function HabitDetail({
   const [icon, setIcon] = useState(habit.icon);
   const [look, setLook] = useState<Look>({ color: habit.colour, texture: habit.texture });
   const [pickerOpen, setPickerOpen] = useState(false);
+  const { shuffle } = useSurprise(({ color, texture, icon: ic }) => {
+    setLook({ color, texture });
+    setIcon(ic);
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -640,7 +672,7 @@ function HabitDetail({
             />
           </div>
           <LookPreview name={name} icon={icon} look={look} />
-          <LookPicker value={look} onChange={setLook} />
+          <LookPicker value={look} onChange={setLook} onSurprise={shuffle} />
           <div className="flex items-center justify-between">
             <button
               type="button"

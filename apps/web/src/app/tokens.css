@@ -438,6 +438,76 @@
   --sw-border: rgba(138, 133, 120, 0.35);
 }
 
+.dark .swatch-burnt-orange {
+  --sw-bg: color-mix(in srgb, #E67728 14%, #141416);
+  --sw-fg: color-mix(in srgb, #E67728 78%, #ffffff);
+  --sw-border: color-mix(in srgb, #E67728 30%, transparent);
+  --sw-ink: color-mix(in srgb, #E67728 52%, #141416);
+}
+
+.dark .swatch-cream {
+  --sw-bg: color-mix(in srgb, #B4996A 14%, #141416);
+  --sw-fg: color-mix(in srgb, #B4996A 78%, #ffffff);
+  --sw-border: color-mix(in srgb, #B4996A 30%, transparent);
+  --sw-ink: color-mix(in srgb, #B4996A 52%, #141416);
+}
+
+.dark .swatch-cobalt {
+  --sw-bg: color-mix(in srgb, #7887DC 14%, #141416);
+  --sw-fg: color-mix(in srgb, #7887DC 78%, #ffffff);
+  --sw-border: color-mix(in srgb, #7887DC 30%, transparent);
+  --sw-ink: color-mix(in srgb, #7887DC 52%, #141416);
+}
+
+.dark .swatch-leaf {
+  --sw-bg: color-mix(in srgb, #C7D9C1 14%, #141416);
+  --sw-fg: color-mix(in srgb, #C7D9C1 78%, #ffffff);
+  --sw-border: color-mix(in srgb, #C7D9C1 30%, transparent);
+  --sw-ink: color-mix(in srgb, #C7D9C1 52%, #141416);
+}
+
+.dark .swatch-ink {
+  --sw-bg: color-mix(in srgb, #C9C9C1 14%, #141416);
+  --sw-fg: color-mix(in srgb, #C9C9C1 78%, #ffffff);
+  --sw-border: color-mix(in srgb, #C9C9C1 30%, transparent);
+  --sw-ink: color-mix(in srgb, #C9C9C1 52%, #141416);
+}
+
+.dark .swatch-brick {
+  --sw-bg: color-mix(in srgb, #D7241D 14%, #141416);
+  --sw-fg: color-mix(in srgb, #D7241D 78%, #ffffff);
+  --sw-border: color-mix(in srgb, #D7241D 30%, transparent);
+  --sw-ink: color-mix(in srgb, #D7241D 52%, #141416);
+}
+
+.dark .swatch-mustard {
+  --sw-bg: color-mix(in srgb, #EDE489 14%, #141416);
+  --sw-fg: color-mix(in srgb, #EDE489 78%, #ffffff);
+  --sw-border: color-mix(in srgb, #EDE489 30%, transparent);
+  --sw-ink: color-mix(in srgb, #EDE489 52%, #141416);
+}
+
+.dark .swatch-rose {
+  --sw-bg: color-mix(in srgb, #E39BAA 14%, #141416);
+  --sw-fg: color-mix(in srgb, #E39BAA 78%, #ffffff);
+  --sw-border: color-mix(in srgb, #E39BAA 30%, transparent);
+  --sw-ink: color-mix(in srgb, #E39BAA 52%, #141416);
+}
+
+.dark .swatch-teal {
+  --sw-bg: color-mix(in srgb, #9ECEBB 14%, #141416);
+  --sw-fg: color-mix(in srgb, #9ECEBB 78%, #ffffff);
+  --sw-border: color-mix(in srgb, #9ECEBB 30%, transparent);
+  --sw-ink: color-mix(in srgb, #9ECEBB 52%, #141416);
+}
+
+.dark .swatch-plum {
+  --sw-bg: color-mix(in srgb, #BCA8DC 14%, #141416);
+  --sw-fg: color-mix(in srgb, #BCA8DC 78%, #ffffff);
+  --sw-border: color-mix(in srgb, #BCA8DC 30%, transparent);
+  --sw-ink: color-mix(in srgb, #BCA8DC 52%, #141416);
+}
+
 .swatch-surface {
   background-color: var(--sw-bg);
   border-color: var(--sw-border);
