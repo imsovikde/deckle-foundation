@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { LogoCorner, SunsetAura } from "@/components/Chrome";
+import { ChromeControls, LogoCorner, SunsetAura } from "@/components/Chrome";
 import { BottomBar } from "@/components/BottomBar";
 import { useAppNav } from "@/components/AppNav";
 import { Dashboard } from "@/components/Dashboard";
@@ -12,7 +12,7 @@ import { ArrowLeftIcon, CheckIcon, DownloadIcon, UploadIcon } from "@/components
 import { useSound, useTheme } from "@/components/providers";
 import { HoldToDelete } from "@/components/pickers";
 import { useLibrary, type Db } from "@/lib/store";
-import { computeStreak, todayIso } from "@/lib/schedule";
+import { todayIso } from "@/lib/schedule";
 import { BRAND } from "@/lib/brand";
 
 type Status = { kind: "idle" } | { kind: "ok"; text: string } | { kind: "error"; text: string };
@@ -75,20 +75,14 @@ function parseDb(raw: string): { ok: true; db: Db } | { ok: false; reason: strin
 export default function ProfilePage() {
   const db = useLibrary(false);
   // Profile is a destination, not a screen with tools — tier 2 is absent here.
-  const { destinations, calendar } = useAppNav({ basePath: "/app" });
+  const { destinations, streak, onStreak, calendar } = useAppNav({ basePath: "/app" });
   const { play } = useSound();
   const { theme, toggle } = useTheme();
   const fileInput = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
-  const streak = useMemo(() => {
-    const active = new Set(
-      Object.entries(db.activity)
-        .filter(([, n]) => n > 0)
-        .map(([d]) => d),
-    );
-    return computeStreak(active, todayIso()).current;
-  }, [db.activity]);
+  // The streak comes from `useAppNav`, which already derives it for the chrome
+  // chip. Computing it a second time here was the same reduction written twice.
 
   const snapshot: Db = useMemo(
     () => ({
@@ -133,6 +127,14 @@ export default function ProfilePage() {
     <main className="pad-bottom-bar relative min-h-dvh w-full pt-16">
       <SunsetAura />
       <LogoCorner />
+      {/*
+        Profile was the one destination with no top chrome at all, so the
+        theme toggle, the search and the streak simply vanished on arriving
+        here. Global controls that exist on four screens and not the fifth
+        are worse than ones that do not exist: you learn where they are and
+        then they are gone (P1, A2).
+      */}
+      <ChromeControls onSearch={() => {}} streak={streak} onStreak={onStreak} />
 
       <div className="mx-auto w-full max-w-3xl px-6">
         <Link

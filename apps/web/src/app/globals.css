@@ -771,11 +771,22 @@
  * The opacity is what keeps it a texture and not an illustration: the row still
  * has to pass contrast with the name sitting on top of it.
  */
+/*
+ * 0.18 was too faint for the MOTION to survive, which is why a texture that
+ * visibly moves in the picker looked frozen once it was on a card. The picker
+ * draws its swatch at full strength; the card was drawing the same animation at
+ * eighteen percent, where a breathe of a few percent is below the point at which
+ * it can be seen at all. The algorithm was running the whole time.
+ *
+ * 0.26 keeps it a texture rather than an illustration — the name still sits on
+ * `--sw-fg` over the card's own `--sw-bg`, and the texture ink is the midpoint
+ * of those two, so it can never approach the contrast of the text above it.
+ */
 .habit-row-texture {
   position: absolute;
   inset: 0;
   z-index: -1;
-  opacity: 0.18;
+  opacity: 0.26;
   pointer-events: none;
 }
 
