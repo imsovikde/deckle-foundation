@@ -45,6 +45,8 @@ type HabitRow = {
   config: HabitDto["config"];
   icon: string;
   colour: string | null;
+  /** Optional on the ROW, never on the DTO — rows written before the field existed. */
+  texture?: string | null;
   startDay: string;
   archivedAt: string | null;
   order: number;
@@ -78,6 +80,9 @@ const toDto = (row: HabitRow): HabitDto =>
     config: row.config,
     icon: row.icon,
     colour: row.colour,
+    // A habit stored before `texture` existed reads as "no preference" rather
+    // than failing the DTO parse and disappearing from the list.
+    texture: row.texture ?? null,
     startDay: row.startDay,
     archivedAt: row.archivedAt,
     order: row.order,
@@ -147,6 +152,7 @@ export class HabitRepository {
       config: parsed.data.config,
       icon: parsed.data.icon,
       colour: parsed.data.colour,
+      texture: parsed.data.texture,
       startDay: new Date(this.deps.clock.now()).toISOString().slice(0, 10),
       archivedAt: null,
       deletedAt: null,

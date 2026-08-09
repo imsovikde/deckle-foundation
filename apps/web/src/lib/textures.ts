@@ -61,7 +61,11 @@ const waveformBars = defineTexture<{ jitter: number; phase: number }[]>({
     ctx.fillStyle = rgba(ink, 0.75);
     bars.forEach((bar, i) => {
       const envelope = Math.sin((Math.PI * i) / (n - 1)) ** 0.7;
-      const breathe = 1 + 0.08 * Math.sin(0.9 * t + bar.phase);
+      // 0.08 was inside the noise floor of the bars' own random jitter, so the
+      // texture read as static however long you watched it. 0.22 is a waveform
+      // moving; anything past that stops being a surface and starts being a
+      // chart.
+      const breathe = 1 + 0.22 * Math.sin(0.9 * t + bar.phase);
       const h = (0.22 + 0.78 * envelope) * (TEX_H - 8) * bar.jitter * breathe;
       ctx.fillRect(i * step, (TEX_H - h) / 2, 1.4, h);
     });
@@ -85,8 +89,18 @@ const gridBlocks = defineTexture<{ c: number; r: number; phase: number; base: nu
   },
   draw: (ctx, t, cells, ink) => {
     for (const cell of cells) {
-      const pulse = 0.85 + 0.15 * Math.sin(1.1 * t + cell.phase);
-      ctx.fillStyle = rgba(ink, cell.base * pulse);
+      /*
+       * The pulse was multiplicative on `base`, so the dimmest cells — 55% of
+       * them, at base 0.16 — swung between alpha 0.136 and 0.184. That is a
+       * change no display resolves and no eye notices.
+       *
+       * Making it ADDITIVE gives every cell the same absolute swing regardless
+       * of its base, so the quiet majority of the grid animates as visibly as
+       * the bright minority. Clamped because base 0.62 plus a full swing would
+       * otherwise leave the 0..1 alpha range.
+       */
+      const pulse = 0.14 * Math.sin(1.1 * t + cell.phase);
+      ctx.fillStyle = rgba(ink, Math.max(0.04, Math.min(0.9, cell.base + pulse)));
       ctx.fillRect(8.5 * cell.c, 8.5 * cell.r, 7, 7);
     }
   },

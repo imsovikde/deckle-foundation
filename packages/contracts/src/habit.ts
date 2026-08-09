@@ -76,6 +76,12 @@ export const createHabitSchema = z.object({
   /** A doodle slug or an emoji. */
   icon: z.string().max(64).default("checklist"),
   colour: z.string().max(32).nullable().default(null),
+  /**
+   * A texture slug. `null` means "no preference", and the interface derives a
+   * stable one from the habit's id — the same rule `colour` already follows, so
+   * a habit created from a name alone still looks like itself (ZF-3).
+   */
+  texture: z.string().max(32).nullable().default(null),
 });
 export type CreateHabitInput = z.input<typeof createHabitSchema>;
 
@@ -96,6 +102,7 @@ export const habitDtoSchema = z.object({
   config: habitConfigSchema,
   icon: z.string(),
   colour: z.string().nullable(),
+  texture: z.string().nullable(),
   /** `YYYY-MM-DD`. */
   startDay: z.string(),
   archivedAt: z.string().nullable(),

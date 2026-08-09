@@ -194,8 +194,44 @@ describe("output DTOs only (TRD §12)", () => {
     expect(habit).not.toHaveProperty("ownerId");
     expect(habit).not.toHaveProperty("createdAt");
     expect(Object.keys(habit).sort()).toEqual(
-      ["archivedAt", "colour", "config", "icon", "id", "name", "order", "startDay", "type"].sort(),
+      [
+        "archivedAt",
+        "colour",
+        "config",
+        "icon",
+        "id",
+        "name",
+        "order",
+        "startDay",
+        "texture",
+        "type",
+      ].sort(),
     );
+  });
+
+  /**
+   * A habit stored before `texture` existed must still read. The DTO is parsed,
+   * not cast, so a missing field is a thrown error and a habit that vanishes
+   * from the list — not a field that quietly reads as undefined.
+   */
+  it("reads a row written before texture existed", () => {
+    const storage = createMemoryAdapter();
+    const repo = new HabitRepository({
+      storage,
+      clock: { now: () => Date.parse("2026-08-09T00:00:00Z") },
+      ids: { nextId: () => "h1" },
+    });
+    const created = repo.create(ALICE, { name: "Legacy" })!;
+
+    const rows = storage.read<Record<string, unknown>[]>("anneal-habits", []);
+    storage.write(
+      "anneal-habits",
+      rows.map(({ texture: _texture, ...rest }) => rest),
+    );
+
+    const [listed] = repo.list(ALICE);
+    expect(listed?.id).toBe(created.id);
+    expect(listed?.texture).toBeNull();
   });
 });
 
