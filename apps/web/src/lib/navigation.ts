@@ -16,16 +16,12 @@ export function appDestinations({
   pathname,
   demo,
   dueCount,
-  streak,
-  onStreak,
 }: {
   /** "/app" or "/demo" — every destination is built from this. */
   basePath: string;
   pathname: string;
   demo: boolean;
   dueCount: number;
-  streak: number;
-  onStreak: () => void;
 }): Destination[] {
   const isLibrary = pathname === basePath || pathname.startsWith(`${basePath}/folders`);
   const isReview = pathname.endsWith("/review");
@@ -53,14 +49,18 @@ export function appDestinations({
       active: isReview,
       badge: dueCount,
     },
-    {
-      key: "streak",
-      label: "Streak",
-      doodle: "fire",
-      onSelect: onStreak,
-      badge: streak,
-      alwaysShowBadge: true,
-    },
+    /*
+     * STREAK IS NOT A DESTINATION AND NO LONGER SITS HERE.
+     *
+     * It was the only entry in tier 1 that navigated nowhere — it opened an
+     * overlay on top of wherever you already were. That made the bar's promise
+     * ("these are the places this application has") untrue for one fifth of it,
+     * and it spent a thumb-sized slot on a number rather than on a place.
+     *
+     * It is a global READOUT, which is precisely what the top chrome already
+     * holds (sound, theme, search) — so that is where it went. Same overlay,
+     * same count, one fewer thing competing for the one-handed arc.
+     */
   ];
 
   // The demo has no account, so it has nothing to profile.

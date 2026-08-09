@@ -44,7 +44,7 @@ export function HabitsView() {
   const habits = useHabits();
   const { play } = useSound();
   const reduce = useReducedMotion() ?? false;
-  const { destinations, calendar } = useAppNav({ basePath: "/app" });
+  const { destinations, streak, onStreak, calendar } = useAppNav({ basePath: "/app" });
 
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -61,7 +61,7 @@ export function HabitsView() {
     <main className="pad-bottom-bar-tools relative min-h-dvh w-full pt-14">
       <SunsetAura />
       <LogoCorner />
-      <ChromeControls onSearch={() => {}} />
+      <ChromeControls onSearch={() => {}} streak={streak} onStreak={onStreak} />
 
       <header className="mx-auto w-full max-w-2xl px-5 text-center">
         <h1 className="font-serif text-3xl tracking-tight xl:text-4xl">

@@ -28,7 +28,7 @@ export function useAppNav({
   basePath: string;
   demo?: boolean;
   dueCountOverride?: number;
-}): { destinations: Destination[]; calendar: ReactNode } {
+}): { destinations: Destination[]; streak: number; onStreak: () => void; calendar: ReactNode } {
   const pathname = usePathname();
   const db = useLibrary(demo);
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -48,20 +48,14 @@ export function useAppNav({
   }, [db.activity]);
 
   const destinations = useMemo(
-    () =>
-      appDestinations({
-        basePath,
-        pathname,
-        demo,
-        dueCount,
-        streak,
-        onStreak: () => setCalendarOpen(true),
-      }),
-    [basePath, pathname, demo, dueCount, streak],
+    () => appDestinations({ basePath, pathname, demo, dueCount }),
+    [basePath, pathname, demo, dueCount],
   );
 
   return {
     destinations,
+    streak,
+    onStreak: () => setCalendarOpen(true),
     calendar: (
       <StreakCalendar
         open={calendarOpen}

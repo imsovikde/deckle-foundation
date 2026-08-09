@@ -43,7 +43,10 @@ export function ReviewSession({
   const { play } = useSound();
   const reduce = useReducedMotion() ?? false;
   // The application has exactly two roots, and a review always belongs to one.
-  const { destinations, calendar } = useAppNav({ basePath: demo ? "/demo" : "/app", demo });
+  const { destinations, streak, onStreak, calendar } = useAppNav({
+    basePath: demo ? "/demo" : "/app",
+    demo,
+  });
 
   // Cards already graded this session, so a re-scheduled card can't come back around.
   const [reviewed, setReviewed] = useState<ReadonlySet<string>>(() => new Set());
@@ -107,7 +110,7 @@ export function ReviewSession({
     <main className="pad-bottom-bar-tools relative flex min-h-dvh w-full flex-col pt-14">
       <SunsetAura />
       <LogoCorner />
-      <ChromeControls onSearch={() => {}} />
+      <ChromeControls onSearch={() => {}} streak={streak} onStreak={onStreak} />
 
       <div className="mx-auto w-full max-w-2xl px-6">
         <Link

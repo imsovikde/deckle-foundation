@@ -111,7 +111,11 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
   // The counter only means something where the modes cycle through one card.
   const showCounter = mode === "stack" || mode === "carousel";
 
-  const { destinations, calendar } = useAppNav({ basePath, demo, dueCountOverride: scopedDue });
+  const { destinations, streak, onStreak, calendar } = useAppNav({
+    basePath,
+    demo,
+    dueCountOverride: scopedDue,
+  });
 
   const greeting = folderId
     ? (folder?.name ?? "Folder")
@@ -141,7 +145,7 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
     <main className="pad-bottom-bar-tools relative min-h-dvh w-full pt-14 2xl:pt-16">
       <SunsetAura />
       <LogoCorner />
-      <ChromeControls onSearch={() => setSearchOpen(true)} />
+      <ChromeControls onSearch={() => setSearchOpen(true)} streak={streak} onStreak={onStreak} />
       {demo && <DemoBanner />}
 
       {folderId && (
