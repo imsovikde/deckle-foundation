@@ -173,3 +173,35 @@ Repository: **private**, GitHub CLI (`gh`) is installed and authenticated on Roh
 - Prefer editing an existing file over creating a new one. No unrequested README or doc files.
 - If a PRD requirement and the zero-friction principle conflict, stop and raise it.
 - **The repository is no longer scaffold-only.** `apps/web` holds a working product (see *The foundation* above). Build features into it as the roadmap directs — but still do not add UI or features that no slice or prompt asked for.
+
+## Motion — the names are the ones that exist
+
+Springs come from `@anneal/design`, and **the token set is closed**. It was extracted from what the
+application already ships (rule 14), so a spring you cannot find is a spring that does not exist —
+adding an alias to `motion.ts` to match a name in a prompt is authoring, which rule 14 forbids. Map
+the intent onto the real token instead:
+
+| Intent | Token |
+|---|---|
+| appearing, arriving | `springs.rise` · `springs.deal` · `springs.card` |
+| press / tap feedback | `springs.control` + `pressScale.tap` (0.92) · `tapSoft` (0.94) · `tapCard` (0.97) |
+| settling after a gesture | `springs.settle` |
+| overlays, sheets, sections | `springs.overlay` |
+| panels, disclosure | `springs.panel` |
+| drag release | `springs.drag` |
+| the destination / nav marker | `springs.navDot` |
+
+- **Stagger caps live in `staggers.*`**, per list kind (`row` is 0.02 step, 0.4 cap). The 200 ms
+  `STAGGER_CAP_MS` in `motion.md` §4.2 governs **activity-grid cells only** — it is not a global cap.
+- **`{ duration: 0 }` is a token violation** and `check:design-tokens` fails on it. Reduced-motion
+  branches use `durations.none`, with `initial={false}` so nothing renders in its "before" state.
+- CSS transitions are still correct for **colour and border** (`transition-token-colors`,
+  `cssDurations`). "Springs only" applies to transform, opacity and layout — not to a tint crossfade.
+- **`Reorder.Item` must be handle-driven** (`dragListener={false}` + `dragControls`). Its default
+  listener sets `touch-action: none` across the row and a thumb-drag then reorders instead of
+  scrolling, which breaks the list on mobile (rule 2).
+- **Deletion is `HoldToDelete`** — 700 ms radial drain, no dialog. The 10-second undo strip (`F-17`)
+  is **S11's**, not every slice's; do not build it early.
+- **A frozen animation is usually a hidden tab, not a bug.** `requestAnimationFrame` fires zero
+  frames when the page is not compositing, so every Motion element sits at its `initial`. Check
+  `document.hidden` before diagnosing.
