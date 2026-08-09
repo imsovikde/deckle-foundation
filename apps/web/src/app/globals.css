@@ -178,6 +178,18 @@
   max-width: 34rem;
 }
 
+/*
+ * A pointer has no thumb arc to respect and no 320px budget to spend, so the
+ * destinations stop being packed once there is room. Mobile keeps the tight
+ * 2px, because there every pixel between two 44px targets is a pixel the
+ * targets could have had.
+ */
+@media (min-width: 768px) {
+  .nav-bar-inner {
+    gap: 1.5rem;
+  }
+}
+
 /* Tier 2 — the tools of the current screen, floating clear of tier 1. */
 .tool-pill {
   max-width: calc(100vw - 2 * var(--bar-edge));
@@ -187,8 +199,22 @@
 /*
  * A destination's active marker is a raised surface, not a colour swap — the
  * greyscale audit has to pass, so state carries shape as well as tone.
+ *
+ * It is a SEPARATE ELEMENT rather than a background on the item because
+ * `layoutId` can only slide a marker between positions if the marker is a node
+ * of its own (UI-UX §3). `z-index: -1` under the item's own stacking context
+ * keeps it behind the doodle and the label without needing a z-index on either.
  */
-.nav-item-active {
+.nav-item {
+  position: relative;
+  isolation: isolate;
+}
+
+.nav-marker {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 0.75rem;
   background: var(--surface-raised);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-strong) 70%, transparent);
 }
@@ -563,12 +589,27 @@
 /* Misc                                                                */
 /* ------------------------------------------------------------------ */
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
+/*
+ * Scrollbar CHROME is hidden everywhere; scrolling itself is untouched.
+ *
+ * `scrollbar-width` does not inherit, so this has to be a universal selector
+ * rather than a rule on `html` — every scroll container needs its own
+ * declaration. Nothing here sets `overflow`, so touch, wheel, trackpad,
+ * keyboard and programmatic scrolling all behave exactly as before; only the
+ * painted bar goes away.
+ *
+ * `.no-scrollbar` is kept because several components still name it, and a
+ * component that says what it wants is worth more than the duplicate rule
+ * costs.
+ */
+*,
 .no-scrollbar {
   scrollbar-width: none;
+}
+
+*::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -594,12 +635,26 @@
  * Content must never end underneath the destination bar — the last row of a
  * library or a list is exactly the row a thumb reaches for.
  */
+/*
+ * MEASURED, not guessed. Tier 1 is a 52px nav item; tier 2 is a 44px control in
+ * a 6px pill padding, so 56px; `.bottom-bar` puts 8px between them. One tier is
+ * therefore 52px and two are 116px.
+ *
+ * The old two-tier value of 9rem (144px) left 28px of clearance, which put the
+ * last habit row underneath the tool pill's `backdrop-filter`. A backdrop filter
+ * re-samples whatever is painted behind it every frame, so a row logging under
+ * the pill made the pill itself shimmer — reported as a glitch "around the bar",
+ * but caused here, by the clearance, not by the row's own animation.
+ *
+ * 10.5rem and 6.5rem both leave a clear 52px, which is the same distance as the
+ * bar's own height and reads as deliberate space rather than a near miss.
+ */
 .pad-bottom-bar {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.5rem);
 }
 
 .pad-bottom-bar-tools {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 9rem);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10.5rem);
 }
 
 /* ------------------------------------------------------------------ */
@@ -691,10 +746,56 @@
   border-radius: 1rem;
   border: 1px solid var(--sw-border);
   background-color: var(--sw-bg);
+  /*
+   * `clip` is what stops a row's own paint reaching its neighbours or the dock —
+   * the texture canvas fills the box, and the primary action's `.sunset-fill`
+   * glow blurs 11px past its own edge. `isolate` keeps the texture's negative
+   * z-index inside this row rather than resolving against the page.
+   */
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   transition:
     background-color 500ms,
     border-color 500ms,
     opacity 200ms;
+}
+
+/*
+ * The card's texture, painted between the swatch background and the text.
+ *
+ * An element's own background paints before its negative-z descendants, which
+ * in turn paint before its in-flow content — so one `z-index: -1` puts the
+ * canvas over the tint and under every glyph, with no z-index on the content.
+ *
+ * The opacity is what keeps it a texture and not an illustration: the row still
+ * has to pass contrast with the name sitting on top of it.
+ */
+.habit-row-texture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* Lifted while dragged, so the row being reordered is unmistakably the subject. */
+.habit-row.is-dragging {
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--sw-fg) 22%, transparent);
+  border-color: var(--sw-fg);
+  cursor: grabbing;
+}
+
+.habit-row-grip {
+  color: var(--sw-fg);
+  opacity: 0.35;
+  cursor: grab;
+  touch-action: none;
+}
+
+.habit-row-grip:hover,
+.habit-row-grip:focus-visible {
+  opacity: 0.85;
 }
 
 /* The icon tile reads as a window cut into the card. */
