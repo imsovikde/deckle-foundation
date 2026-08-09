@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, Reorder, motion, useReducedMotion } from "motion/react";
 import { durations, springs } from "@anneal/design";
 import type { CreateHabitInput, HabitDto } from "@anneal/contracts";
 import type { LoggedEvent } from "@anneal/domain";
@@ -9,12 +9,12 @@ import { ChromeControls, LogoCorner, SunsetAura } from "./Chrome";
 import { BottomBar, ToolButton } from "./BottomBar";
 import { useAppNav } from "./AppNav";
 import { HabitRow, isSatisfied } from "./HabitRow";
-import { Doodle } from "./primitives";
+import { Doodle, TextureCanvas, textureSeed } from "./primitives";
 import { HoldToDelete, IconPicker, LookPicker, type Look } from "./pickers";
 import { ArrowLeftIcon, CloseIcon } from "./icons";
 import { useSound } from "./providers";
 import { cn } from "@/lib/utils";
-import { swatchClass } from "@/lib/palette";
+import { mixHex, resolveSwatch, resolveTextureIndex, swatchClass } from "@/lib/palette";
 import { recentDays, useHabits } from "@/lib/habits-client";
 
 /**
@@ -89,11 +89,25 @@ export function HabitsView() {
         {habits.ready && habits.habits.length === 0 ? (
           <EmptyState onCreate={() => setCreating(true)} />
         ) : (
-          <ul className="flex flex-col gap-2">
-            {habits.habits.map((habit) => (
+          /*
+            REORDERING PERSISTS AS IT HAPPENS, not on drop (ZF-5 — a reversible
+            arrangement is never confirmed). `onReorder` fires on each swap, not
+            each frame, so this is a few writes per gesture and the list the
+            gesture is moving is the list that is stored.
+          */
+          <Reorder.Group
+            as="ul"
+            axis="y"
+            values={habits.habits}
+            onReorder={(next) => habits.reorder(next.map((h) => h.id))}
+            className="flex flex-col gap-2"
+          >
+            {habits.habits.map((habit, i) => (
               <HabitRow
                 key={habit.id}
                 habit={habit}
+                index={i}
+                total={habits.habits.length}
                 streak={habits.streakFor(habit.id)}
                 strip={days.map((d) => habits.entryFor(habit.id, d))}
                 entry={habits.entryFor(habit.id, habits.today)}
@@ -110,9 +124,15 @@ export function HabitsView() {
                 onStartTimer={() => habits.startTimer(habit.id)}
                 onStopTimer={() => habits.stopTimer(habit.id)}
                 onOpen={() => setOpenId(habit.id)}
+                onNudge={(delta) => {
+                  const ids = habits.habits.map((h) => h.id);
+                  const [moved] = ids.splice(i, 1);
+                  if (moved) ids.splice(i + delta, 0, moved);
+                  habits.reorder(ids);
+                }}
               />
             ))}
-          </ul>
+          </Reorder.Group>
         )}
 
         {habits.archived.length > 0 && (
@@ -212,6 +232,65 @@ export function HabitsView() {
 /* ------------------------------------------------------------------ */
 /* Shell pieces                                                        */
 /* ------------------------------------------------------------------ */
+
+/**
+ * A conditional section of the creation form, arriving and leaving as a section
+ * rather than appearing instantly.
+ *
+ * `height: auto` is animated deliberately — it is the one place in this form
+ * where a layout property has to move, because the controls below it must
+ * travel with it rather than jump. Everything else in the transition is
+ * compositor-only.
+ */
+function Reveal({ show, children }: { show: boolean; children: React.ReactNode }) {
+  const reduce = useReducedMotion() ?? false;
+  return (
+    <AnimatePresence initial={false}>
+      {show && (
+        <motion.div
+          initial={reduce ? false : { opacity: 0, height: 0, y: -6 }}
+          animate={{ opacity: 1, height: "auto", y: 0 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0, y: -6 }}
+          transition={reduce ? { duration: durations.none } : springs.panel}
+          className="overflow-hidden"
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/**
+ * What the habit will look like in the list, built from the row's own material —
+ * the same `.habit-row`, the same swatch, the same live `TextureCanvas`. A
+ * preview drawn in anything other than the real thing is a preview that can
+ * disagree with it.
+ */
+function LookPreview({ name, icon, look }: { name: string; icon: string; look: Look }) {
+  const swatch = resolveSwatch("preview", look.color);
+  const textureIndex = resolveTextureIndex("preview", look.texture);
+  return (
+    <div className={cn("habit-row grain", `swatch-${swatch.slug}`)}>
+      <TextureCanvas
+        className="habit-row-texture"
+        textureIndex={textureIndex}
+        ink={mixHex(swatch.bg, swatch.fg)}
+        seed={textureSeed(look.texture ?? "preview")}
+        observe={false}
+      />
+      <span className="habit-row-tile grid size-11 shrink-0 place-items-center rounded-xl">
+        <Doodle slug={icon} size={24} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="swatch-ink block truncate text-sm font-medium">
+          {name.trim() || "Your new habit"}
+        </span>
+        <span className="swatch-ink mt-0.5 block text-xs opacity-70">not yet today</span>
+      </span>
+    </div>
+  );
+}
 
 function EmptyState({ onCreate }: { onCreate: () => void }) {
   return (
@@ -317,7 +396,16 @@ function CreateHabit({
       config.items = labels.map((label, i) => ({ id: `i${i}`, label, required: true }));
     }
 
-    onCreate({ name: name.trim(), type, icon, colour: look.color, config });
+    // `look.texture` used to be collected here and then dropped on the floor —
+    // the picker offered a choice the habit could not store.
+    onCreate({
+      name: name.trim(),
+      type,
+      icon,
+      colour: look.color,
+      texture: look.texture,
+      config,
+    });
   };
 
   return (
@@ -381,8 +469,8 @@ function CreateHabit({
         </div>
       </fieldset>
 
-      {numeric && (
-        <div className="flex flex-wrap items-center gap-2">
+      <Reveal show={numeric}>
+        <div className="flex flex-wrap items-center gap-2 pb-px">
           <button
             type="button"
             onClick={() => setAtMost((v) => !v)}
@@ -412,10 +500,10 @@ function CreateHabit({
             <span className="text-foreground-faint text-sm">minutes</span>
           )}
         </div>
-      )}
+      </Reveal>
 
-      {type === "CHECKLIST" && (
-        <div className="flex flex-col gap-2">
+      <Reveal show={type === "CHECKLIST"}>
+        <div className="flex flex-col gap-2 pb-px">
           {items.map((value, i) => (
             <div key={i} className="flex items-center gap-2">
               <input
@@ -445,8 +533,9 @@ function CreateHabit({
             Add a step
           </button>
         </div>
-      )}
+      </Reveal>
 
+      <LookPreview name={name} icon={icon} look={look} />
       <LookPicker value={look} onChange={setLook} />
 
       <div className="mt-2 flex items-center justify-between">
@@ -500,7 +589,7 @@ function HabitDetail({
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(habit.name);
   const [icon, setIcon] = useState(habit.icon);
-  const [look, setLook] = useState<Look>({ color: habit.colour, texture: null });
+  const [look, setLook] = useState<Look>({ color: habit.colour, texture: habit.texture });
   const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
@@ -550,6 +639,7 @@ function HabitDetail({
               className="border-border focus:border-border-strong min-h-11 min-w-0 flex-1 rounded-lg border bg-transparent px-3 text-sm outline-none"
             />
           </div>
+          <LookPreview name={name} icon={icon} look={look} />
           <LookPicker value={look} onChange={setLook} />
           <div className="flex items-center justify-between">
             <button
@@ -568,7 +658,12 @@ function HabitDetail({
               type="button"
               onClick={() => {
                 play("success");
-                onSave({ name: name.trim() || habit.name, icon, colour: look.color });
+                onSave({
+                  name: name.trim() || habit.name,
+                  icon,
+                  colour: look.color,
+                  texture: look.texture,
+                });
                 setEditing(false);
               }}
               className="sunset-fill inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium shadow-sm ring-1 ring-white/25 ring-inset"

@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { pressScale, springs } from "@anneal/design";
+import { Reorder, motion, useDragControls, useReducedMotion } from "motion/react";
+import { durations, pressScale, springs, stagger } from "@anneal/design";
 import type { HabitDto, LogHabitInput } from "@anneal/contracts";
 import type { LoggedEvent } from "@anneal/domain";
-import { Doodle } from "./primitives";
+import { Doodle, TextureCanvas, textureSeed } from "./primitives";
 import { CheckIcon } from "./icons";
 import { useSound } from "./providers";
 import { cn } from "@/lib/utils";
-import { swatchClass } from "@/lib/palette";
+import { mixHex, resolveSwatch, resolveTextureIndex, swatchClass } from "@/lib/palette";
 import type { RunningTimer } from "@/lib/habits-client";
 
 /**
@@ -79,12 +79,17 @@ export type HabitRowProps = {
   strip: readonly (LoggedEvent | null)[];
   entry: LoggedEvent | null;
   timer: RunningTimer | undefined;
+  /** Position in the list — drives the entrance stagger and the grip's label. */
+  index: number;
+  total: number;
   onLog: (payload: NewPayload, supersedesId?: string) => void;
   /** Withdraw today's entry entirely, by tombstone. See `fireOrUndo`. */
   onUndo: (eventId: string) => void;
   onStartTimer: () => void;
   onStopTimer: () => void;
   onOpen: () => void;
+  /** Keyboard reorder — one step up (-1) or down (+1). */
+  onNudge: (delta: -1 | 1) => void;
 };
 
 export function HabitRow({
@@ -93,18 +98,36 @@ export function HabitRow({
   strip,
   entry,
   timer,
+  index,
+  total,
   onLog,
   onUndo,
   onStartTimer,
   onStopTimer,
   onOpen,
+  onNudge,
 }: HabitRowProps) {
   const { play } = useSound();
   const reduce = useReducedMotion() ?? false;
   const elapsed = useElapsed(timer);
+  const [dragging, setDragging] = useState(false);
+
+  /*
+   * DRAG IS HANDLE-ONLY, and that is a mobile requirement rather than a taste.
+   *
+   * A `Reorder.Item` that listens on its whole body sets `touch-action: none`
+   * across the row, which means a thumb dragging up the list reorders instead of
+   * scrolling. On a surface whose whole point is a scrollable list of rows, that
+   * is not a trade-off — it is the list breaking. The handle keeps the gesture
+   * explicit and leaves the rest of the row scrolling normally.
+   */
+  const controls = useDragControls();
 
   const payload = entry?.payload;
   const done = isSatisfied(habit, payload);
+
+  const swatch = resolveSwatch(habit.id, habit.colour);
+  const textureIndex = resolveTextureIndex(habit.id, habit.texture);
 
   const fire = (next: NewPayload) => {
     play("success");
@@ -128,7 +151,71 @@ export function HabitRow({
   };
 
   return (
-    <li className={cn("habit-row grain", swatchClass(habit.id, habit.colour), done && "is-done")}>
+    <Reorder.Item
+      as="li"
+      value={habit}
+      dragListener={false}
+      dragControls={controls}
+      onDragStart={() => setDragging(true)}
+      onDragEnd={() => setDragging(false)}
+      /*
+       * The entrance runs once, on mount, capped by `staggers.row` so a list of
+       * forty habits still finishes arriving in 0.4s rather than eight seconds.
+       * Reduced motion collapses the delay too — a staggered zero-duration
+       * animation is still a staggered wait.
+       */
+      initial={reduce ? false : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
+      transition={
+        reduce ? { duration: durations.none } : { ...springs.rise, delay: stagger("row", index) }
+      }
+      {...(reduce ? {} : { whileHover: { y: -2 } })}
+      className={cn(
+        "habit-row grain",
+        swatchClass(habit.id, habit.colour),
+        done && "is-done",
+        dragging && "is-dragging",
+      )}
+    >
+      {/*
+        The card's own texture. Derived from the id when the habit has no
+        preference, exactly as its colour is, so every habit has a surface and
+        none of them look alike (design.md §2).
+      */}
+      <TextureCanvas
+        className="habit-row-texture"
+        textureIndex={textureIndex}
+        ink={mixHex(swatch.bg, swatch.fg)}
+        seed={textureSeed(habit.id)}
+      />
+
+      {/*
+        The grip is the drag affordance AND the keyboard one. Arrow keys move the
+        row a step at a time, which is the same operation the pointer performs,
+        so there is no second, lesser path for anyone not using a mouse.
+      */}
+      <button
+        type="button"
+        aria-label={`Reorder ${habit.name}. Position ${index + 1} of ${total}. Use the arrow keys`}
+        onPointerDown={(e) => {
+          if (reduce) return;
+          e.preventDefault();
+          controls.start(e);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          e.preventDefault();
+          const delta = e.key === "ArrowUp" ? -1 : 1;
+          if (index + delta < 0 || index + delta >= total) return;
+          play("click");
+          onNudge(delta);
+        }}
+        className="habit-row-grip grid size-6 shrink-0 place-items-center rounded-md"
+      >
+        <Doodle slug="move" size={14} />
+      </button>
+
       {/*
         The body opens the habit. That is what makes skip, edit and delete two
         taps rather than one (ZF-2) without putting five controls on a row.
@@ -184,7 +271,7 @@ export function HabitRow({
           onStopTimer();
         }}
       />
-    </li>
+    </Reorder.Item>
   );
 }
 
