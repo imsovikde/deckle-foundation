@@ -6,7 +6,7 @@ import { activityIntensityPercent, durations, springs, stagger } from "@anneal/d
 import { cn } from "@/lib/utils";
 import { useSound } from "./providers";
 import { useMounted } from "./primitives";
-import { ChevronDownIcon, Mascot } from "./icons";
+import { Mascot } from "./icons";
 import {
   MILESTONE_COPY,
   MONTH_LABELS,
@@ -184,16 +184,47 @@ export function StreakBuddy() {
 /* Streak calendar                                                     */
 /* ------------------------------------------------------------------ */
 
-export function StreakCalendar({
+const MODULE_LABEL = {
+  habits: "Habits",
+  study: "Study",
+  cards: "Cards",
+} as const;
+
+const EMPTY_COPY = {
+  habits: "log a habit to start your skyline",
+  study: "log a session to start your skyline",
+  cards: "review a card to start your skyline",
+} as const;
+
+/**
+ * The activity calendar overlay — `P2-S-36`, `P2-S-37`, `P2-S-38`.
+ *
+ * THREE CALENDARS, NEVER MERGED. `module` names which one this is, and its
+ * `activity` map arrives already scoped to that module by `useAppNav`; nothing
+ * in here can see another module's days. What IS shared is the grid — the book
+ * glyph, the day cell and the intensity formula, none of them re-derived
+ * (`P2-S-37`) — because the shape of a productive week should read the same
+ * whatever produced it.
+ *
+ * WEEK, MONTH AND YEAR (`P2-S-38`). Week was the missing one, and it is the
+ * scope a student actually looks at: the month answers "how has the term gone",
+ * the week answers "am I doing enough right now". It carries the day's own
+ * figure under each glyph, which the month has no room for at 320 px.
+ */
+export function ModuleCalendar({
   open,
   onClose,
   activity,
+  module,
+  format,
 }: {
   open: boolean;
   onClose: () => void;
   activity: Record<string, number>;
+  module: keyof typeof MODULE_LABEL;
+  format: (value: number) => string;
 }) {
-  const [scope, setScope] = useState<"month" | "year">("month");
+  const [scope, setScope] = useState<"week" | "month" | "year">("month");
   const today = useMemo(() => todayIso(), []);
   const [year, month] = useMemo(() => {
     // todayIso() always returns "YYYY-MM-DD", so this parses to two real numbers.
@@ -222,6 +253,15 @@ export function StreakCalendar({
 
   const weeks = monthGrid(year, month);
   const maxCount = Math.max(1, ...Object.values(activity));
+  const weekDays = useMemo(() => {
+    // 1970-01-01 was a Thursday, so a Monday-first index needs the +3 shift.
+    const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+    const base = Date.UTC(y, m - 1, d);
+    const offset = (((Math.round(base / 86_400_000) + 3) % 7) + 7) % 7;
+    return Array.from({ length: 7 }, (_, i) =>
+      new Date(base + (i - offset) * 86_400_000).toISOString().slice(0, 10),
+    );
+  }, [today]);
 
   return (
     <AnimatePresence>
@@ -230,7 +270,7 @@ export function StreakCalendar({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[120] flex items-center justify-center px-4"
+          className="z-overlay fixed inset-0 flex items-center justify-center px-4"
         >
           <button
             type="button"
@@ -239,35 +279,61 @@ export function StreakCalendar({
             className="bg-background/60 absolute inset-0 backdrop-blur-sm"
           />
           <motion.div
+            role="dialog"
+            aria-label={`${MODULE_LABEL[module]} activity`}
             initial={{ opacity: 0, y: 10, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={springs.streakPop}
-            className="border-border bg-surface relative w-full max-w-md rounded-2xl border p-5 shadow-2xl"
+            className="border-border bg-surface relative max-h-[85dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border p-5 shadow-2xl"
           >
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span className="self-center">
                 <StreakBuddy />
               </span>
-              {scope === "month" ? (
+              {scope === "year" ? (
+                <h2 className="font-serif text-2xl">{year}</h2>
+              ) : (
                 <>
                   <h2 className="font-serif text-2xl">{MONTH_LABELS[month - 1]}</h2>
                   <span className="text-foreground-faint text-sm">{year}</span>
                 </>
-              ) : (
-                <h2 className="font-serif text-2xl">{year}</h2>
               )}
+              <span className="text-foreground-faint text-[11px] tracking-[0.18em] uppercase">
+                {MODULE_LABEL[module]}
+              </span>
               <span className="text-foreground-weak ml-auto text-sm">
                 {streak.current > 0 ? `${streak.current}-day streak` : "no streak yet"}
               </span>
-              <button
-                type="button"
-                onClick={() => setScope((s) => (s === "month" ? "year" : "month"))}
-                className="text-foreground-weak hover:text-foreground inline-flex items-center gap-1 text-sm"
-              >
-                {scope === "month" ? "whole year" : "this month"}
-                <ChevronDownIcon size={14} />
-              </button>
+            </div>
+
+            {/*
+             * Three scopes, all visible, all one tap (`ZF`). The old control
+             * toggled between two, which made a third impossible without making
+             * one of them cost two taps.
+             */}
+            <div
+              role="radiogroup"
+              aria-label="Calendar scope"
+              className="mt-3 flex items-center gap-1"
+            >
+              {(["week", "month", "year"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  role="radio"
+                  aria-checked={scope === s}
+                  onClick={() => setScope(s)}
+                  className={cn(
+                    "transition-token-colors inline-flex min-h-11 items-center rounded-full px-3 text-xs capitalize",
+                    scope === s
+                      ? "bg-surface-raised text-foreground shadow-sm"
+                      : "text-foreground-faint hover:text-foreground",
+                  )}
+                >
+                  {s}
+                </button>
+              ))}
             </div>
 
             {streak.milestone && (
@@ -276,7 +342,28 @@ export function StreakCalendar({
               </p>
             )}
 
-            {scope === "month" ? (
+            {scope === "week" ? (
+              <ul className="mt-4 grid grid-cols-7 gap-1">
+                {weekDays.map((iso, i) => (
+                  <li key={iso} className="flex flex-col items-center gap-0.5">
+                    <span className="text-foreground-faint text-[10px]">{WEEKDAY_LABELS[i]}</span>
+                    <DayGlyph
+                      count={activity[iso] ?? 0}
+                      today={iso === today}
+                      mended={mended.has(iso)}
+                      delay={0.01 * i}
+                      size={24}
+                    />
+                    <span className="text-foreground-faint text-[10px] tabular-nums">
+                      {iso.slice(8)}
+                    </span>
+                    <span className="w-full truncate text-center text-[10px] tabular-nums">
+                      {(activity[iso] ?? 0) > 0 ? format(activity[iso] ?? 0) : "–"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : scope === "month" ? (
               <div className="mt-4">
                 <div className="text-foreground-faint mb-1 grid grid-cols-7 text-center text-[11px]">
                   {WEEKDAY_LABELS.map((d, i) => (
@@ -304,7 +391,7 @@ export function StreakCalendar({
                 </div>
               </div>
             ) : (
-              <div className="mt-4 grid grid-cols-4 gap-3">
+              <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
                 {monthsOfYear(year).map((m) => (
                   <div key={m.month}>
                     <p className="text-foreground-weak mb-1 text-xs">{m.label}</p>
@@ -332,9 +419,7 @@ export function StreakCalendar({
             )}
 
             <p className="text-foreground-faint mt-4 text-center text-xs">
-              {activeDays.size === 0
-                ? "review a card to start your skyline"
-                : `${activeDays.size} active days`}
+              {activeDays.size === 0 ? EMPTY_COPY[module] : `${activeDays.size} active days`}
             </p>
           </motion.div>
         </motion.div>

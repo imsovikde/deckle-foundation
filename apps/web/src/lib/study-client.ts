@@ -5,7 +5,9 @@ import type {
   CreateExamInput,
   CreateNodeInput,
   ExamDto,
+  LogMistakeInput,
   LogStudyInput,
+  LogTestInput,
   NodeDto,
   SeedBoardInput,
   SubjectDto,
@@ -14,14 +16,19 @@ import {
   SNAP_MINUTES,
   focusedByDay,
   focusedMinutes,
+  liveMistakes,
   medianSessionMinutes,
+  mistakes as allMistakes,
   parentMap,
+  practiceTests,
   sessionsForNode,
   studySessions,
   studyStreak,
   studyTotals,
   type Exam,
   type LoggedEvent,
+  type Mistake,
+  type PracticeTest,
   type StudySession,
 } from "@anneal/domain";
 import { StudyRepository } from "./repositories/study";
@@ -178,7 +185,15 @@ export type StudyApi = {
   deleteExam: (id: string) => void;
 
   log: (input: Omit<LogStudyInput, "zone">) => LoggedEvent | null;
+  logTest: (input: Omit<LogTestInput, "zone">) => LoggedEvent | null;
+  logMistake: (input: Omit<LogMistakeInput, "zone">) => LoggedEvent | null;
   withdraw: (eventId: string) => void;
+
+  /** Practice tests and mistakes that still stand (`P2-S-51`, `P2-S-52`). */
+  tests: readonly PracticeTest[];
+  mistakes: readonly Mistake[];
+  /** A node's mistakes not yet retired by later evidence. Derived, never stored. */
+  liveMistakesFor: (nodeId: string) => readonly Mistake[];
 
   timer: StudyTimer | null;
   startTimer: (nodeId: string) => void;
@@ -227,6 +242,9 @@ export function useStudy(): StudyApi {
   /* -------- derived on read, every time, never stored (P2-S-47) -------- */
 
   const sessions = useMemo(() => studySessions(events).slice().reverse(), [events]);
+  const tests = useMemo(() => practiceTests(events).slice().reverse(), [events]);
+  const mistakes = useMemo(() => allMistakes(events).slice().reverse(), [events]);
+  const liveMistakesFor = useCallback((nodeId: string) => liveMistakes(events, nodeId), [events]);
   const activity = useMemo(() => focusedByDay(events), [events]);
   const streak = useMemo(() => studyStreak(events, today), [events, today]);
   const typicalMinutes = useMemo(() => medianSessionMinutes(events), [events]);
@@ -299,6 +317,16 @@ export function useStudy(): StudyApi {
   const log = useCallback(
     (input: Omit<LogStudyInput, "zone">) =>
       repository.log(localActor(), { ...input, zone: currentZone() }),
+    [],
+  );
+  const logTest = useCallback(
+    (input: Omit<LogTestInput, "zone">) =>
+      repository.logTest(localActor(), { ...input, zone: currentZone() }),
+    [],
+  );
+  const logMistake = useCallback(
+    (input: Omit<LogMistakeInput, "zone">) =>
+      repository.logMistake(localActor(), { ...input, zone: currentZone() }),
     [],
   );
   const withdraw = useCallback((eventId: string) => {
@@ -382,7 +410,12 @@ export function useStudy(): StudyApi {
     updateExam,
     deleteExam,
     log,
+    logTest,
+    logMistake,
     withdraw,
+    tests,
+    mistakes,
+    liveMistakesFor,
     timer,
     startTimer,
     stopTimer,

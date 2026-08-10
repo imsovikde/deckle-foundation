@@ -20,7 +20,7 @@
  */
 
 import type { Clock, IdSource } from "./index.js";
-import type { StudyPayload } from "./study.js";
+import type { MistakePayload, StudyPayload, TestPayload } from "./study.js";
 
 /* ------------------------------------------------------------------ */
 /* Events                                                             */
@@ -42,7 +42,18 @@ export type EventKind =
    * has its own in `study.ts`. The two are deliberately separate systems
    * (P2-S-36) — one log, two independent records of effort.
    */
-  | "STUDY_LOGGED";
+  | "STUDY_LOGGED"
+  /**
+   * A practice test, and a mistake attached to a node (`P2-S-51`, `P2-S-52`).
+   *
+   * Separate KINDS rather than flags on a session, because they answer a
+   * different question and carry different weight: a mock paper is retrieval
+   * under exam conditions and is the strongest evidence the model has, while an
+   * hour of reading is the weakest. A tracker that cannot tell them apart is
+   * throwing away its best data.
+   */
+  | "STUDY_TEST_LOGGED"
+  | "STUDY_MISTAKE_LOGGED";
 
 /**
  * One immutable fact.
@@ -82,7 +93,9 @@ export type EventPayload =
   | { readonly type: "lapsed" }
   | { readonly type: "defined"; readonly name: string }
   | { readonly type: "archived" }
-  | StudyPayload;
+  | StudyPayload
+  | TestPayload
+  | MistakePayload;
 
 /* ------------------------------------------------------------------ */
 /* Appending                                                          */
@@ -144,6 +157,25 @@ export function effectiveEvents(log: readonly LoggedEvent[]): readonly LoggedEve
     .filter((e) => !superseded.has(e.id) && e.tombstone !== true)
     .slice()
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/**
+ * Habit completions per `YYYY-MM-DD` — the habits calendar's intensity metric
+ * (`P2-S-37`).
+ *
+ * HABITS ONLY. `P2-S-36` keeps the three calendars separate because they count
+ * incomparable things: a habit completion, an hour of physics and a card recall
+ * are not addends, and a grid summing them would be a number with no meaning.
+ * Study has `focusedByDay` and the library has its own; none of the three reads
+ * another's events.
+ */
+export function habitCompletionsByDay(log: readonly LoggedEvent[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const e of effectiveEvents(log)) {
+    if (e.kind !== "HABIT_LOGGED" || !countsTowardStreak(e.payload)) continue;
+    out[e.attributedDay] = (out[e.attributedDay] ?? 0) + 1;
+  }
+  return out;
 }
 
 /** The days an owner did something, derived — never stored. */

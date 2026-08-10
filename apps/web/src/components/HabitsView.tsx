@@ -44,7 +44,10 @@ export function HabitsView() {
   const habits = useHabits();
   const { play } = useSound();
   const reduce = useReducedMotion() ?? false;
-  const { destinations, streak, onStreak, calendar } = useAppNav({ basePath: "/app" });
+  const { destinations, streak, onStreak, calendar } = useAppNav({
+    basePath: "/app",
+    module: "habits",
+  });
 
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);

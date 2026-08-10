@@ -27,7 +27,9 @@ import {
   createSubjectSchema,
   examDtoSchema,
   examGoalSchema,
+  logMistakeSchema,
   logStudySchema,
+  logTestSchema,
   nodeDtoSchema,
   seedBoardSchema,
   subjectDtoSchema,
@@ -44,6 +46,7 @@ import {
   seedPlan,
   type LoggedEvent,
   type StudyPayload,
+  type TestPayload,
 } from "@anneal/domain";
 import type { StorageAdapter } from "./storage.js";
 
@@ -794,13 +797,7 @@ export class StudyRepository {
      * sure that a UI that slips cannot corrupt the log, which the log being
      * append-only would otherwise make permanent.
      */
-    if (parsed.data.supersedesId !== undefined) {
-      const target = parsed.data.supersedesId;
-      const alreadySuperseded = existing.some(
-        (e) => e.supersedesId === target && e.ownerId === ownerId,
-      );
-      if (alreadySuperseded) return null;
-    }
+    if (this.wouldFork(existing, parsed.data.supersedesId, ownerId)) return null;
 
     const p = parsed.data.payload;
     // Zod produces `note?: string | undefined` where the domain declares
@@ -814,6 +811,9 @@ export class StudyRepository {
       ...(p.rating !== undefined ? { rating: p.rating } : {}),
       ...(p.technique !== undefined ? { technique: p.technique } : {}),
       ...(p.note !== undefined ? { note: p.note } : {}),
+      ...(p.focus !== undefined ? { focus: p.focus } : {}),
+      ...(p.distractions !== undefined ? { distractions: p.distractions } : {}),
+      ...(p.location !== undefined ? { location: p.location } : {}),
     };
 
     const event = appendEvent(
@@ -835,7 +835,127 @@ export class StudyRepository {
   }
 
   /**
-   * Withdraw a session — a TOMBSTONE, never a removal.
+   * THE FORK GUARD, in one place so every append path is held to it.
+   *
+   * `effectiveEvents` collapses a chain by dropping every event that something
+   * supersedes, so TWO events superseding the same id both survive and the
+   * record is counted twice in every total derived from it — silently, with no
+   * error, and permanently, because the log is append-only. It is the classic
+   * lost update and it is reachable from one screen (a second tap landing on a
+   * row mid-exit), not just from two tabs.
+   *
+   * Every method that appends a correction MUST call this. Sessions, practice
+   * tests and mistakes all do; anything added later must too, which is why this
+   * is a shared method rather than three copies of the same `some()`.
+   */
+  private wouldFork(
+    events: readonly LoggedEvent[],
+    supersedesId: string | undefined,
+    ownerId: string,
+  ): boolean {
+    if (supersedesId === undefined) return false;
+    return events.some((e) => e.supersedesId === supersedesId && e.ownerId === ownerId);
+  }
+
+  /**
+   * Append a practice test (`P2-S-51`).
+   *
+   * Every node named in `lost` is re-authorized against the store, exactly as an
+   * exam's scope is: a payload naming another owner's chapters would otherwise
+   * be a way to write into a record they can read.
+   */
+  logTest(actor: ActorContext, input: unknown): LoggedEvent | null {
+    const decision = authorize(actor, "create", { type: "EVENT" });
+    if (!decision.allow) return null;
+
+    const parsed = logTestSchema.safeParse(input);
+    if (!parsed.success) return null;
+    const { ownerId } = decision.rowFilter;
+
+    const subject = this.subjectRows().find((s) => s.id === parsed.data.subjectId);
+    if (!subject || subject.ownerId !== ownerId) return null;
+
+    const mine = new Set(
+      this.nodeRows()
+        .filter((n) => n.ownerId === ownerId && n.subjectId === subject.id)
+        .map((n) => n.id),
+    );
+    if (parsed.data.payload.lost.some((l) => !mine.has(l.nodeId))) return null;
+    // A score above the maximum is not a typo the model can absorb — it would
+    // make the node's observed retention exceed 1 and poison the estimate.
+    if (parsed.data.payload.score > parsed.data.payload.maxScore) return null;
+
+    const events = this.allEvents();
+    if (this.wouldFork(events, parsed.data.supersedesId, ownerId)) return null;
+
+    const p = parsed.data.payload;
+    const payload: TestPayload = {
+      type: "test",
+      name: p.name,
+      score: p.score,
+      maxScore: p.maxScore,
+      durationMinutes: p.durationMinutes,
+      lost: p.lost,
+      ...(p.note !== undefined ? { note: p.note } : {}),
+    };
+
+    const event = appendEvent(
+      {
+        ownerId,
+        kind: "STUDY_TEST_LOGGED",
+        subjectId: subject.id,
+        zone: parsed.data.zone,
+        attributedDay: parsed.data.attributedDay,
+        ...(parsed.data.supersedesId !== undefined
+          ? { supersedesId: parsed.data.supersedesId }
+          : {}),
+        payload,
+      },
+      { clock: this.deps.clock, ids: this.deps.ids },
+    );
+    this.deps.storage.write(EVENTS_KEY, [...events, event]);
+    return event;
+  }
+
+  /** Append a mistake against a node (`P2-S-52`). Retirement is derived on read. */
+  logMistake(actor: ActorContext, input: unknown): LoggedEvent | null {
+    const decision = authorize(actor, "create", { type: "EVENT" });
+    if (!decision.allow) return null;
+
+    const parsed = logMistakeSchema.safeParse(input);
+    if (!parsed.success) return null;
+    const { ownerId } = decision.rowFilter;
+
+    const node = this.nodeRows().find((n) => n.id === parsed.data.nodeId);
+    if (!node || node.ownerId !== ownerId) return null;
+
+    const events = this.allEvents();
+    if (this.wouldFork(events, parsed.data.supersedesId, ownerId)) return null;
+
+    const event = appendEvent(
+      {
+        ownerId,
+        kind: "STUDY_MISTAKE_LOGGED",
+        subjectId: node.id,
+        zone: parsed.data.zone,
+        attributedDay: parsed.data.attributedDay,
+        ...(parsed.data.supersedesId !== undefined
+          ? { supersedesId: parsed.data.supersedesId }
+          : {}),
+        payload: {
+          type: "mistake",
+          what: parsed.data.payload.what,
+          source: parsed.data.payload.source,
+        },
+      },
+      { clock: this.deps.clock, ids: this.deps.ids },
+    );
+    this.deps.storage.write(EVENTS_KEY, [...events, event]);
+    return event;
+  }
+
+  /**
+   * Withdraw a session, a test or a mistake — a TOMBSTONE, never a removal.
    *
    * The original event stays in the log forever. What the student sees is that
    * it is gone; what the record retains is that it existed and was withdrawn,
@@ -848,20 +968,21 @@ export class StudyRepository {
     const { ownerId } = decision.rowFilter;
 
     const events = this.allEvents();
+    const WITHDRAWABLE = ["STUDY_LOGGED", "STUDY_TEST_LOGGED", "STUDY_MISTAKE_LOGGED"];
     const target = events.find(
-      (e) => e.id === eventId && e.ownerId === ownerId && e.kind === "STUDY_LOGGED",
+      (e) => e.id === eventId && e.ownerId === ownerId && WITHDRAWABLE.includes(e.kind),
     );
     if (!target) return false;
     // Same fork guard as `log`: tombstoning an event that has already been
     // corrected would leave the correction standing and the withdrawal ignored.
-    if (events.some((e) => e.supersedesId === target.id && e.ownerId === ownerId)) return false;
+    if (this.wouldFork(events, target.id, ownerId)) return false;
 
     this.deps.storage.write(EVENTS_KEY, [
       ...events,
       appendEvent(
         {
           ownerId,
-          kind: "STUDY_LOGGED",
+          kind: target.kind,
           subjectId: target.subjectId,
           zone: target.zone,
           attributedDay: target.attributedDay,

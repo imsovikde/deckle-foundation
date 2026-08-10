@@ -54,12 +54,86 @@ export type StudyPayload = {
   readonly rating?: StudyRating;
   readonly technique?: StudyTechnique;
   readonly note?: string;
+  /*
+   * `P2-S-31` — the rest of the optional field set. Every one of these is
+   * optional and stays optional: `P2-S-54` fixes the minimum viable record at a
+   * node and a duration, and a rich REQUIRED schema is a chore that produces an
+   * incomplete log (`P-4`). They are offered after the save, never before it.
+   */
+  /** How it felt to concentrate. 1 scattered … 5 absorbed. */
+  readonly focus?: 1 | 2 | 3 | 4 | 5;
+  /** How many times something pulled the student away. */
+  readonly distractions?: number;
+  /** Free text — "library", "the 7.40 train". Never a controlled vocabulary. */
+  readonly location?: string;
 };
 
 export type StudySession = LoggedEvent & { readonly payload: StudyPayload };
 
 export const isStudySession = (e: LoggedEvent): e is StudySession =>
   e.kind === "STUDY_LOGGED" && e.payload.type === "study";
+
+/* ------------------------------------------------------------------ */
+/* Practice tests and mistakes — P2-S-51, P2-S-52                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * `P2-S-51` — a practice test is its own evidence type, not a session with a
+ * flag on it.
+ *
+ * The field that earns it that status is `lost`: WHICH NODES THE DROPPED MARKS
+ * CAME FROM. A tracker that records only "mock paper, 68/100" has thrown away
+ * the one piece of information that could change what the student does
+ * tomorrow. It is the strongest evidence in `P2-S-11`'s table because retrieval
+ * under exam conditions is the closest available proxy for the thing being
+ * predicted.
+ *
+ * `subjectId` on the event carries the SUBJECT here rather than a node, because
+ * a paper spans many. Per-node results live in `lost`.
+ */
+export type TestPayload = {
+  readonly type: "test";
+  readonly name: string;
+  /** Marks scored, and the marks available. */
+  readonly score: number;
+  readonly maxScore: number;
+  readonly durationMinutes: number;
+  /** Per-node marks dropped, out of the marks that node was worth. */
+  readonly lost: readonly {
+    readonly nodeId: string;
+    readonly lostMarks: number;
+    readonly ofMarks: number;
+  }[];
+  readonly note?: string;
+};
+
+export type PracticeTest = LoggedEvent & { readonly payload: TestPayload };
+
+export const isPracticeTest = (e: LoggedEvent): e is PracticeTest =>
+  e.kind === "STUDY_TEST_LOGGED" && e.payload.type === "test";
+
+/**
+ * `P2-S-52` — a mistake, attached to a node.
+ *
+ * RETIRED BY LATER EVIDENCE, NEVER DELETED. `retiredMistakes` below computes
+ * that on read rather than storing a flag: what a mistake means is "this was
+ * wrong on this day", which is a fact and does not change. Whether it still
+ * matters is a question about what happened since, and that is a derived answer
+ * (`P2-S-47`). Keeping the history is what separates "never learned it" from
+ * "learned it after getting it wrong four times" — two states that deserve
+ * different plans and look identical once the record is deleted.
+ */
+export type MistakePayload = {
+  readonly type: "mistake";
+  readonly what: string;
+  /** Where it came from, so a test mistake outranks a passing thought. */
+  readonly source: "test" | "card" | "self";
+};
+
+export type Mistake = LoggedEvent & { readonly payload: MistakePayload };
+
+export const isMistake = (e: LoggedEvent): e is Mistake =>
+  e.kind === "STUDY_MISTAKE_LOGGED" && e.payload.type === "mistake";
 
 /* ------------------------------------------------------------------ */
 /* The arithmetic                                                      */
@@ -194,6 +268,50 @@ export function studyTotals(log: readonly LoggedEvent[], days: readonly string[]
     breakMinutes: elapsed - focused,
     sessions,
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Reading the evidence types                                          */
+/* ------------------------------------------------------------------ */
+
+/** Practice tests that still stand, oldest first. */
+export function practiceTests(log: readonly LoggedEvent[]): readonly PracticeTest[] {
+  return effectiveEvents(log).filter(isPracticeTest);
+}
+
+/** Mistakes that still stand, oldest first. Retirement is computed, not stored. */
+export function mistakes(log: readonly LoggedEvent[]): readonly Mistake[] {
+  return effectiveEvents(log).filter(isMistake);
+}
+
+/**
+ * Which of a node's mistakes are still LIVE (`P2-S-52`).
+ *
+ * A mistake is retired by later evidence on the same node — a session rated
+ * `Good` or `Easy`, or a test after it that dropped no marks there. Everything
+ * before that stays in the log and stays readable; what changes is only whether
+ * it still counts against the node today.
+ *
+ * Computed here rather than stored, because a past-day correction (`P2-S-40`)
+ * can insert evidence BEFORE a mistake that has already been "retired", and a
+ * stored flag would then be wrong with nothing to notice it (`P2-S-47`).
+ */
+export function liveMistakes(log: readonly LoggedEvent[], nodeId: string): readonly Mistake[] {
+  const mine = mistakes(log).filter((m) => m.subjectId === nodeId);
+  if (mine.length === 0) return mine;
+
+  const clearedFrom: string[] = [];
+  for (const s of studySessions(log)) {
+    if (s.subjectId === nodeId && (s.payload.rating === 3 || s.payload.rating === 4)) {
+      clearedFrom.push(s.attributedDay);
+    }
+  }
+  for (const t of practiceTests(log)) {
+    const entry = t.payload.lost.find((l) => l.nodeId === nodeId);
+    if (entry && entry.lostMarks === 0) clearedFrom.push(t.attributedDay);
+  }
+
+  return mine.filter((m) => !clearedFrom.some((day) => day > m.attributedDay));
 }
 
 /**

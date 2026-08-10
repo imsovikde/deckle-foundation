@@ -17,7 +17,14 @@
 
 import { describe, expect, it } from "vitest";
 import { ALL_SCOPES, type ActorContext } from "@anneal/policy";
-import { effectiveEvents, focusedByDay, studySessions } from "@anneal/domain";
+import {
+  effectiveEvents,
+  focusedByDay,
+  liveMistakes,
+  mistakes,
+  practiceTests,
+  studySessions,
+} from "@anneal/domain";
 import { StudyRepository } from "./study.js";
 import { createMemoryAdapter } from "./storage.js";
 
@@ -442,5 +449,169 @@ describe("exams (P2-S-33 … P2-S-35, P2-S-48 … P2-S-50)", () => {
     expect(repo.updateExam(them, exam.id, { name: "Hijacked" })).toBeNull();
     expect(repo.deleteExam(them, exam.id)).toBe(false);
     expect(repo.exams(me)[0]!.name).toBe("Board");
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* S8b — the record: past days, tests, mistakes                        */
+/* ------------------------------------------------------------------ */
+
+describe("past-day correction (P2-S-40)", () => {
+  it("logs onto a past day and the correction appends rather than mutates", () => {
+    const repo = build();
+    const me = actor("me");
+    const { node } = seed(repo, me);
+
+    const first = repo.log(me, session(node.id, { attributedDay: "2026-07-04" }))!;
+    expect(focusedByDay(repo.events(me))["2026-07-04"]).toBe(120);
+
+    const amended = repo.log(
+      me,
+      session(node.id, {
+        attributedDay: "2026-07-04",
+        payload: { type: "study", startMinute: 540, endMinute: 660, breakMinutes: 30 },
+        supersedesId: first.id,
+      }),
+    )!;
+    expect(amended.id).not.toBe(first.id);
+    // Both events are in the log; only the newer one stands.
+    expect(repo.events(me).filter((e) => e.kind === "STUDY_LOGGED")).toHaveLength(2);
+    expect(studySessions(repo.events(me))).toHaveLength(1);
+    expect(focusedByDay(repo.events(me))["2026-07-04"]).toBe(90);
+  });
+
+  it("refuses a second correction to the same event, on a past day too", () => {
+    const repo = build();
+    const me = actor("me");
+    const { node } = seed(repo, me);
+    const first = repo.log(me, session(node.id, { attributedDay: "2026-07-04" }))!;
+    expect(repo.log(me, session(node.id, { supersedesId: first.id }))).not.toBeNull();
+    expect(repo.log(me, session(node.id, { supersedesId: first.id }))).toBeNull();
+    expect(studySessions(repo.events(me))).toHaveLength(1);
+  });
+
+  it("keeps the optional fields through a correction (P2-S-31)", () => {
+    const repo = build();
+    const me = actor("me");
+    const { node } = seed(repo, me);
+    const e = repo.log(
+      me,
+      session(node.id, {
+        payload: {
+          type: "study",
+          startMinute: 540,
+          endMinute: 660,
+          breakMinutes: 0,
+          technique: "recall",
+          focus: 4,
+          distractions: 2,
+          location: "library",
+          note: "worked example 3",
+        },
+      }),
+    )!;
+    const p = e.payload as { technique?: string; focus?: number; location?: string };
+    expect(p.technique).toBe("recall");
+    expect(p.focus).toBe(4);
+    expect(p.location).toBe("library");
+  });
+});
+
+describe("practice tests and mistakes (P2-S-51, P2-S-52)", () => {
+  it("records which nodes lost marks", () => {
+    const repo = build();
+    const me = actor("me");
+    const { subject, node } = seed(repo, me);
+    const second = repo.createNode(me, { subjectId: subject.id, name: "Optics" })!;
+
+    const e = repo.logTest(me, {
+      subjectId: subject.id,
+      attributedDay: "2026-08-10",
+      zone: "Asia/Kolkata",
+      payload: {
+        type: "test",
+        name: "Sample paper 3",
+        score: 62,
+        maxScore: 70,
+        durationMinutes: 180,
+        lost: [
+          { nodeId: node.id, lostMarks: 6, ofMarks: 20 },
+          { nodeId: second.id, lostMarks: 2, ofMarks: 20 },
+        ],
+      },
+    })!;
+    expect(e.kind).toBe("STUDY_TEST_LOGGED");
+    const stored = practiceTests(repo.events(me));
+    expect(stored).toHaveLength(1);
+    expect(stored[0]!.payload.lost).toHaveLength(2);
+    expect(stored[0]!.id).toBe(e.id);
+  });
+
+  it("refuses a test naming another owner's node, and a score above the maximum", () => {
+    const repo = build();
+    const me = actor("me");
+    const them = actor("them");
+    const mine = seed(repo, me);
+    const theirs = seed(repo, them, "Chemistry");
+
+    const bad = {
+      subjectId: mine.subject.id,
+      attributedDay: "2026-08-10",
+      zone: "Asia/Kolkata",
+      payload: {
+        type: "test",
+        name: "Snoop",
+        score: 10,
+        maxScore: 20,
+        durationMinutes: 60,
+        lost: [{ nodeId: theirs.node.id, lostMarks: 1, ofMarks: 5 }],
+      },
+    };
+    expect(repo.logTest(me, bad)).toBeNull();
+    expect(
+      repo.logTest(me, { ...bad, payload: { ...bad.payload, score: 30, lost: [] } }),
+    ).toBeNull();
+    expect(practiceTests(repo.events(me))).toHaveLength(0);
+  });
+
+  it("attaches a mistake to a node and retires it by later evidence, never deleting it", () => {
+    const repo = build();
+    const me = actor("me");
+    const { node } = seed(repo, me);
+
+    repo.logMistake(me, {
+      nodeId: node.id,
+      attributedDay: "2026-08-01",
+      zone: "Asia/Kolkata",
+      payload: { type: "mistake", what: "signs", source: "self" },
+    });
+    expect(liveMistakes(repo.events(me), node.id)).toHaveLength(1);
+
+    repo.log(
+      me,
+      session(node.id, {
+        attributedDay: "2026-08-05",
+        payload: { type: "study", startMinute: 540, endMinute: 600, breakMinutes: 0, rating: 3 },
+      }),
+    );
+    expect(liveMistakes(repo.events(me), node.id)).toHaveLength(0);
+    // Retired, not removed — the record of what used to be weak survives.
+    expect(mistakes(repo.events(me))).toHaveLength(1);
+  });
+
+  it("tombstones a test through the same withdraw path as a session", () => {
+    const repo = build();
+    const me = actor("me");
+    const { subject } = seed(repo, me);
+    const e = repo.logTest(me, {
+      subjectId: subject.id,
+      attributedDay: "2026-08-10",
+      zone: "Asia/Kolkata",
+      payload: { type: "test", name: "Mock", score: 1, maxScore: 2, durationMinutes: 10, lost: [] },
+    })!;
+    expect(repo.withdraw(me, e.id)).toBe(true);
+    expect(practiceTests(repo.events(me))).toHaveLength(0);
+    // The original is still in the log, with its tombstone beside it.
+    expect(repo.events(me).filter((x) => x.kind === "STUDY_TEST_LOGGED")).toHaveLength(2);
   });
 });

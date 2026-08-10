@@ -132,11 +132,64 @@ export const logStudySchema = z.object({
     rating: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
     technique: z.enum(STUDY_TECHNIQUES).optional(),
     note: z.string().max(500).optional(),
+    /* `P2-S-31` — optional, and they stay optional. See `P2-S-54`. */
+    focus: z
+      .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)])
+      .optional(),
+    distractions: z.number().int().nonnegative().max(500).optional(),
+    location: z.string().trim().max(80).optional(),
   }),
   /** Set when this entry corrects an earlier one (the log is append-only). */
   supersedesId: z.string().optional(),
 });
 export type LogStudyInput = z.infer<typeof logStudySchema>;
+
+/**
+ * A practice test (`P2-S-51`).
+ *
+ * `lost` is the field that makes this its own evidence type: which nodes the
+ * dropped marks came from. Without it a mock paper is an hour of reading with a
+ * number attached.
+ */
+export const logTestSchema = z.object({
+  subjectId: z.string().min(1),
+  attributedDay: isoDay,
+  zone: z.string().min(1).max(64),
+  payload: z.object({
+    type: z.literal("test"),
+    name: z.string().trim().min(1).max(80),
+    score: z.number().nonnegative().max(10_000),
+    maxScore: z.number().positive().max(10_000),
+    durationMinutes: z.number().int().nonnegative().max(MINUTES_PER_DAY),
+    lost: z
+      .array(
+        z.object({
+          nodeId: z.string().min(1),
+          lostMarks: z.number().nonnegative().max(10_000),
+          ofMarks: z.number().positive().max(10_000),
+        }),
+      )
+      .max(500)
+      .default([]),
+    note: z.string().max(500).optional(),
+  }),
+  supersedesId: z.string().optional(),
+});
+export type LogTestInput = z.infer<typeof logTestSchema>;
+
+/** A mistake against a node (`P2-S-52`). Retired by later evidence, never deleted. */
+export const logMistakeSchema = z.object({
+  nodeId: z.string().min(1),
+  attributedDay: isoDay,
+  zone: z.string().min(1).max(64),
+  payload: z.object({
+    type: z.literal("mistake"),
+    what: z.string().trim().min(1).max(300),
+    source: z.enum(["test", "card", "self"]).default("self"),
+  }),
+  supersedesId: z.string().optional(),
+});
+export type LogMistakeInput = z.infer<typeof logMistakeSchema>;
 
 /* ------------------------------------------------------------------ */
 /* Exams and goals — P2-S-33 … P2-S-35, P2-S-48 … P2-S-50              */

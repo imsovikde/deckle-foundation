@@ -9,8 +9,11 @@
 
 import { describe, expect, it } from "vitest";
 import type { LoggedEvent } from "./event-log.js";
+import { habitCompletionsByDay } from "./event-log.js";
 import {
   MINUTES_PER_DAY,
+  liveMistakes,
+  mistakes,
   elapsedMinutes,
   focusedByDay,
   focusedMinutes,
@@ -231,5 +234,111 @@ describe("medianSessionMinutes", () => {
   it("snaps to the dial's step", () => {
     const log = [session("2026-08-01", { startMinute: 540, endMinute: 540 + 63 })];
     expect(medianSessionMinutes(log) % 5).toBe(0);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* S8b — practice tests and mistakes                                   */
+/* ------------------------------------------------------------------ */
+
+describe("mistakes (P2-S-52)", () => {
+  const base = {
+    ownerId: "me",
+    occurredAt: "2026-08-10T00:00:00.000Z",
+    zone: "Asia/Kolkata",
+  };
+  const mistake = (id: string, day: string, nodeId = "ch1"): LoggedEvent => ({
+    ...base,
+    id,
+    kind: "STUDY_MISTAKE_LOGGED",
+    subjectId: nodeId,
+    attributedDay: day,
+    payload: { type: "mistake", what: "signs", source: "self" },
+  });
+  const rated = (id: string, day: string, rating: 1 | 2 | 3 | 4, nodeId = "ch1"): LoggedEvent => ({
+    ...base,
+    id,
+    kind: "STUDY_LOGGED",
+    subjectId: nodeId,
+    attributedDay: day,
+    payload: { type: "study", startMinute: 540, endMinute: 600, breakMinutes: 0, rating },
+  });
+  const test = (id: string, day: string, lostMarks: number, nodeId = "ch1"): LoggedEvent => ({
+    ...base,
+    id,
+    kind: "STUDY_TEST_LOGGED",
+    subjectId: "physics",
+    attributedDay: day,
+    payload: {
+      type: "test",
+      name: "Mock",
+      score: 70,
+      maxScore: 100,
+      durationMinutes: 180,
+      lost: [{ nodeId, lostMarks, ofMarks: 10 }],
+    },
+  });
+
+  it("stays live until something later clears it", () => {
+    const log = [mistake("a", "2026-08-01")];
+    expect(liveMistakes(log, "ch1")).toHaveLength(1);
+    expect(liveMistakes([...log, rated("b", "2026-08-05", 3)], "ch1")).toHaveLength(0);
+  });
+
+  it("is NOT cleared by a poor rating, which is the opposite of evidence", () => {
+    const log = [mistake("a", "2026-08-01"), rated("b", "2026-08-05", 1)];
+    expect(liveMistakes(log, "ch1")).toHaveLength(1);
+  });
+
+  it("is not cleared by evidence that came BEFORE it", () => {
+    const log = [rated("b", "2026-08-01", 4), mistake("a", "2026-08-05")];
+    expect(liveMistakes(log, "ch1")).toHaveLength(1);
+  });
+
+  it("is cleared by a later paper that dropped nothing there, and not by one that did", () => {
+    const m = mistake("a", "2026-08-01");
+    expect(liveMistakes([m, test("t", "2026-08-05", 0)], "ch1")).toHaveLength(0);
+    expect(liveMistakes([m, test("t", "2026-08-05", 4)], "ch1")).toHaveLength(1);
+  });
+
+  it("never leaves another node's mistakes in the answer", () => {
+    const log = [mistake("a", "2026-08-01", "ch1"), mistake("b", "2026-08-01", "ch2")];
+    expect(liveMistakes(log, "ch1")).toHaveLength(1);
+    expect(mistakes(log)).toHaveLength(2);
+  });
+
+  it("keeps the record after it retires — history is never destroyed", () => {
+    const log = [mistake("a", "2026-08-01"), rated("b", "2026-08-05", 3)];
+    expect(liveMistakes(log, "ch1")).toHaveLength(0);
+    expect(mistakes(log)).toHaveLength(1);
+  });
+});
+
+describe("habit activity is habits only (P2-S-36)", () => {
+  it("never counts a study session toward the habit calendar", () => {
+    const log: LoggedEvent[] = [
+      {
+        id: "h",
+        ownerId: "me",
+        kind: "HABIT_LOGGED",
+        subjectId: "habit-1",
+        occurredAt: "2026-08-10T00:00:00.000Z",
+        zone: "Asia/Kolkata",
+        attributedDay: "2026-08-10",
+        payload: { type: "completed" },
+      },
+      {
+        id: "s",
+        ownerId: "me",
+        kind: "STUDY_LOGGED",
+        subjectId: "ch1",
+        occurredAt: "2026-08-10T00:00:00.000Z",
+        zone: "Asia/Kolkata",
+        attributedDay: "2026-08-10",
+        payload: { type: "study", startMinute: 540, endMinute: 660, breakMinutes: 0 },
+      },
+    ];
+    expect(habitCompletionsByDay(log)).toEqual({ "2026-08-10": 1 });
+    expect(focusedByDay(log)).toEqual({ "2026-08-10": 120 });
   });
 });
