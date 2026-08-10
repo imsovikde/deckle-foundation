@@ -27,3 +27,6 @@ export * from "./event-log.js";
 export * from "./study.js";
 export * from "./boards.js";
 export * from "./exams.js";
+export * from "./fsrs.js";
+export * from "./retention.js";
+export * from "./planner.js";
