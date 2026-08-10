@@ -338,6 +338,102 @@ const PRESETS = {
       { kind: "tone", waveform: "sine", frequency: 124, attack: 0.0012, decay: 0.075, peak: 0.05 },
     ],
   },
+  /* ---------------------------------------------------------------- */
+  /* The knob — docs/P2.md §5.1                                        */
+  /*                                                                   */
+  /* A knob that turns silently is a slider wearing a costume. The     */
+  /* detent IS the control: it is what tells a thumb it has moved one  */
+  /* step without the eye having to check.                             */
+  /*                                                                   */
+  /* WHY THESE ARE NOT THE KEYBOARD SWITCHES, WHICH ARE ALSO CLICKS:   */
+  /* a switch is a plastic stem in a plastic case, so it has a         */
+  /* resonant tail and a low "thock" of body — `keyDown` models that   */
+  /* with a 168 Hz sine. A detent is a sprung ball dropping into a     */
+  /* machined notch: tiny mass, tight coupling, almost no ring. It is  */
+  /* DRIER and HIGHER, and the difference between the two is the whole */
+  /* difference between "plastic" and "metal" to an ear. So: high-Q    */
+  /* bandpass for focus, a very short decay, no resonant sine at all.  */
+  /* ---------------------------------------------------------------- */
+
+  /** The thumb catches the rim. Felt more than heard. */
+  knobGrip: {
+    masterGain: 0.34,
+    jitter: 0.05,
+    layers: [
+      // skin on knurling: broadband, damped, no brightness
+      {
+        kind: "noise",
+        filterType: "lowpass",
+        filterFrequency: 320,
+        filterQ: 0.8,
+        attack: 0.002,
+        decay: 0.05,
+        peak: 0.09,
+      },
+      // the body of the control taking the load
+      { kind: "tone", waveform: "sine", frequency: 90, attack: 0.002, decay: 0.06, peak: 0.03 },
+    ],
+  },
+
+  /**
+   * One 5-minute step crossed.
+   *
+   * `jitter` is high on purpose. A detent is fired dozens of times in a single
+   * drag, and identical repeats are exactly what make a synthesised sound read
+   * as fake — a real knob's notches are never quite the same twice.
+   */
+  knobDetent: {
+    masterGain: 0.3,
+    jitter: 0.09,
+    layers: [
+      // the ball dropping: high Q so it is focused rather than splashy
+      {
+        kind: "noise",
+        filterType: "bandpass",
+        filterFrequency: 4200,
+        filterQ: 3.4,
+        attack: 0.0005,
+        decay: 0.009,
+        peak: 0.16,
+      },
+      // a little housing under it, or the click floats free of the object
+      {
+        kind: "noise",
+        filterType: "lowpass",
+        filterFrequency: 700,
+        filterQ: 0.9,
+        attack: 0.0008,
+        decay: 0.016,
+        peak: 0.05,
+      },
+    ],
+  },
+
+  /** The thumb lets go. Lighter than the grip, with a touch of air. */
+  knobRelease: {
+    masterGain: 0.26,
+    jitter: 0.07,
+    layers: [
+      {
+        kind: "noise",
+        filterType: "bandpass",
+        filterFrequency: 5600,
+        filterQ: 1.6,
+        attack: 0.0008,
+        decay: 0.012,
+        peak: 0.08,
+      },
+      {
+        kind: "noise",
+        filterType: "bandpass",
+        filterFrequency: 2800,
+        filterQ: 0.8,
+        attack: 0.003,
+        decay: 0.03,
+        peak: 0.035,
+      },
+    ],
+  },
 } satisfies Record<string, Preset>;
 
 export type PresetName = keyof typeof PRESETS;
@@ -355,6 +451,9 @@ export const SOUND_MAP = {
   keyDown: "keyDown",
   keyUp: "keyUp",
   commit: "keyThock",
+  knobGrip: "knobGrip",
+  knobDetent: "knobDetent",
+  knobRelease: "knobRelease",
 } as const;
 
 export type SoundName = keyof typeof SOUND_MAP;
@@ -490,7 +589,14 @@ function shimmerTail(cfg?: Shimmer) {
 /** ±amount, centred on 1. */
 const wobble = (amount: number) => 1 + (Math.random() * 2 - 1) * amount;
 
-function renderPreset(ctx: AudioContext, preset: Preset) {
+/**
+ * @param pitch Multiplies every layer's frequency. 1 is the preset as authored.
+ *   The knob uses it to raise the detent slightly as the value rises, so a long
+ *   turn has an audible DIRECTION rather than being a flat run of identical
+ *   clicks — the same cue a real detented control gives through its own
+ *   mechanism. Everything else calls with the default and is unaffected.
+ */
+function renderPreset(ctx: AudioContext, preset: Preset, pitch = 1) {
   const now = ctx.currentTime;
   const j = preset.jitter ?? 0;
   const bus = ctx.createGain();
@@ -501,11 +607,13 @@ function renderPreset(ctx: AudioContext, preset: Preset) {
 
   for (const raw of preset.layers) {
     // Detune each strike slightly so a burst of clicks sounds like a real board.
-    const layer: Layer = !j
-      ? raw
-      : raw.kind === "tone"
-        ? { ...raw, frequency: raw.frequency * wobble(j) }
-        : { ...raw, filterFrequency: raw.filterFrequency * wobble(j) };
+    const scale = pitch * (j ? wobble(j) : 1);
+    const layer: Layer =
+      scale === 1
+        ? raw
+        : raw.kind === "tone"
+          ? { ...raw, frequency: raw.frequency * scale }
+          : { ...raw, filterFrequency: raw.filterFrequency * scale };
 
     const at = now + (layer.offset ?? 0);
     if (layer.kind === "tone") renderTone(ctx, bus, layer, at);
@@ -549,20 +657,20 @@ function getContext(): AudioContext | null {
 }
 
 /** Play a raw synth preset. */
-export function playPreset(name: PresetName = "chime") {
+export function playPreset(name: PresetName = "chime", pitch = 1) {
   if (!enabled || !Object.prototype.hasOwnProperty.call(PRESETS, name)) return;
   const ctx = getContext();
   if (!ctx) return;
   const preset = PRESETS[name];
 
   if (ctx.state === "running") {
-    renderPreset(ctx, preset);
+    renderPreset(ctx, preset, pitch);
     return;
   }
   try {
     ctx.resume().then(
       () => {
-        if (enabled && ctx.state === "running") renderPreset(ctx, preset);
+        if (enabled && ctx.state === "running") renderPreset(ctx, preset, pitch);
       },
       () => {},
     );
@@ -572,8 +680,40 @@ export function playPreset(name: PresetName = "chime") {
 }
 
 /** Play a semantic sound (`click`, `flip`, `grade`, …). */
-export function playSound(name: SoundName) {
+export function playSound(name: SoundName, pitch = 1) {
   if (!enabled) return;
   primeAudio();
-  playPreset(SOUND_MAP[name]);
+  playPreset(SOUND_MAP[name], pitch);
+}
+
+/* ------------------------------------------------------------------ */
+/* The knob's detent — rate limited, because a drag is not a click     */
+/* ------------------------------------------------------------------ */
+
+/** Minimum gap between two detents. Below this a human hears one texture. */
+const DETENT_MIN_GAP_MS = 26;
+let lastDetentAt = 0;
+
+/**
+ * One detent, at a pitch derived from where the value sits in its range.
+ *
+ * THE RATE LIMIT IS NOT A PERFORMANCE GUARD, IT IS THE SOUND DESIGN. A fast
+ * flick across the dial crosses dozens of steps in a few frames, and firing all
+ * of them produces a machine-gun buzz that reads as a broken interface rather
+ * than a control being turned quickly. A real knob has the same limit imposed
+ * by physics: past a certain speed the notches blur into a rasp instead of
+ * getting louder. Dropping the intermediate clicks reproduces that, and the
+ * ones that survive still rise in pitch, so the direction of travel stays
+ * audible.
+ *
+ * @param fraction 0..1, position within the range, driving pitch.
+ */
+export function playDetent(fraction: number) {
+  if (!enabled) return;
+  const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+  if (now - lastDetentAt < DETENT_MIN_GAP_MS) return;
+  lastDetentAt = now;
+  const f = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0;
+  // A twelfth over the full sweep: present as direction, far short of a melody.
+  playSound("knobDetent", 0.94 + f * 0.12);
 }

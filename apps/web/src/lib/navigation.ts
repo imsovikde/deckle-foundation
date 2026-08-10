@@ -35,6 +35,27 @@ export function appDestinations({
       active: pathname.startsWith(`${basePath}/habits`),
     },
     /*
+     * STUDY. The fourth slot, and the shape the owner picked is now complete:
+     * Habits · Study · Cards · Profile.
+     *
+     * It was deliberately absent until the screen behind it existed — a tab
+     * leading nowhere is a worse defect than a bar that is honestly one short.
+     * It exists now: `docs/P2.md` §5 is built (the dial, the typed and timed
+     * paths, breaks, the recall rating, the study calendar, the append-only
+     * session log). §4's planner is not, and nothing here pretends otherwise.
+     *
+     * Four items fit at 320 px: the island is shrink-to-fit and each item is
+     * `min-w-[44px]` plus `px-3`, so the row costs roughly 224 px against a
+     * budget of 272 px once the 24 px edge inset is taken off both sides.
+     */
+    {
+      key: "study",
+      label: "Study",
+      doodle: "pencil-ruler",
+      href: `${basePath}/study` as Route,
+      active: pathname.startsWith(`${basePath}/study`),
+    },
+    /*
      * ONE CARDS DESTINATION, NOT "LIBRARY" PLUS "REVIEW".
      *
      * They were never two places. Review has no browsing of its own — it is
@@ -49,10 +70,6 @@ export function appDestinations({
      * library ("this many are ready"), not of a separate location. Nothing is
      * lost — `/review` is still a route, still reachable, still deep-linkable.
      *
-     * This is the "Habits · Study · Cards · Profile" shape the owner picked,
-     * minus Study, which is not built. See `docs/P2.md` — the slot is reserved
-     * and P2 fills it. A tab leading to a screen that does not exist would be a
-     * worse defect than a bar that is honestly one short.
      */
     {
       key: "cards",

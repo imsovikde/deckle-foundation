@@ -21,6 +21,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@anneal/domain": "workspace:*",
     "zod": "^4.4.3"
   },
   "devDependencies": {

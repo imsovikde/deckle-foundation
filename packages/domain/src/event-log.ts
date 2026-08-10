@@ -20,6 +20,7 @@
  */
 
 import type { Clock, IdSource } from "./index.js";
+import type { StudyPayload } from "./study.js";
 
 /* ------------------------------------------------------------------ */
 /* Events                                                             */
@@ -31,7 +32,17 @@ export type EventKind =
   /** A habit's definition changed. */
   | "HABIT_DEFINED"
   /** A habit was retired. Retirement is an event, not a deletion. */
-  | "HABIT_ARCHIVED";
+  | "HABIT_ARCHIVED"
+  /**
+   * A study session was logged against a planning node (P2-S-32).
+   *
+   * It shares this log, and therefore shares append-only correction, tombstoning
+   * and replay, because those properties are the log's and not the habit's. It
+   * does NOT share the streak: `activeDays` below counts habits only, and study
+   * has its own in `study.ts`. The two are deliberately separate systems
+   * (P2-S-36) — one log, two independent records of effort.
+   */
+  | "STUDY_LOGGED";
 
 /**
  * One immutable fact.
@@ -70,7 +81,8 @@ export type EventPayload =
   | { readonly type: "avoided" }
   | { readonly type: "lapsed" }
   | { readonly type: "defined"; readonly name: string }
-  | { readonly type: "archived" };
+  | { readonly type: "archived" }
+  | StudyPayload;
 
 /* ------------------------------------------------------------------ */
 /* Appending                                                          */
@@ -152,7 +164,7 @@ const countsTowardStreak = (p: EventPayload): boolean =>
   p.type !== "lapsed" && p.type !== "defined" && p.type !== "archived";
 
 /** Inclusive day-count between two `YYYY-MM-DD` strings. */
-const previousDay = (day: string): string => {
+export const previousDay = (day: string): string => {
   const [y, m, d] = day.split("-").map(Number) as [number, number, number];
   const t = Date.UTC(y, m - 1, d) - 86_400_000;
   return new Date(t).toISOString().slice(0, 10);
@@ -167,7 +179,20 @@ export type Streak = { readonly current: number; readonly longest: number };
  * the same answer whoever asks and wherever they are.
  */
 export function computeStreak(log: readonly LoggedEvent[], today: string): Streak {
-  const days = activeDays(log);
+  return streakFromDays(activeDays(log), today);
+}
+
+/**
+ * The streak walk itself, over a bare set of active days.
+ *
+ * Split out from `computeStreak` so study can have its own streak (`P2-S-36`)
+ * without the two sharing a day set. What is shared is the DEFINITION of a
+ * streak — a run of consecutive days, current run allowed to end yesterday
+ * because today is not over — and that definition should exist once. What is
+ * NOT shared is which days count, which is exactly the distinction the owner
+ * asked for: the same mechanic, two independent records.
+ */
+export function streakFromDays(days: ReadonlySet<string>, today: string): Streak {
   if (days.size === 0) return { current: 0, longest: 0 };
 
   let current = 0;

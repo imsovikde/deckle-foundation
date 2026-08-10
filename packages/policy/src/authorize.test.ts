@@ -23,6 +23,8 @@ import { authorize, type DenyReason } from "./authorize.js";
 const RESOURCE_TYPES: readonly ResourceType[] = [
   "HABIT",
   "HABIT_LOG",
+  "STUDY_SUBJECT",
+  "STUDY_NODE",
   "EVENT",
   "FOLDER",
   "DECK",
@@ -65,6 +67,20 @@ const EXPECTED: Record<string, boolean> = {
   "HABIT_LOG:delete": true,
   "HABIT_LOG:aggregate": true,
   "HABIT_LOG:export": true,
+
+  "STUDY_SUBJECT:read": true,
+  "STUDY_SUBJECT:create": true,
+  "STUDY_SUBJECT:update": true,
+  "STUDY_SUBJECT:delete": true,
+  "STUDY_SUBJECT:aggregate": true,
+  "STUDY_SUBJECT:export": true,
+
+  "STUDY_NODE:read": true,
+  "STUDY_NODE:create": true,
+  "STUDY_NODE:update": true,
+  "STUDY_NODE:delete": true,
+  "STUDY_NODE:aggregate": true,
+  "STUDY_NODE:export": true,
 
   "EVENT:read": true,
   "EVENT:create": true,

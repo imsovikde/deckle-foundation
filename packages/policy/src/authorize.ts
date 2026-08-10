@@ -72,6 +72,20 @@ const SCOPE_TABLE: Record<string, Scope> = {
   "HABIT_LOG:delete": "habits:write",
   "HABIT_LOG:export": "export",
 
+  "STUDY_SUBJECT:read": "study:read",
+  "STUDY_SUBJECT:aggregate": "study:read",
+  "STUDY_SUBJECT:create": "study:write",
+  "STUDY_SUBJECT:update": "study:write",
+  "STUDY_SUBJECT:delete": "study:write",
+  "STUDY_SUBJECT:export": "export",
+
+  "STUDY_NODE:read": "study:read",
+  "STUDY_NODE:aggregate": "study:read",
+  "STUDY_NODE:create": "study:write",
+  "STUDY_NODE:update": "study:write",
+  "STUDY_NODE:delete": "study:write",
+  "STUDY_NODE:export": "export",
+
   "EVENT:read": "events:read",
   "EVENT:aggregate": "events:read",
   "EVENT:create": "events:write",

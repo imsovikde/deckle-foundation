@@ -4,5 +4,6 @@
  * everywhere. Never duplicate a schema in an app package.
  */
 export * from "./habit.js";
+export * from "./study.js";
 
 export const API_VERSION = "v1" as const;

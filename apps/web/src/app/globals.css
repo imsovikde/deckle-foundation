@@ -102,6 +102,47 @@ select:focus-visible,
 }
 
 /* ------------------------------------------------------------------ */
+/* The 24-hour knob — docs/P2.md §5                                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The dial is a gesture surface, so it claims the pointer outright. `touch-none`
+ * on the SVG is what makes a drag around the track a drag rather than a page
+ * scroll — the same reason `Reorder.Item` needs a drag handle, arrived at from
+ * the opposite direction: here the whole control IS the handle, and it is a
+ * bounded circle rather than a full-width row, so nothing else on the page loses
+ * its scroll.
+ */
+.knob-face {
+  display: block;
+  /* Drawn crisply at any rendered size; the ticks are sub-pixel at 320px. */
+  shape-rendering: geometricPrecision;
+}
+
+/*
+ * The handles are SVG groups, and a group has no border box for an outline to
+ * follow — a plain `outline` would draw around the union of the invisible 44px
+ * target and read as a large stray square. `stroke` on the visible dot is the
+ * shape-based equivalent, at the same 2px weight and the same `--foreground`
+ * colour as every other ring in the product (2.4.11 on shape, not tint).
+ */
+.knob-handle {
+  outline: none;
+}
+
+.knob-handle:focus-visible circle:last-of-type {
+  stroke: var(--foreground);
+  stroke-width: 3.2;
+  r: 11;
+}
+
+@media (forced-colors: active) {
+  .knob-handle:focus-visible circle:last-of-type {
+    stroke: Highlight;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Top chrome                                                          */
 /* ------------------------------------------------------------------ */
 

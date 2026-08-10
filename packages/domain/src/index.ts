@@ -24,3 +24,4 @@ export interface IdSource {
 export const DOMAIN_SCHEMA_VERSION = 1 as const;
 
 export * from "./event-log.js";
+export * from "./study.js";

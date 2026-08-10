@@ -22,6 +22,17 @@ export type SessionId = string;
 export type Scope =
   | "habits:read"
   | "habits:write"
+  /**
+   * Study gets its OWN pair rather than borrowing `habits:*`.
+   *
+   * Nothing is shared by default (rule 12), and a partner granted sight of
+   * someone's habits has not thereby been granted their syllabus, their exam
+   * dates, or how many hours they actually managed last week. Reusing the habit
+   * scope would make that grant impossible to express — the two would be one
+   * switch, and the narrower choice would simply not exist.
+   */
+  | "study:read"
+  | "study:write"
   | "events:read"
   | "events:write"
   | "library:read"
@@ -31,6 +42,8 @@ export type Scope =
 export const ALL_SCOPES: readonly Scope[] = [
   "habits:read",
   "habits:write",
+  "study:read",
+  "study:write",
   "events:read",
   "events:write",
   "library:read",
@@ -60,7 +73,17 @@ export type ActorContext = {
  * Omitting it means "not a specific row yet" — a create, or a list that
  * `authorize` will scope with its row filter.
  */
-export type ResourceType = "HABIT" | "HABIT_LOG" | "EVENT" | "FOLDER" | "DECK" | "CARD" | "ACCOUNT";
+export type ResourceType =
+  | "HABIT"
+  | "HABIT_LOG"
+  /** A study subject, and the recursive planning nodes under it (`P2-S-06`). */
+  | "STUDY_SUBJECT"
+  | "STUDY_NODE"
+  | "EVENT"
+  | "FOLDER"
+  | "DECK"
+  | "CARD"
+  | "ACCOUNT";
 
 export type Resource = {
   readonly type: ResourceType;
