@@ -72,7 +72,14 @@ function NavItem({ destination }: { destination: Destination }) {
   );
 
   const className = cn(
-    "nav-item flex min-h-[52px] min-w-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5",
+    /*
+     * `px-3`, not `px-1`. The island is shrink-to-fit, so an item's width is
+     * its own content — at `px-1` a 10px "Profile" had 36px to live in and the
+     * label sat hard against the edge of its own tap target. The horizontal
+     * padding is what gives the pill its proportions now that the bar no longer
+     * spans the viewport.
+     */
+    "nav-item flex min-h-[52px] min-w-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-full px-3 py-1.5",
     "transition-token-colors",
     active ? "text-foreground" : "text-foreground-faint hover:text-foreground",
   );

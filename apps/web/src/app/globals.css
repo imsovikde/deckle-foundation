@@ -71,6 +71,30 @@
   outline-offset: 2px;
 }
 
+/*
+ * TEXT FIELDS DRAW THE RING INSIDE THEMSELVES. This is the fix for the
+ * overlapping borders in the habit form and the search palette.
+ *
+ * An outward ring is 2px of line plus 2px of offset, so it claims 4px OUTSIDE
+ * the control on every side. The habit form's numeric row — the `at least`
+ * pill, the target field and the unit field — is a `gap-2` (8px) flex row, so a
+ * focused field's ring landed within 4px of both neighbours and, against their
+ * own 1px borders, read as one overlapping tangle of boxes. The same happened
+ * in the search field, where the ring collided with the panel's divider.
+ *
+ * Drawing it inset removes the bleed entirely: the ring can never touch a
+ * sibling because it never leaves the control's own border box. It stays a 2px
+ * `--foreground` line — same colour, same weight, same greyscale legibility —
+ * so 2.4.11 is still satisfied on shape rather than tint. Buttons, links and
+ * cards keep the outward ring above, where the space exists to hold it.
+ */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[contenteditable]:focus-visible {
+  outline-offset: -2px;
+}
+
 @media (forced-colors: active) {
   :focus-visible {
     outline-color: Highlight;
@@ -157,15 +181,45 @@
   pointer-events: auto;
 }
 
-/* Tier 1 — destinations. Spans the width; its CONTENT keeps the edges clear. */
+/*
+ * Tier 1 — destinations. A DETACHED ISLAND, not a full-bleed strip.
+ *
+ * It used to span the viewport with a `border-top`, which welded it to both
+ * screen edges and to the bottom of the display. Three things went wrong with
+ * that, all of them visible at 320px:
+ *
+ *   1. The bar touched the tool pill above it, so the two tiers read as one
+ *      ambiguous slab instead of "destinations" and "this screen's tools".
+ *   2. A full-bleed strip has no silhouette. The card fan, the tool pill and
+ *      every sheet in this product are rounded, floating objects; the bar was
+ *      the one piece of chrome that was neither, so it looked like the page had
+ *      run out rather than like a control.
+ *   3. Cornered against the display edge it inherited the rounding of the
+ *      DEVICE, not of the design — on a phone the bottom corners of the strip
+ *      disappeared under the screen radius.
+ *
+ * So it is now an island: inset by `--bar-edge` on both sides, lifted clear of
+ * the bottom, fully rounded, with its own border on all four sides. The lift
+ * also means the Android back-gesture edge is free ABOVE and BESIDE the bar,
+ * not merely beside it.
+ */
 .nav-bar {
-  width: 100%;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
-  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  width: auto;
+  max-width: min(34rem, calc(100vw - 2 * var(--bar-edge)));
+  margin-inline: var(--bar-edge);
+  margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
   backdrop-filter: blur(20px);
+  /*
+   * A floating object needs to sit ON the page rather than in it. Two shadows:
+   * a tight contact shadow that anchors the island, and a wide soft one that
+   * separates it from whatever scrolls underneath.
+   */
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 8px 24px -8px rgb(0 0 0 / 0.18);
 }
 
 .nav-bar-inner {
@@ -173,9 +227,14 @@
   align-items: stretch;
   justify-content: space-between;
   gap: 2px;
-  padding-inline: var(--bar-edge);
+  /*
+   * The ISLAND is what keeps the viewport edge clear now, so the inner padding
+   * is only the pill's own breathing room — spending `--bar-edge` again here
+   * would inset the targets twice and cost 48px of thumb arc at 320px.
+   */
+  padding: 6px;
   margin-inline: auto;
-  max-width: 34rem;
+  width: 100%;
 }
 
 /*
@@ -214,7 +273,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 0.75rem;
+  /* Fully round, because it now slides inside a fully round island — a 12px
+   * radius nested in a 999px one reads as a rectangle that missed. */
+  border-radius: 999px;
   background: var(--surface-raised);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-strong) 70%, transparent);
 }
@@ -646,15 +707,22 @@
  * the pill made the pill itself shimmer — reported as a glitch "around the bar",
  * but caused here, by the clearance, not by the row's own animation.
  *
- * 10.5rem and 6.5rem both leave a clear 52px, which is the same distance as the
- * bar's own height and reads as deliberate space rather than a near miss.
+ * RE-MEASURED when tier 1 became a detached island. The island is a 52px nav
+ * item in 6px of padding (64px) and is lifted 10px clear of the bottom, so it
+ * now occupies 74px rather than 52px. Tier 2 is unchanged at 56px with the
+ * same 8px gap, putting its top edge at 138px.
+ *
+ * 8rem (128px) and 12rem (192px) both leave the same clear 52px above the
+ * topmost chrome that the previous values did — deliberate space, not a near
+ * miss. Keeping the clearance constant is what stops the last row of a list
+ * logging underneath a `backdrop-filter` and making the bar shimmer.
  */
 .pad-bottom-bar {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.5rem);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8rem);
 }
 
 .pad-bottom-bar-tools {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10.5rem);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12rem);
 }
 
 /* ------------------------------------------------------------------ */

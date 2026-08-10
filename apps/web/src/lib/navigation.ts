@@ -34,19 +34,32 @@ export function appDestinations({
       href: `${basePath}/habits` as Route,
       active: pathname.startsWith(`${basePath}/habits`),
     },
+    /*
+     * ONE CARDS DESTINATION, NOT "LIBRARY" PLUS "REVIEW".
+     *
+     * They were never two places. Review has no browsing of its own — it is
+     * what you DO to the cards the library holds, and every route into it
+     * already exists where the cards are: the play control on a deck, the
+     * "Review N due" action on a deck card, the recommendation row on the
+     * library itself. A destination whose only job is to start an activity you
+     * can already start from the thing it acts on is a second door into one
+     * room, and it cost a quarter of the one-handed arc to stand there.
+     *
+     * The due count moves onto Cards, where it belongs: it is a property of the
+     * library ("this many are ready"), not of a separate location. Nothing is
+     * lost — `/review` is still a route, still reachable, still deep-linkable.
+     *
+     * This is the "Habits · Study · Cards · Profile" shape the owner picked,
+     * minus Study, which is not built. See `docs/P2.md` — the slot is reserved
+     * and P2 fills it. A tab leading to a screen that does not exist would be a
+     * worse defect than a bar that is honestly one short.
+     */
     {
-      key: "library",
-      label: "Library",
-      doodle: "folder",
-      href: basePath as Route,
-      active: isLibrary || pathname.startsWith(`${basePath}/decks`),
-    },
-    {
-      key: "review",
-      label: "Review",
+      key: "cards",
+      label: "Cards",
       doodle: "card",
-      href: `${basePath}/review` as Route,
-      active: isReview,
+      href: basePath as Route,
+      active: isLibrary || isReview || pathname.startsWith(`${basePath}/decks`),
       badge: dueCount,
     },
     /*

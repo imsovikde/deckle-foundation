@@ -209,7 +209,18 @@ function SearchPanel({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search folders and decks…"
             aria-label="Search"
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+            /*
+             * The field is transparent and borderless by design — the panel's
+             * whole header IS the search affordance. That left the focus ring
+             * with no shape to follow, so it drew a bare rectangle across the
+             * middle of the row and clipped against the divider below.
+             *
+             * `rounded-lg` plus a little padding gives the (now inset) ring a
+             * silhouette that matches every other field in the product, and the
+             * negative inline margin keeps the TEXT optically where it was so
+             * the row's rhythm is unchanged.
+             */
+            className="-mx-1.5 min-w-0 flex-1 rounded-lg bg-transparent px-1.5 py-1 text-sm outline-none"
           />
           <kbd className="text-foreground-faint border-border rounded border px-1.5 py-0.5 text-[10px]">
             esc
