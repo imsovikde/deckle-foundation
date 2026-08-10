@@ -175,7 +175,7 @@ const halftoneDots = defineTexture<{ cols: number; rows: number }>({
 export const TEXTURES: Texture[] = [waveformBars, gridBlocks, noiseLines, fluidGrid, halftoneDots];
 
 /* ------------------------------------------------------------------ */
-/* Shared 30fps ticker â€” one rAF loop for every canvas on the page.    */
+/* Shared 30fps ticker — one rAF loop for every canvas on the page.    */
 /* ------------------------------------------------------------------ */
 
 type Tick = (elapsed: number) => void;

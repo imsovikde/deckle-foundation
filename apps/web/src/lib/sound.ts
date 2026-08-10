@@ -2,7 +2,7 @@
  * Procedural Web Audio engine.
  *
  * Ported 1:1 from the target bundle (module 67510 + the AudioContext patch in 40444).
- * There are no audio files anywhere in this app â€” every sound is synthesised on demand.
+ * There are no audio files anywhere in this app — every sound is synthesised on demand.
  */
 
 type ToneLayer = {
@@ -256,7 +256,7 @@ const PRESETS = {
   /* keycap bottoms out. Downstroke is heavier than the upstroke.       */
   /* ---------------------------------------------------------------- */
 
-  /** Downstroke â€” bottoming out. The heavier of the pair. */
+  /** Downstroke — bottoming out. The heavier of the pair. */
   keyDown: {
     masterGain: 0.42,
     jitter: 0.06,
@@ -286,7 +286,7 @@ const PRESETS = {
     ],
   },
 
-  /** Upstroke â€” lighter and brighter, no body. */
+  /** Upstroke — lighter and brighter, no body. */
   keyUp: {
     masterGain: 0.32,
     jitter: 0.07,
@@ -351,7 +351,7 @@ export const SOUND_MAP = {
   success: "success",
   poof: "whisper",
   pop: "sparkle",
-  /** Global tactile layer â€” fired by the pointer/keyboard binder. */
+  /** Global tactile layer — fired by the pointer/keyboard binder. */
   keyDown: "keyDown",
   keyUp: "keyUp",
   commit: "keyThock",
@@ -487,7 +487,7 @@ function shimmerTail(cfg?: Shimmer) {
   return cfg.delay * (1 + Math.ceil(Math.log(0.001) / Math.log(cfg.feedback)));
 }
 
-/** Â±amount, centred on 1. */
+/** ±amount, centred on 1. */
 const wobble = (amount: number) => 1 + (Math.random() * 2 - 1) * amount;
 
 function renderPreset(ctx: AudioContext, preset: Preset) {
@@ -567,11 +567,11 @@ export function playPreset(name: PresetName = "chime") {
       () => {},
     );
   } catch {
-    /* autoplay policy â€” the next gesture will unlock it */
+    /* autoplay policy — the next gesture will unlock it */
   }
 }
 
-/** Play a semantic sound (`click`, `flip`, `grade`, â€¦). */
+/** Play a semantic sound (`click`, `flip`, `grade`, …). */
 export function playSound(name: SoundName) {
   if (!enabled) return;
   primeAudio();
