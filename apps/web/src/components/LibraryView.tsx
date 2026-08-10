@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChromeControls, LogoCorner, SearchModal, SunsetAura } from "./Chrome";
+import { ChromeControls, LogoCorner, SunsetAura } from "./Chrome";
 import { BottomBar, ToolButton, ToolReadout } from "./BottomBar";
 import { useAppNav } from "./AppNav";
 import { LibraryCanvas, type LibraryItem } from "./LibraryCanvas";
@@ -33,23 +33,11 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
   const { play } = useSound();
   const [mode, setMode] = useLayoutMode();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setSearchOpen((v) => !v);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const folder = folderId ? db.folders.find((f) => f.id === folderId) : null;
@@ -111,7 +99,7 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
   // The counter only means something where the modes cycle through one card.
   const showCounter = mode === "stack" || mode === "carousel";
 
-  const { destinations, streak, onStreak, calendar } = useAppNav({
+  const { destinations, streak, onStreak, onSearch, calendar, search } = useAppNav({
     basePath,
     demo,
     dueCountOverride: scopedDue,
@@ -145,7 +133,7 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
     <main className="pad-bottom-bar-tools relative min-h-dvh w-full pt-14 2xl:pt-16">
       <SunsetAura />
       <LogoCorner />
-      <ChromeControls onSearch={() => setSearchOpen(true)} streak={streak} onStreak={onStreak} />
+      <ChromeControls onSearch={onSearch} streak={streak} onStreak={onStreak} />
       {demo && <DemoBanner />}
 
       {folderId && (
@@ -277,14 +265,8 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
         }
       />
 
-      <SearchModal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        demo={demo}
-        onGoDeck={(id) => router.push(`${basePath}/decks/${id}`)}
-        onGoFolder={(id) => router.push(`${basePath}/folders/${id}`)}
-      />
       {calendar}
+      {search}
     </main>
   );
 }

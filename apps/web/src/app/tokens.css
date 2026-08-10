@@ -734,6 +734,50 @@
   accent-color: var(--sunset-orange);
 }
 
+.field-bare:focus-visible {
+  outline: none;
+}
+
+.field-shell:focus-within {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+}
+
+:root {
+  --chart-1: var(--sunset-orange);
+  --chart-2: var(--sunset-amber);
+  --chart-3: var(--sunset-pink);
+  --chart-4: var(--sunset-lilac);
+  --chart-5: var(--sunset-blush);
+  --chart-6: var(--foreground-weak);
+  --chart-grid: var(--border);
+  --chart-axis: var(--foreground-faint);
+}
+
+.chart-swatch-1 {
+  background-color: var(--chart-1);
+}
+
+.chart-swatch-2 {
+  background-color: var(--chart-2);
+}
+
+.chart-swatch-3 {
+  background-color: var(--chart-3);
+}
+
+.chart-swatch-4 {
+  background-color: var(--chart-4);
+}
+
+.chart-swatch-5 {
+  background-color: var(--chart-5);
+}
+
+.chart-swatch-6 {
+  background-color: var(--chart-6);
+}
+
 /* ---------------------------------------------------------------- */
 /* Activity grid intensity                                          */
 /* ---------------------------------------------------------------- */

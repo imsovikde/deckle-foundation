@@ -12,6 +12,9 @@ import { StudyKnob } from "./StudyKnob";
 import { BoardSheet, ExamCountdownStrip, ExamSheet } from "./StudySyllabus";
 import { DayDetail, SessionRow } from "./StudySession";
 import { EvidenceSheet, SplitPanel } from "./StudyEvidence";
+import { SyllabusSheet } from "./StudyCrud";
+import { HoursSheet, TodayPlan } from "./StudyPlan";
+import { StudyCharts } from "./StudyCharts";
 import { Sheet } from "./Sheet";
 import { HoldToDelete } from "./pickers";
 import { Doodle } from "./primitives";
@@ -26,6 +29,7 @@ import {
   type NodeInTree,
   type StudyApi,
 } from "@/lib/study-client";
+import { useStudyPlan } from "@/lib/plan-client";
 
 /**
  * Study — the destination. `docs/P2.md` §5, `PRD` §7.7.1.
@@ -51,9 +55,10 @@ import {
 type Mode = "dial" | "type" | "timer";
 
 export function StudyView({ basePath = "/app" }: { basePath?: string }) {
-  const study = useStudy();
+  const planApi = useStudyPlan(basePath === "/demo");
+  const study = planApi.study;
   const { play } = useSound();
-  const { destinations, streak, onStreak, calendar } = useAppNav({
+  const { destinations, streak, onStreak, onSearch, calendar, search } = useAppNav({
     basePath,
     demo: basePath === "/demo",
     module: "study",
@@ -70,6 +75,9 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
   /** `P2-S-29`. Off by default — one session, one chapter is the normal case. */
   const [splitting, setSplitting] = useState(false);
   const [evidenceSubject, setEvidenceSubject] = useState<string | null>(null);
+  const [syllabusOpen, setSyllabusOpen] = useState(false);
+  const [hoursOpen, setHoursOpen] = useState(false);
+  const [chartsOpen, setChartsOpen] = useState(false);
   /** The subject whose exams are open, or `null`. `P2-S-33`. */
   const [examSubject, setExamSubject] = useState<string | null>(null);
 
@@ -138,7 +146,7 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
     <main className="pad-bottom-bar relative min-h-dvh w-full pt-14">
       <SunsetAura />
       <LogoCorner />
-      <ChromeControls onSearch={() => {}} streak={streak} onStreak={onStreak} />
+      <ChromeControls onSearch={onSearch} streak={streak} onStreak={onStreak} />
 
       <header className="mx-auto w-full max-w-2xl px-5 text-center">
         <h1 className="font-serif text-3xl tracking-tight xl:text-4xl">
@@ -176,15 +184,34 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
         />
       ) : (
         <div className="mx-auto mt-6 w-full max-w-2xl px-5">
-          {/* What the hours attach to. One tap opens the picker. */}
-          <div className="flex items-center justify-center gap-1.5">
+          {/*
+           * `P2-S-18` — the destination OPENS ON TODAY'S PLAN. It sits above the
+           * dial because "what should I study" is the question the student
+           * arrives with; the dial answers "record what I just did", which comes
+           * after. Neither is enforced: the dial logs anything, plan or not.
+           */}
+          <TodayPlan
+            api={planApi}
+            onStudy={(id) => {
+              setNodeId(id);
+              setMode("dial");
+            }}
+            onHours={() => setHoursOpen(true)}
+          />
+
+          {/*
+           * THE ACT, IN ONE CARD. The chip, the dial and the primary button are
+           * one bordered surface, so the thing done every day reads as a single
+           * control instead of three loose rows drifting down the page.
+           */}
+          <div className="border-border bg-surface/50 rounded-2xl border p-3 sm:p-4">
             <button
               type="button"
               onClick={() => {
                 play("click");
                 setPicking(true);
               }}
-              className="border-border hover:border-border-strong flex min-h-11 min-w-0 items-center gap-2 rounded-full border px-4 text-sm"
+              className="border-border hover:border-border-strong mx-auto flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 text-sm"
             >
               <Doodle slug={activeSubject?.icon ?? "note"} size={16} />
               <span className="truncate">
@@ -194,171 +221,162 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
                 ) : null}
               </span>
             </button>
-            {/*
-             * `P2-S-33` is one tap from the logging surface, not buried in a
-             * settings screen. Setting a date is the single act that turns this
-             * from a log into a plan, and it has to be reachable at the moment
-             * the student is thinking about the subject.
-             */}
-            <button
-              type="button"
-              onClick={() => {
-                play("click");
-                setExamSubject(activeNode?.subjectId ?? study.subjects[0]?.id ?? null);
-              }}
-              aria-label="Exam dates for this subject"
-              className="border-border hover:border-border-strong flex size-11 shrink-0 items-center justify-center rounded-full border"
-            >
-              <Doodle slug="calendar" size={16} />
-            </button>
-            {/*
-             * `P2-S-51` — a mock paper is the strongest evidence this product
-             * has, so recording one is a control on the main screen rather than
-             * something buried behind the session log.
-             */}
-            <button
-              type="button"
-              onClick={() => {
-                play("click");
-                setEvidenceSubject(activeNode?.subjectId ?? study.subjects[0]?.id ?? null);
-              }}
-              aria-label="Record a practice test or a mistake"
-              className="border-border hover:border-border-strong flex size-11 shrink-0 items-center justify-center rounded-full border"
-            >
-              <Doodle slug="checklist" size={16} />
-            </button>
-          </div>
 
-          <div className="mt-5">
-            {mode === "dial" && (
-              <StudyKnob
-                start={current.start}
-                end={current.end}
-                onChange={setArc}
-                disabled={!activeNodeId}
-              />
-            )}
-            {mode === "type" && (
-              <TypedEntry value={typed} onChange={setTyped} endMinute={snap(minuteOfDay())} />
-            )}
-            {mode === "timer" && (
-              <TimerFace
-                startedAt={study.timer?.startedAt ?? null}
-                nodeName={activeNode?.name ?? ""}
-              />
-            )}
-          </div>
-
-          {/*
-           * `P2-S-26`: the dial is never the only path. These three write the
-           * same record — the typed and timed paths produce a start minute and
-           * an end minute exactly as the dial does, so they cannot drift.
-           */}
-          <div
-            role="radiogroup"
-            aria-label="How to enter the time"
-            className="mt-4 flex items-center justify-center gap-1"
-          >
-            {(
-              [
-                ["dial", "Dial", "clock"],
-                ["type", "Type", "calculator"],
-                ["timer", "Timer", "play"],
-              ] as const
-            ).map(([value, label, icon]) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={mode === value}
-                onClick={() => {
-                  play("click");
-                  setMode(value);
-                }}
-                className={cn(
-                  "transition-token-colors inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs",
-                  mode === value
-                    ? "bg-surface text-foreground shadow-sm"
-                    : "text-foreground-faint hover:text-foreground",
-                )}
-              >
-                <Doodle slug={icon} size={14} />
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/*
-           * `P2-S-29` — one session, one chapter is the DEFAULT and the split is
-           * opt-in. Offering it only on the dial is deliberate: the split divides
-           * an arc, and the typed and timed paths do not have one to divide.
-           */}
-          {mode === "dial" && !splitting && activeNodeId && (
-            <div className="mt-3 flex justify-center">
-              <button
-                type="button"
-                onClick={() => {
-                  play("click");
-                  setSplitting(true);
-                }}
-                className="text-foreground-faint hover:text-foreground min-h-11 text-xs"
-              >
-                more than one chapter?
-              </button>
-            </div>
-          )}
-
-          {splitting && mode === "dial" ? (
-            <SplitPanel
-              study={study}
-              arc={current}
-              activeNodeId={activeNodeId}
-              onLogged={(id) => {
-                setSplitting(false);
-                setArc(null);
-                if (id) setJustSaved(id);
-              }}
-              onCancel={() => setSplitting(false)}
-            />
-          ) : (
-            <div className="mt-5 flex justify-center">
-              {mode === "timer" ? (
-                study.timer ? (
-                  <PrimaryButton
-                    onClick={() => {
-                      const e = study.stopTimer();
-                      if (e) {
-                        play("commit");
-                        setJustSaved(e.id);
-                      }
-                    }}
-                  >
-                    Stop and log
-                  </PrimaryButton>
-                ) : (
-                  <PrimaryButton
-                    disabled={!activeNodeId}
-                    onClick={() => {
-                      if (!activeNodeId) return;
-                      play("click");
-                      study.startTimer(activeNodeId);
-                    }}
-                  >
-                    Start
-                  </PrimaryButton>
-                )
-              ) : (
-                <PrimaryButton
-                  disabled={
-                    !activeNodeId || (mode === "type" && (!Number(typed) || Number(typed) <= 0))
-                  }
-                  onClick={() => commit(mode === "type" ? Number(typed) : undefined)}
-                >
-                  Log
-                </PrimaryButton>
+            <div className="mt-5">
+              {mode === "dial" && (
+                <StudyKnob
+                  start={current.start}
+                  end={current.end}
+                  onChange={setArc}
+                  disabled={!activeNodeId}
+                />
+              )}
+              {mode === "type" && (
+                <TypedEntry value={typed} onChange={setTyped} endMinute={snap(minuteOfDay())} />
+              )}
+              {mode === "timer" && (
+                <TimerFace
+                  startedAt={study.timer?.startedAt ?? null}
+                  nodeName={activeNode?.name ?? ""}
+                />
               )}
             </div>
-          )}
+
+            {/*
+             * `P2-S-26`: the dial is never the only path. These three write the
+             * same record — the typed and timed paths produce a start minute and
+             * an end minute exactly as the dial does, so they cannot drift.
+             */}
+            <div
+              role="radiogroup"
+              aria-label="How to enter the time"
+              className="mt-4 flex items-center justify-center gap-1"
+            >
+              {(
+                [
+                  ["dial", "Dial", "clock"],
+                  ["type", "Type", "calculator"],
+                  ["timer", "Timer", "play"],
+                ] as const
+              ).map(([value, label, icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === value}
+                  onClick={() => {
+                    play("click");
+                    setMode(value);
+                  }}
+                  className={cn(
+                    "transition-token-colors inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs",
+                    mode === value
+                      ? "bg-surface text-foreground shadow-sm"
+                      : "text-foreground-faint hover:text-foreground",
+                  )}
+                >
+                  <Doodle slug={icon} size={14} />
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/*
+             * `P2-S-29` — one session, one chapter is the DEFAULT and the split is
+             * opt-in. Offering it only on the dial is deliberate: the split divides
+             * an arc, and the typed and timed paths do not have one to divide.
+             */}
+            {mode === "dial" && !splitting && activeNodeId && (
+              <div className="mt-3 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    play("click");
+                    setSplitting(true);
+                  }}
+                  className="text-foreground-faint hover:text-foreground min-h-11 text-xs"
+                >
+                  more than one chapter?
+                </button>
+              </div>
+            )}
+
+            {splitting && mode === "dial" ? (
+              <SplitPanel
+                study={study}
+                arc={current}
+                activeNodeId={activeNodeId}
+                onLogged={(id) => {
+                  setSplitting(false);
+                  setArc(null);
+                  if (id) setJustSaved(id);
+                }}
+                onCancel={() => setSplitting(false)}
+              />
+            ) : (
+              <div className="mt-5 flex justify-center">
+                {mode === "timer" ? (
+                  study.timer ? (
+                    <PrimaryButton
+                      onClick={() => {
+                        const e = study.stopTimer();
+                        if (e) {
+                          play("commit");
+                          setJustSaved(e.id);
+                        }
+                      }}
+                    >
+                      Stop and log
+                    </PrimaryButton>
+                  ) : (
+                    <PrimaryButton
+                      disabled={!activeNodeId}
+                      onClick={() => {
+                        if (!activeNodeId) return;
+                        play("click");
+                        study.startTimer(activeNodeId);
+                      }}
+                    >
+                      Start
+                    </PrimaryButton>
+                  )
+                ) : (
+                  <PrimaryButton
+                    disabled={
+                      !activeNodeId || (mode === "type" && (!Number(typed) || Number(typed) <= 0))
+                    }
+                    onClick={() => commit(mode === "type" ? Number(typed) : undefined)}
+                  >
+                    Log
+                  </PrimaryButton>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/*
+           * The utility row. Each control is LABELLED, 44 px, and one tap —
+           * `P2-S-33` and `P2-S-51` both need to sit near the moment the student
+           * is thinking about the subject rather than behind a settings screen,
+           * and the syllabus editor is where every create/rename/remove lives.
+           * These were three unlabelled circles crowding the chapter chip.
+           */}
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+            <ToolChip icon="list" label="Syllabus" onClick={() => setSyllabusOpen(true)} />
+            <ToolChip
+              icon="calendar"
+              label="Exams"
+              onClick={() => setExamSubject(activeNode?.subjectId ?? study.subjects[0]?.id ?? null)}
+            />
+            <ToolChip
+              icon="checklist"
+              label="Test"
+              onClick={() =>
+                setEvidenceSubject(activeNode?.subjectId ?? study.subjects[0]?.id ?? null)
+              }
+            />
+            <ToolChip icon="analytics" label="Charts" onClick={() => setChartsOpen(true)} />
+          </div>
 
           {/* Today's sessions. The one just saved carries the extras. */}
           {todaySessions.length > 0 && (
@@ -433,6 +451,24 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
         subject={examSubject ? study.subjectById(examSubject) : undefined}
       />
 
+      <SyllabusSheet
+        open={syllabusOpen}
+        onClose={() => setSyllabusOpen(false)}
+        study={study}
+        onBoard={() => {
+          setSyllabusOpen(false);
+          setBoardOpen(true);
+        }}
+        onExams={(id) => {
+          setSyllabusOpen(false);
+          setExamSubject(id);
+        }}
+      />
+
+      <HoursSheet open={hoursOpen} onClose={() => setHoursOpen(false)} api={planApi} />
+
+      <StudyCharts open={chartsOpen} onClose={() => setChartsOpen(false)} api={planApi} />
+
       <EvidenceSheet
         open={evidenceSubject !== null}
         onClose={() => setEvidenceSubject(null)}
@@ -442,6 +478,7 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
 
       <BottomBar destinations={destinations} />
       {calendar}
+      {search}
     </main>
   );
 }
@@ -617,6 +654,33 @@ function History({
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * A labelled utility control. 44 px, one tap, and it SAYS WHAT IT DOES.
+ *
+ * The three it replaces were bare circles pressed against the chapter chip:
+ * unlabelled, easy to hit by accident, and impossible to tell apart.
+ */
+function ToolChip({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
+  const reduce = useReducedMotion() ?? false;
+  const { play } = useSound();
+  return (
+    <motion.button
+      type="button"
+      whileTap={{ scale: pressScale.tap }}
+      {...(reduce ? {} : { whileHover: { scale: pressScale.hoverSoft } })}
+      transition={springs.control}
+      onClick={() => {
+        play("click");
+        onClick();
+      }}
+      className="border-border hover:border-border-strong text-foreground-weak hover:text-foreground inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs"
+    >
+      <Doodle slug={icon} size={14} />
+      {label}
+    </motion.button>
   );
 }
 

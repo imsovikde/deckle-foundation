@@ -272,6 +272,61 @@ const structuralUtilities = (): string =>
     // pointer all work without a line of code — but its tint still has to come
     // from a token rather than the browser's default blue.
     block(".accent-sunset", ["accent-color: var(--sunset-orange);"]),
+
+    /*
+     * A FIELD THAT LETS ITS CONTAINER CARRY THE FOCUS RING.
+     *
+     * The global `:focus-visible` rule is deliberately unlayered so it outranks
+     * Tailwind's `outline-none` — which is right, and which meant the search
+     * field drew its own rounded rectangle INSIDE the panel that already had a
+     * border. Two borders, two centimetres apart, and the field autofocuses, so
+     * it was there every single time the palette opened.
+     *
+     * The fix is not to delete the indicator. `.field-shell` takes it on
+     * `:focus-within` instead, drawn INSET so it cannot bleed onto a sibling —
+     * the same discipline every other text field in the product follows. The
+     * ring still fully encloses the focused control, so 2.4.11 is met on the
+     * container rather than on the input, and only ONE border is ever drawn.
+     *
+     * `.field-bare` is only ever valid INSIDE a `.field-shell`. Used alone it
+     * removes a focus indicator and nothing replaces it.
+     */
+    block(".field-bare:focus-visible", ["outline: none;"]),
+    block(".field-shell:focus-within", [
+      "outline: 2px solid var(--foreground);",
+      "outline-offset: -2px;",
+    ]),
+
+    /*
+     * THE CHART SERIES PALETTE — `data-visualization.md` §3.1, `P2-S-42`.
+     *
+     * `@shadcn/chart` cannot be installed unmodified: its `ChartStyle` helper
+     * injects per-chart custom properties through `dangerouslySetInnerHTML`,
+     * which `FE-03` bans outright and which the CSP would block anyway
+     * (`FE-01`, no `unsafe-inline` in `style-src`). The route the DRD sets out
+     * is to declare the series palette ONCE, statically, and reference the
+     * variables on the mark — which is what these are.
+     *
+     * They are aliases onto colours that already exist, not new values: rule 14
+     * forbids authoring a colour here, and a chart series is not a new part of
+     * the identity. Six because that is where the shipped sunset ramp plus one
+     * neutral runs out; a seventh series should re-use, not invent.
+     */
+    block(":root", [
+      "--chart-1: var(--sunset-orange);",
+      "--chart-2: var(--sunset-amber);",
+      "--chart-3: var(--sunset-pink);",
+      "--chart-4: var(--sunset-lilac);",
+      "--chart-5: var(--sunset-blush);",
+      "--chart-6: var(--foreground-weak);",
+      "--chart-grid: var(--border);",
+      "--chart-axis: var(--foreground-faint);",
+    ]),
+    // Legend swatches. A class rather than a style prop, because FE-01 blocks
+    // inline style attributes and a legend dot is pure colour.
+    ...[1, 2, 3, 4, 5, 6].map((n) =>
+      block(`.chart-swatch-${n}`, [`background-color: var(--chart-${n});`]),
+    ),
   ].join("\n\n");
 
 const section = (title: string, body: string): string =>

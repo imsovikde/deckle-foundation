@@ -176,7 +176,12 @@ export type StudyApi = {
   archiveNode: (id: string) => void;
   updateNode: (
     id: string,
-    patch: { planningUnit?: boolean; marks?: number | null; priority?: number },
+    patch: {
+      planningUnit?: boolean;
+      marks?: number | null;
+      priority?: number;
+      kind?: NodeDto["kind"];
+    },
   ) => void;
   linkDeck: (nodeId: string, deckId: string, linked: boolean) => void;
 
@@ -291,7 +296,15 @@ export function useStudy(): StudyApi {
     repository.archiveNode(localActor(), id);
   }, []);
   const updateNode = useCallback(
-    (id: string, patch: { planningUnit?: boolean; marks?: number | null; priority?: number }) => {
+    (
+      id: string,
+      patch: {
+        planningUnit?: boolean;
+        marks?: number | null;
+        priority?: number;
+        kind?: NodeDto["kind"];
+      },
+    ) => {
       repository.updateNode(localActor(), id, patch);
     },
     [],

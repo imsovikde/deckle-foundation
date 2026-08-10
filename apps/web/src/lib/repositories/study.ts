@@ -471,7 +471,12 @@ export class StudyRepository {
   updateNode(
     actor: ActorContext,
     id: string,
-    patch: { planningUnit?: boolean; marks?: number | null; priority?: number },
+    patch: {
+      planningUnit?: boolean;
+      marks?: number | null;
+      priority?: number;
+      kind?: NodeDto["kind"];
+    },
   ): NodeDto | null {
     const rows = this.nodeRows();
     const existing = rows.find((r) => r.id === id);
@@ -483,7 +488,7 @@ export class StudyRepository {
     if (!decision.allow || !existing) return null;
 
     const fields = createNodeSchema
-      .pick({ planningUnit: true, marks: true, priority: true })
+      .pick({ planningUnit: true, marks: true, priority: true, kind: true })
       .partial()
       .safeParse(patch);
     if (!fields.success) return null;
@@ -492,12 +497,15 @@ export class StudyRepository {
     // `exactOptionalPropertyTypes` an explicit `undefined` is a different thing
     // from "not supplied", and spreading one would blank a field the caller
     // never mentioned.
-    const { planningUnit, marks, priority } = fields.data;
+    const { planningUnit, marks, priority, kind } = fields.data;
     const next: NodeRow = {
       ...existing,
       ...(planningUnit !== undefined ? { planningUnit } : {}),
       ...(marks !== undefined ? { marks } : {}),
       ...(priority !== undefined ? { priority } : {}),
+      // `kind` is a LABEL and never structural (`P2-S-06`) — changing it moves
+      // nothing and re-parents nothing.
+      ...(kind !== undefined ? { kind } : {}),
       ownerId: existing.ownerId,
     };
     this.deps.storage.write(

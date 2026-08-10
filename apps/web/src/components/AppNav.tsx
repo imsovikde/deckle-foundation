@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { focusedByDay, habitCompletionsByDay, streakFromDays } from "@anneal/domain";
 import { ModuleCalendar } from "./Streak";
+import { SearchPalette } from "./Search";
 import { useLibrary } from "@/lib/store";
 import { computeStreak, isDue, todayIso } from "@/lib/schedule";
 import { appDestinations } from "@/lib/navigation";
@@ -28,7 +29,11 @@ import type { Destination } from "./BottomBar";
  * a different costume. Each screen now declares what it measures and gets the
  * calendar that measures it.
  *
- * `calendar` is the overlay — drop it at the end of the screen.
+ * `calendar` and `search` are OVERLAYS — drop both at the end of the screen.
+ * Search is returned from here rather than wired per screen because three
+ * destinations had it bound to `() => {}`: a button that looked live, took a
+ * tap and did nothing. A control that cannot be forgotten is one that is
+ * handed over already connected.
  */
 export type NavModule = "habits" | "study" | "cards";
 
@@ -43,12 +48,32 @@ export function useAppNav({
   demo?: boolean;
   dueCountOverride?: number;
   module?: NavModule;
-}): { destinations: Destination[]; streak: number; onStreak: () => void; calendar: ReactNode } {
+}): {
+  destinations: Destination[];
+  streak: number;
+  onStreak: () => void;
+  onSearch: () => void;
+  calendar: ReactNode;
+  search: ReactNode;
+} {
   const pathname = usePathname();
   const db = useLibrary(demo);
   const habits = useHabits();
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const today = todayIso();
+
+  /* ⌘K / Ctrl-K from anywhere, since the palette now exists on every screen. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const dueCount = useMemo(
     () => dueCountOverride ?? db.cards.filter((c) => isDue(c)).length,
@@ -91,6 +116,15 @@ export function useAppNav({
     destinations,
     streak,
     onStreak: () => setCalendarOpen(true),
+    onSearch: () => setSearchOpen(true),
+    search: (
+      <SearchPalette
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        basePath={basePath}
+        demo={demo}
+      />
+    ),
     calendar: (
       <ModuleCalendar
         open={calendarOpen}

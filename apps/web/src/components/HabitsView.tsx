@@ -44,7 +44,7 @@ export function HabitsView() {
   const habits = useHabits();
   const { play } = useSound();
   const reduce = useReducedMotion() ?? false;
-  const { destinations, streak, onStreak, calendar } = useAppNav({
+  const { destinations, streak, onStreak, onSearch, calendar, search } = useAppNav({
     basePath: "/app",
     module: "habits",
   });
@@ -64,7 +64,7 @@ export function HabitsView() {
     <main className="pad-bottom-bar-tools relative min-h-dvh w-full pt-14">
       <SunsetAura />
       <LogoCorner />
-      <ChromeControls onSearch={() => {}} streak={streak} onStreak={onStreak} />
+      <ChromeControls onSearch={onSearch} streak={streak} onStreak={onStreak} />
 
       <header className="mx-auto w-full max-w-2xl px-5 text-center">
         <h1 className="font-serif text-3xl tracking-tight xl:text-4xl">
@@ -184,6 +184,7 @@ export function HabitsView() {
         }
       />
       {calendar}
+      {search}
 
       {/*
         AnimatePresence tracks its children BY KEY. Two sibling conditionals

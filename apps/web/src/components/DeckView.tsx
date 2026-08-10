@@ -35,7 +35,10 @@ export function DeckView({
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
   const [adding, setAdding] = useState(false);
-  const { destinations, streak, onStreak, calendar } = useAppNav({ basePath, demo });
+  const { destinations, streak, onStreak, onSearch, calendar, search } = useAppNav({
+    basePath,
+    demo,
+  });
 
   const deck = db.decks.find((d) => d.id === deckId);
   const cards = db.cards.filter((c) => c.deckId === deckId);
@@ -75,7 +78,7 @@ export function DeckView({
     <main className="pad-bottom-bar-tools relative min-h-dvh w-full pt-14">
       <SunsetAura />
       <LogoCorner />
-      <ChromeControls onSearch={() => router.push(basePath)} streak={streak} onStreak={onStreak} />
+      <ChromeControls onSearch={onSearch} streak={streak} onStreak={onStreak} />
       {demo && <DemoBanner />}
 
       <div className="mx-auto w-full max-w-3xl px-6">
@@ -229,6 +232,7 @@ export function DeckView({
         }
       />
       {calendar}
+      {search}
     </main>
   );
 }

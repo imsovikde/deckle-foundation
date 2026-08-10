@@ -43,7 +43,7 @@ export function ReviewSession({
   const { play } = useSound();
   const reduce = useReducedMotion() ?? false;
   // The application has exactly two roots, and a review always belongs to one.
-  const { destinations, streak, onStreak, calendar } = useAppNav({
+  const { destinations, streak, onStreak, onSearch, calendar, search } = useAppNav({
     basePath: demo ? "/demo" : "/app",
     demo,
   });
@@ -110,7 +110,7 @@ export function ReviewSession({
     <main className="pad-bottom-bar-tools relative flex min-h-dvh w-full flex-col pt-14">
       <SunsetAura />
       <LogoCorner />
-      <ChromeControls onSearch={() => {}} streak={streak} onStreak={onStreak} />
+      <ChromeControls onSearch={onSearch} streak={streak} onStreak={onStreak} />
 
       <div className="mx-auto w-full max-w-2xl px-6">
         <Link
@@ -254,6 +254,7 @@ export function ReviewSession({
           : {})}
       />
       {calendar}
+      {search}
     </main>
   );
 }
