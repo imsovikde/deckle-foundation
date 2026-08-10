@@ -368,6 +368,3 @@ export function useLibrary(demo = false) {
     ],
   );
 }
-
-/** Back-compat alias for the persisted library. */
-export const useDb = () => useLibrary(false);

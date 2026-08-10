@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import { isLayoutMode, type LayoutMode } from "./poses";
+import { createKeyListeners } from "./key-listeners";
 
 /* ------------------------------------------------------------------ */
 /* Mount gate                                                          */
@@ -58,12 +59,8 @@ export const useViewport = () =>
 /* localStorage-backed value                                           */
 /* ------------------------------------------------------------------ */
 
-const localListeners = new Map<string, Set<() => void>>();
+const { notify, subscribe: subscribeKey } = createKeyListeners();
 const localCache = new Map<string, string | null>();
-
-const notify = (key: string) => {
-  for (const fn of localListeners.get(key) ?? []) fn();
-};
 
 /**
  * Storage keys the previous owner's build wrote, mapped to Anneal's.
@@ -140,20 +137,7 @@ export function usePersisted<T>(
   parse: (raw: string | null) => T,
   serverValue: T,
 ): readonly [T, (next: string) => void] {
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      let set = localListeners.get(key);
-      if (!set) {
-        set = new Set();
-        localListeners.set(key, set);
-      }
-      set.add(onChange);
-      return () => {
-        set.delete(onChange);
-      };
-    },
-    [key],
-  );
+  const subscribe = useCallback((onChange: () => void) => subscribeKey(key, onChange), [key]);
 
   const value = useSyncExternalStore(
     subscribe,

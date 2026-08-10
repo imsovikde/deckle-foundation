@@ -14,6 +14,8 @@
  * a question about who may see them.
  */
 
+import { createKeyListeners } from "../key-listeners";
+
 export interface StorageAdapter {
   read<T>(key: string, fallback: T): T;
   write<T>(key: string, value: T): void;
@@ -21,12 +23,8 @@ export interface StorageAdapter {
   subscribe(key: string, onChange: () => void): () => void;
 }
 
-const listeners = new Map<string, Set<() => void>>();
+const { notify, subscribe } = createKeyListeners();
 const cache = new Map<string, unknown>();
-
-const notify = (key: string) => {
-  for (const fn of listeners.get(key) ?? []) fn();
-};
 
 /**
  * The browser-local adapter. Reads are cached so a `useSyncExternalStore`
@@ -62,17 +60,7 @@ export const localStorageAdapter: StorageAdapter = {
     notify(key);
   },
 
-  subscribe(key: string, onChange: () => void): () => void {
-    let set = listeners.get(key);
-    if (!set) {
-      set = new Set();
-      listeners.set(key, set);
-    }
-    set.add(onChange);
-    return () => {
-      set.delete(onChange);
-    };
-  },
+  subscribe,
 };
 
 if (typeof window !== "undefined") {
@@ -90,25 +78,15 @@ if (typeof window !== "undefined") {
  */
 export function createMemoryAdapter(): StorageAdapter {
   const store = new Map<string, unknown>();
-  const subs = new Map<string, Set<() => void>>();
+  const { notify: notifyLocal, subscribe: subscribeLocal } = createKeyListeners();
   return {
     read<T>(key: string, fallback: T): T {
       return store.has(key) ? (store.get(key) as T) : fallback;
     },
     write<T>(key: string, value: T): void {
       store.set(key, value);
-      for (const fn of subs.get(key) ?? []) fn();
+      notifyLocal(key);
     },
-    subscribe(key: string, onChange: () => void): () => void {
-      let set = subs.get(key);
-      if (!set) {
-        set = new Set();
-        subs.set(key, set);
-      }
-      set.add(onChange);
-      return () => {
-        set.delete(onChange);
-      };
-    },
+    subscribe: subscribeLocal,
   };
 }
