@@ -9,7 +9,9 @@ import { HoldToDelete } from "./pickers";
 import { Doodle } from "./primitives";
 import { useSound } from "./providers";
 import { cn } from "@/lib/utils";
-import type { NodeInTree, StudyApi } from "@/lib/study-client";
+import type { NodeInTree } from "@/lib/study-client";
+import type { PlanApi } from "@/lib/plan-client";
+import { useLibrary } from "@/lib/store";
 
 /**
  * The syllabus manager — create, rename, edit and remove, all reachable.
@@ -117,6 +119,14 @@ function InlineRename({
   );
 }
 
+/** `P2-S-46`'s four tiers, in the words a student reads. */
+const CONFIDENCE_COPY = {
+  measured: "measured",
+  estimated: "estimated",
+  assumed: "your own estimate",
+  unknown: "not started",
+} as const;
+
 /* ------------------------------------------------------------------ */
 /* The sheet                                                           */
 /* ------------------------------------------------------------------ */
@@ -124,16 +134,19 @@ function InlineRename({
 export function SyllabusSheet({
   open,
   onClose,
-  study,
+  api,
+  demo = false,
   onBoard,
   onExams,
 }: {
   open: boolean;
   onClose: () => void;
-  study: StudyApi;
+  api: PlanApi;
+  demo?: boolean;
   onBoard: () => void;
   onExams: (subjectId: string) => void;
 }) {
+  const study = api.study;
   const { play } = useSound();
   const reduce = useReducedMotion() ?? false;
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -211,7 +224,7 @@ export function SyllabusSheet({
                 <div className="min-h-0">
                   <ul className="flex flex-col pt-1 pb-2">
                     {tree.map((node) => (
-                      <NodeRow key={node.id} node={node} study={study} />
+                      <NodeRow key={node.id} node={node} api={api} demo={demo} />
                     ))}
                   </ul>
 
@@ -347,10 +360,21 @@ export function SyllabusSheet({
  * marks — sit behind one more tap, because they are rarer than renaming and a
  * row with six controls at 320 px is a row you cannot hit any of.
  */
-function NodeRow({ node, study }: { node: NodeInTree; study: StudyApi }) {
+function NodeRow({ node, api, demo }: { node: NodeInTree; api: PlanApi; demo: boolean }) {
   const { play } = useSound();
   const reduce = useReducedMotion() ?? false;
   const [open, setOpen] = useState(false);
+  const study = api.study;
+  const db = useLibrary(demo);
+
+  /*
+   * `P2-S-46`, and acceptance criterion 12: the CONFIDENCE TIER IS VISIBLE per
+   * chapter, not only on a plan row. A student needs to be able to look at a
+   * chapter and see whether the number attached to it rests on a mock paper, on
+   * graded cards, or on their own say-so — because that is what tells them
+   * whether to argue with it.
+   */
+  const state = open ? api.retentionFor(node.id) : null;
 
   return (
     <li
@@ -461,6 +485,68 @@ function NodeRow({ node, study }: { node: NodeInTree; study: StudyApi }) {
               >
                 {node.priority > 0 ? "High priority" : "Normal priority"}
               </button>
+            </div>
+
+            {/*
+             * `P2-S-16`, `P2-S-17` — LINKING A DECK IS THE CARD BRIDGE.
+             *
+             * It is what lets a chapter reach `measured`: the tier-2 estimate
+             * consumes the real FSRS state of real graded cards (P2.md 4.4).
+             * The link lived in the repository with nothing calling it, so the
+             * bridge existed and was unreachable — a data layer with no screen.
+             *
+             * Non-destructive both ways (`P2-S-17`): unlinking edits this list
+             * and cannot reach a card; removing the chapter leaves every deck
+             * exactly where it is.
+             */}
+            <div>
+              <SheetLabel>
+                Cards for this chapter
+                {state ? ` · evidence: ${CONFIDENCE_COPY[state.confidence]}` : ""}
+              </SheetLabel>
+              {db.decks.length === 0 ? (
+                <p className="text-foreground-faint text-[11px]">
+                  No decks yet. Make one under Cards and it can be linked here.
+                </p>
+              ) : (
+                <ul className="border-border/60 max-h-40 overflow-y-auto rounded-lg border p-1">
+                  {db.decks.map((deck) => {
+                    const linked = node.deckIds.includes(deck.id);
+                    return (
+                      <li key={deck.id}>
+                        <button
+                          type="button"
+                          aria-pressed={linked}
+                          onClick={() => {
+                            play("click");
+                            study.linkDeck(node.id, deck.id, !linked);
+                          }}
+                          className={cn(
+                            "flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-xs",
+                            linked ? "bg-surface-raised text-foreground" : "text-foreground-weak",
+                          )}
+                        >
+                          <Doodle slug={linked ? "tick" : "square"} size={12} />
+                          <span className="truncate">{deck.title}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {state && (
+                <p className="text-foreground-faint mt-1 text-[11px]">
+                  {!state.covered
+                    ? "Not started — this is not a low score, it is a different thing."
+                    : `${Math.round((state.retention ?? 0) * 100)}% recall now, ${
+                        CONFIDENCE_COPY[state.confidence]
+                      }.${
+                        state.confidence === "measured"
+                          ? ""
+                          : " Link a deck or record a paper to measure it."
+                      }`}
+                </p>
+              )}
             </div>
 
             <div>

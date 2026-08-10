@@ -459,7 +459,8 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
       <SyllabusSheet
         open={syllabusOpen}
         onClose={() => setSyllabusOpen(false)}
-        study={study}
+        api={planApi}
+        demo={basePath === "/demo"}
         onBoard={() => {
           setSyllabusOpen(false);
           setBoardOpen(true);
