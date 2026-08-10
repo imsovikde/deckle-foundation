@@ -857,10 +857,15 @@ the two differ, this table wins.
 |---|---|---|
 | **P2-S-01** | Every level of the study hierarchy is optional except Subject and Chapter. Subject → Chapter with no board, grade or book must be reachable and loggable in ≤ 3 interactions (ZF-1). | Must |
 | **P2-S-02** | An education board is a **preset that seeds** editable entities, never a schema that constrains. Everything it creates is renameable, reorderable and deletable afterwards. | Must |
-| **P2-S-03** | A **Book** level exists between Subject and Chapter. A subject may have several books; chapter numbering is per-book. Supersedes the free-text `sourceRef` on Topic as the way a chapter is identified. | Must |
-| **P2-S-04** | **Chapter** is the unit of planning and of memory state. Sessions, coverage, retention projection and the daily plan all attach to a chapter. | Must |
+| **P2-S-03** | A **Book** is a real entity, not free text. A subject may have several books; chapter numbering is per-book. Supersedes the free-text `sourceRef` on Topic as the way a chapter is identified. | Must |
+| **P2-S-04** | One node per branch is the **planning unit**, defaulting to the chapter. Sessions, coverage, retention projection and the daily plan all attach to it. | Must |
+| **P2-S-06** | Everything below Subject is **one recursive node type** with a `kind` label (book/unit/chapter/section/topic), nesting to arbitrary depth. `kind` carries display and defaults, never structure. Amends P2-S-01/03/04: a fixed ladder of named levels cannot fit every book, and the same tree serves P2-C-01's card folders. | Must |
+| **P2-S-07** | The planning unit is a **flag on a node**, not a fixed depth, and is changeable at any time without rewriting history. | Must |
+| **P2-S-08** | A subject created with no structure gets one implicit planning node and is immediately loggable. Splitting a node later **preserves every session already logged** against it. | Must |
 | **P2-S-05** | Board presets shipped at P2: CBSE (priority), CISCE (ICSE/ISC), WBBSE/WBCHSE, Maharashtra, Cambridge (IGCSE + A-Level), IB (MYP + DP incl. core), AP, and Generic (default). Presets are **data**, so adding a board is never a code release. | Must |
-| **P2-S-10** | A chapter carries an FSRS-6 memory state (stability, difficulty, retrievability), using the same implementation as the card scheduler. One memory model, two callers. | Must |
+| **P2-S-10** | **Cards** use FSRS-6 (stability, difficulty, retrievability) — the atomic-recall scheduler, one pure implementation in `packages/domain`. | Must |
+| **P2-S-11** | **Planning nodes carry a separate retention estimate that consumes tier 1 and is never labelled FSRS.** Evidence by descending strength: practice test, linked-card performance, self-rated recall, retrieval session, reading session. Corrects the earlier draft: FSRS parameters are fitted to atomic items and applying them to a chapter is a category error. | Must |
+| **P2-S-12** | A node never studied has **no** state. It is *uncovered*, not "0% retained", and must never render as a low retention score. | Must |
 | **P2-S-13** | Where a subject has an exam date `E`, the scheduler targets **`R(E) ≥ target`**, not `R(today) ≥ 0.9`. Revision is placed so retention lands on the day of the paper. | Must |
 | **P2-S-15** | Chapters are weighted by marks/weightage where known, and by user priority otherwise. | Should |
 | **P2-S-18** | The Study destination opens on a **ranked daily plan**, each entry carrying its duration and a reason drawn from a closed set. | Must |
@@ -868,6 +873,17 @@ the two differ, this table wins.
 | **P2-S-22** | Every recommendation is explainable in one tap, showing the numbers behind it. | Must |
 | **P2-S-23** | Projections made on thin evidence are shown as a range with a stated confidence, never a single confident number. | Must |
 | **P2-S-24** | The product never predicts a mark or a grade. It predicts retention of logged material only. | Must |
+| **P2-S-44** | Ranking is **one weighted score** over named, normalised terms: forgettingRisk, coverageDebt, examUrgency, weight, weakness, mistakeRate, overdue, interleave. A reason label is the name of the highest-contributing term, never hand-written. | Must |
+| **P2-S-45** | The weights are versioned constants in **one** place, read by both the ranker and the explanation view so the two cannot drift. | Must |
+| **P2-S-46** | Every score carries a displayed **confidence tier** — `measured` / `estimated` / `assumed` / `unknown`. A low tier reduces the score's influence; it is never hidden behind a confident number. | Must |
+| **P2-S-47** | **No derived value is ever stored** — explicitly including mastery snapshots. Historical mastery is produced by replaying the log to a past date, which the pure deterministic domain makes exact. | Must |
+| **P2-S-48** | An exam carries a stored **goal**: date, target retention, target coverage date, and the student's stated target score. | Should |
+| **P2-S-49** | Goals are editable forever, and an edit visibly moves the plan; the change must be explainable. | Must |
+| **P2-S-50** | A target score is an **aim**, never a prediction. Storing it never licenses displaying a projected mark, grade, or likelihood of hitting it (see P2-S-24). | Must |
+| **P2-S-51** | A **practice test** is its own evidence type, recording score, duration, and **which nodes lost marks**. It is the strongest evidence in P2-S-11. | Should |
+| **P2-S-52** | Mistakes attach to nodes, feed `mistakeRate`, and are **retired by later evidence rather than deleted**. | Should |
+| **P2-S-53** | Parameters are refitted from the student's own history only above a stated minimum; below it, shipped defaults are used and confidence reports `assumed`. | Should |
+| **P2-S-54** | The **minimum viable session record is node + duration**. Every other field is optional or inferred. This is the figure ZF-1 is measured against. | Must |
 | **P2-S-25** | The 24-hour dial is the primary session-logging surface: one drag sets start, end and duration together. | Must |
 | **P2-S-26** | The dial is never the only path. Numeric duration entry and a start/stop timer must exist and write identical records (rule 2, accessibility). | Must |
 | **P2-S-28** | Breaks are recorded and subtracted. Records store **elapsed** and **focused** separately; every headline figure is focused unless labelled otherwise. Adding a break happens after the session is saved and can never block the log. | Must |

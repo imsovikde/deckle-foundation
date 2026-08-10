@@ -166,6 +166,29 @@ Repository: **private**, GitHub CLI (`gh`) is installed and authenticated on Roh
 - Never commit `.env`, `.dev.vars`, tokens, or real credentials.
 - Before changing live GitHub settings (topics, branch protection, secrets, releases), show the exact command and wait for approval.
 
+## Unstructured prompts — parse to a list before doing anything
+
+Rohit's prompts are often long, voice-transcribed, and out of order. They contain several
+distinct requests, sometimes contradicting each other, sometimes self-corrected mid-sentence.
+**Answering the parts you noticed and dropping the rest has happened repeatedly and is the single
+worst failure mode in this project.** The prompt is the specification; losing a line of it loses a
+requirement.
+
+So, every time, before any research, any file read, any edit:
+
+1. **Read the whole prompt to the end first.** A later sentence routinely reverses an earlier one
+   ("go ahead and implement" → "do not implement, update the docs"). The last word on a subject
+   wins. Where two lines genuinely conflict and neither is a correction, ask — do not pick.
+2. **Write out an explicit task list covering every distinct ask**, including the small ones
+   buried mid-paragraph (a sound effect, a border, one missing option). Use `TaskCreate`, and show
+   the list. If it is not on the list it will be forgotten.
+3. **Then do all of it.** Both halves of every item — the backend logic *and* the UI that reaches
+   it. A screen with no data layer, or a data layer with no screen, is not a completed item.
+4. **Do not come back until the list is finished and verified.** `pnpm verify` green, plus the
+   live UI actually walked at 320 px. Report honestly what was built, what was deferred, and why —
+   a deferral that is stated is fine, a deferral that is silent is the failure this rule exists to
+   stop.
+
 ## Working style
 
 - **Read `PRD_Anneal.md` / `TRD_Anneal.md` before implementing a feature.** Cite the rule ID (`ZF-3`, `AR-02`, `FE-09`, `DM-05`) in code comments and commit bodies so intent survives.
