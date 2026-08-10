@@ -778,6 +778,11 @@
   background-color: var(--chart-6);
 }
 
+.orb-sunset {
+  background-image: radial-gradient(circle at 34% 30%, var(--sunset-amber), var(--sunset-orange) 55%, var(--sunset-pink) 100%);
+  filter: blur(6px);
+}
+
 /* ---------------------------------------------------------------- */
 /* Activity grid intensity                                          */
 /* ---------------------------------------------------------------- */

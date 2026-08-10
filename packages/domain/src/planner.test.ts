@@ -102,6 +102,7 @@ const candidate = (over: Partial<PlanCandidate> = {}): PlanCandidate => ({
   priority: 0,
   recentLossRate: null,
   targetRetention: 0.9,
+  sequence: 0,
   ...over,
 });
 
@@ -522,5 +523,40 @@ describe("the explanation (P2-S-22)", () => {
     for (const banned of ["grade", "predictedScore", "projectedMark", "likelihood", "percentile"]) {
       expect(keys).not.toContain(banned);
     }
+  });
+});
+
+describe("the tiebreak (P2-S-18b)", () => {
+  it("follows the syllabus when scores are identical, not the id", () => {
+    const make = (nodeId: string, sequence: number) =>
+      scoreNode(
+        candidate({ nodeId, nodeName: nodeId, sequence, state: state([]) }),
+        context(),
+        0,
+        1,
+      );
+    // Deliberately out of order, and with ids that sort the other way.
+    const plan = buildDailyPlan(
+      [make("zzz", 3), make("aaa", 1), make("mmm", 2)],
+      context({ availableMinutes: 600 }),
+    );
+    expect(plan.entries.map((e) => e.scored.candidate.nodeId)).toEqual(["aaa", "mmm", "zzz"]);
+  });
+
+  it("never lets the tiebreak override a real difference in score", () => {
+    const weak = scoreNode(
+      candidate({ nodeId: "late", sequence: 0, state: state([]) }),
+      context(),
+      0,
+      0,
+    );
+    const strong = scoreNode(
+      candidate({ nodeId: "early", sequence: 999, state: state([]) }),
+      context(),
+      0,
+      1,
+    );
+    const plan = buildDailyPlan([weak, strong], context({ availableMinutes: 600 }));
+    expect(plan.entries[0]!.scored.candidate.nodeId).toBe("early");
   });
 });

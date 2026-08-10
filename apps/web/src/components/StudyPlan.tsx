@@ -258,6 +258,10 @@ function ExplainSheet({
 
   const e = api.explainFor(scored);
   const max = Math.max(...e.terms.map((t) => t.contribution), 0.0001);
+  // The figure is each term's SHARE OF THE SCORE, not its raw 0..1 value: two
+  // terms can both sit at 1.0 and contribute very differently once weighted,
+  // and printing 100 beside 100 with bars of different lengths reads as a bug.
+  const totalContribution = e.terms.reduce((n, t) => n + t.contribution, 0) || 1;
 
   return (
     <Sheet open onClose={onClose} title={scored.candidate.nodeName}>
@@ -325,8 +329,8 @@ function ExplainSheet({
                 className="bar-sunset-x block h-full w-full origin-left rounded-full"
               />
             </span>
-            <span className="text-foreground-faint w-8 shrink-0 text-right text-[11px] tabular-nums">
-              {Math.round(term.value * 100)}
+            <span className="text-foreground-faint w-9 shrink-0 text-right text-[11px] tabular-nums">
+              {Math.round((term.contribution / totalContribution) * 100)}%
             </span>
           </li>
         ))}

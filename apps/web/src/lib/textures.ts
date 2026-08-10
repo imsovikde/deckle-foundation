@@ -171,8 +171,131 @@ const halftoneDots = defineTexture<{ cols: number; rows: number }>({
   },
 });
 
+/* ------------------------------------------------------------------ */
+/* P2-C-09 — four more, in the idiom already here                      */
+/* ------------------------------------------------------------------ */
+
+/*
+ * WHY MORE. Five textures against eighteen colours meant a real library
+ * repeated a texture almost immediately — `resolveTextureIndex` derives from the
+ * id, so with five the chance that two of four folders share one is already
+ * better than even. Nine roughly halves that.
+ *
+ * All four are GENERATED, never bitmaps, and all four ANIMATE (`P2-C-08`) on
+ * the shared 30 fps ticker below — there is exactly one `requestAnimationFrame`
+ * loop in this product and adding a second is a defect. They stay inside the
+ * printed / halftoned / hand-worked family: plates, hatching, stipple and
+ * contour, which is what the existing five are.
+ */
+
+const concentricRings = defineTexture<{ cx: number; cy: number; phase: number }[]>({
+  init: (rng) =>
+    Array.from({ length: 3 }, () => ({
+      cx: TEX_W * (0.2 + 0.6 * rng()),
+      cy: TEX_H * (0.2 + 0.6 * rng()),
+      phase: rng() * TAU,
+    })),
+  draw: (ctx, t, plates, ink) => {
+    ctx.lineWidth = 0.9;
+    for (const plate of plates) {
+      // The rings travel outward and fade, like a printing plate re-inked.
+      for (let i = 0; i < 9; i++) {
+        const travel = (i + ((0.35 * t + plate.phase) % 1)) * 13;
+        const fade = Math.max(0, 1 - travel / 118);
+        if (fade <= 0.02) continue;
+        ctx.strokeStyle = rgba(ink, 0.42 * fade);
+        ctx.beginPath();
+        ctx.arc(plate.cx, plate.cy, travel, 0, TAU);
+        ctx.stroke();
+      }
+    }
+  },
+});
+
+const hatchWeave = defineTexture<{ offset: number; phase: number }[]>({
+  init: (rng) =>
+    Array.from({ length: 2 }, (_, i) => ({ offset: i * 7 + 4 * rng(), phase: rng() * TAU })),
+  draw: (ctx, t, layers, ink) => {
+    ctx.lineWidth = 0.7;
+    layers.forEach((layer, index) => {
+      // Two sets of strokes crossing at opposite angles, sliding against each
+      // other — the moiré is the point, and it is what hand hatching does.
+      const drift = 5 * Math.sin(0.5 * t + layer.phase);
+      const sign = index === 0 ? 1 : -1;
+      ctx.strokeStyle = rgba(ink, index === 0 ? 0.4 : 0.28);
+      for (let i = -TEX_H; i < TEX_W + TEX_H; i += 9) {
+        const x = i + layer.offset + drift;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + sign * TEX_H, TEX_H);
+        ctx.stroke();
+      }
+    });
+  },
+});
+
+const stippleDrift = defineTexture<{ x: number; y: number; r: number; phase: number }[]>({
+  init: (rng) =>
+    Array.from({ length: 320 }, () => ({
+      x: rng() * TEX_W,
+      y: rng() * TEX_H,
+      r: 0.5 + 1.5 * rng(),
+      phase: rng() * TAU,
+    })),
+  draw: (ctx, t, dots, ink) => {
+    ctx.fillStyle = rgba(ink, 0.5);
+    for (const dot of dots) {
+      // A slow orbital wander, so the field shimmers without anything visibly
+      // travelling — engraved stipple, not falling snow.
+      const x = dot.x + 2.4 * Math.sin(0.6 * t + dot.phase);
+      const y = dot.y + 2.4 * Math.cos(0.45 * t + dot.phase);
+      ctx.beginPath();
+      ctx.arc(x, y, dot.r, 0, TAU);
+      ctx.fill();
+    }
+  },
+});
+
+const contourBands = defineTexture<{ amp: number; freq: number; phase: number }[]>({
+  init: (rng) =>
+    Array.from({ length: 14 }, () => ({
+      amp: 6 + 10 * rng(),
+      freq: 0.012 + 0.008 * rng(),
+      phase: rng() * TAU,
+    })),
+  draw: (ctx, t, bands, ink) => {
+    bands.forEach((band, i) => {
+      const baseY = ((i + 0.5) * TEX_H) / bands.length;
+      ctx.strokeStyle = rgba(ink, 0.34);
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (let x = 0; x <= TEX_W; x += 6) {
+        // Two summed sines at different rates: the crests never line up twice,
+        // so the bands read as a contour map rather than a waveform.
+        const y =
+          baseY +
+          Math.sin(x * band.freq + 0.4 * t + band.phase) * band.amp +
+          Math.sin(x * band.freq * 0.5 - 0.25 * t) * (0.35 * band.amp);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+  },
+});
+
 /** Index order matches TEXTURE_SLUGS in palette.ts. */
-export const TEXTURES: Texture[] = [waveformBars, gridBlocks, noiseLines, fluidGrid, halftoneDots];
+export const TEXTURES: Texture[] = [
+  waveformBars,
+  gridBlocks,
+  noiseLines,
+  fluidGrid,
+  halftoneDots,
+  concentricRings,
+  hatchWeave,
+  stippleDrift,
+  contourBands,
+];
 
 /* ------------------------------------------------------------------ */
 /* Shared 30fps ticker — one rAF loop for every canvas on the page.    */

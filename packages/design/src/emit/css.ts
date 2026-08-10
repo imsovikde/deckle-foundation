@@ -327,6 +327,17 @@ const structuralUtilities = (): string =>
     ...[1, 2, 3, 4, 5, 6].map((n) =>
       block(`.chart-swatch-${n}`, [`background-color: var(--chart-${n});`]),
     ),
+
+    /*
+     * The loading orb (`P2-C-07`) — a soft blurred sunset sphere.
+     *
+     * A radial gradient plus a blur, which cannot be a style prop under FE-01.
+     * The colours are the shipped sunset tokens; nothing new is authored here.
+     */
+    block(".orb-sunset", [
+      "background-image: radial-gradient(circle at 34% 30%, var(--sunset-amber), var(--sunset-orange) 55%, var(--sunset-pink) 100%);",
+      "filter: blur(6px);",
+    ]),
   ].join("\n\n");
 
 const section = (title: string, body: string): string =>

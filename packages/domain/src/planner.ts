@@ -122,6 +122,19 @@ export type PlanCandidate = {
   /** Fraction of recent marks lost on this node, 0..1, or `null` if untested. */
   readonly recentLossRate: number | null;
   readonly targetRetention: number;
+  /**
+   * Position in the syllabus — subject order, then node order.
+   *
+   * A TIEBREAK, NEVER A TERM. `P2-S-44` names exactly eight terms and this is
+   * not a ninth: it decides nothing when scores differ. It matters because a
+   * student with seventy untouched chapters gets seventy IDENTICAL scores — the
+   * coverage term saturates at 1 for all of them — and the order then fell to a
+   * UUID comparison, which proposed chapter 12 of Biology before chapter 1 of
+   * Physics for no reason anybody could explain. Working through a book in the
+   * order it was written is the honest default when nothing else separates two
+   * candidates.
+   */
+  readonly sequence: number;
 };
 
 export type PlanContext = {

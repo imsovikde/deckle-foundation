@@ -49,12 +49,22 @@ export const PALETTE: Swatch[] = paletteSwatches.map((s) => ({
 
 export const COLOR_SLUGS = PALETTE.map((s) => s.slug);
 
+/**
+ * `P2-C-09`. INDEX ORDER MATCHES `TEXTURES` in `lib/textures.ts` and the two
+ * must never drift — `resolveTextureIndex` maps a slug to a position in that
+ * array, so a slug inserted in the middle silently re-textures every existing
+ * card. Append only.
+ */
 export const TEXTURE_SLUGS = [
   "waveform-bars",
   "grid-blocks",
   "noise-lines",
   "fluid-grid",
   "halftone-dots",
+  "concentric-rings",
+  "hatch-weave",
+  "stipple-drift",
+  "contour-bands",
 ] as const;
 
 export type TextureSlug = (typeof TEXTURE_SLUGS)[number];

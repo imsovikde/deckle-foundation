@@ -9,6 +9,7 @@ import { BottomBar } from "./BottomBar";
 import { useAppNav } from "./AppNav";
 import { ArrowLeftIcon } from "./icons";
 import { useSound } from "./providers";
+import { LoadingOrb } from "./LoadingOrb";
 import { useLibrary, type Card } from "@/lib/store";
 import {
   GRADES,
@@ -178,18 +179,31 @@ export function ReviewSession({
                 exit={reduce ? { opacity: 0 } : { opacity: 0, y: -14, filter: "blur(3px)" }}
                 transition={SPRING}
                 style={{ transformPerspective: 1000 }}
-                className="border-border bg-surface flex min-h-[16rem] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border p-8 text-center shadow-lg shadow-black/[0.06] dark:shadow-black/40"
+                /*
+                 * `P2-C-06` — A 600-CHARACTER ANSWER MUST NOT BREAK THIS.
+                 *
+                 * The card is capped at the viewport minus its chrome
+                 * (`max-h-[60dvh]`) and the CONTENT scrolls inside it, so a long
+                 * answer never grows the card, never pushes the grading row off
+                 * the bottom, and never moves the dock. `dvh` rather than `vh`
+                 * because the mobile URL bar changes the viewport and `vh` does
+                 * not notice. `overscroll-contain` stops a flick at the end of
+                 * the answer from scrolling the page behind it.
+                 */
+                className="border-border bg-surface flex max-h-[60dvh] min-h-[16rem] w-full cursor-pointer flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl border p-6 text-center shadow-lg shadow-black/[0.06] sm:p-8 dark:shadow-black/40"
               >
-                <p className="font-serif text-2xl leading-snug">{card.front}</p>
+                <p className="w-full shrink-0 font-serif text-2xl leading-snug break-words hyphens-auto">
+                  {card.front}
+                </p>
                 {revealed ? (
                   <motion.span
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={SPRING}
-                    className="flex flex-col items-center gap-4"
+                    className="flex min-h-0 w-full flex-1 flex-col items-center gap-4"
                   >
-                    <span className="bg-border h-px w-16" />
-                    <span className="text-foreground-weak block text-lg leading-snug">
+                    <span className="bg-border h-px w-16 shrink-0" />
+                    <span className="no-scrollbar text-foreground-weak block w-full min-h-0 flex-1 overflow-y-auto overscroll-contain text-lg leading-snug break-words hyphens-auto">
                       {card.back}
                     </span>
                   </motion.span>
@@ -202,7 +216,7 @@ export function ReviewSession({
             </AnimatePresence>
           </div>
         ) : (
-          <p className="text-foreground-faint text-sm">Loading…</p>
+          <LoadingOrb />
         )}
       </div>
 

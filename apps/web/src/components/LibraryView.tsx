@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChromeControls, LogoCorner, SunsetAura } from "./Chrome";
@@ -33,6 +33,8 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
   const { play } = useSound();
   const [mode, setMode] = useLayoutMode();
   const [activeIndex, setActiveIndex] = useState(0);
+  /** `P2-C-01` — either kind can be made at any level. */
+  const [createKind, setCreateKind] = useState<"folder" | "deck">("folder");
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -42,12 +44,61 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
 
   const folder = folderId ? db.folders.find((f) => f.id === folderId) : null;
 
-  /* ---------------- folder scope: show decks ---------------- */
+  /*
+   * `P2-C-01` — ONE SCOPE FUNCTION FOR EVERY LEVEL.
+   *
+   * A level shows the folders inside it AND the decks inside it, whether that
+   * level is the root or six folders deep. The store always carried `parentId`;
+   * the view only ever rendered root folders, and inside a folder rendered its
+   * decks alone — so a sub-folder could be created and then never opened again.
+   *
+   * Descendant counts walk the whole subtree rather than one level, because
+   * "12 decks" on a folder that holds folders that hold decks is the number the
+   * student means.
+   */
+  const descendantsOf = useCallback(
+    (rootId: string) => {
+      const folderIds = new Set<string>([rootId]);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const f of db.folders) {
+          if (f.parentId && folderIds.has(f.parentId) && !folderIds.has(f.id)) {
+            folderIds.add(f.id);
+            grew = true;
+          }
+        }
+      }
+      const decks = db.decks.filter((d) => d.folderId && folderIds.has(d.folderId));
+      const deckIds = new Set(decks.map((d) => d.id));
+      return {
+        decks,
+        due: db.cards.filter((c) => deckIds.has(c.deckId) && isDue(c, now)).length,
+      };
+    },
+    [db.folders, db.decks, db.cards, now],
+  );
 
-  const deckItems: LibraryItem[] = useMemo(() => {
-    if (!folderId) return [];
-    return db.decks
-      .filter((d) => d.folderId === folderId)
+  const items: LibraryItem[] = useMemo(() => {
+    const scope = folderId ?? null;
+
+    const folderRows = db.folders
+      .filter((f) => (f.parentId ?? null) === scope)
+      .map((f) => {
+        const inside = descendantsOf(f.id);
+        return {
+          id: f.id,
+          title: f.name,
+          icon: f.icon,
+          color: f.color,
+          texture: f.texture,
+          meta: `${plural(inside.decks.length, "deck")} · ${inside.due} due`,
+          dueCount: inside.due,
+        };
+      });
+
+    const deckRows = db.decks
+      .filter((d) => (d.folderId ?? null) === scope)
       .map((deck) => {
         const cards = db.cards.filter((c) => c.deckId === deck.id);
         const due = cards.filter((c) => isDue(c, now)).length;
@@ -61,40 +112,32 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
           dueCount: due,
         };
       });
-  }, [folderId, db.decks, db.cards, now]);
 
-  /* ---------------- root scope: show folders ---------------- */
+    return [...folderRows, ...deckRows];
+  }, [folderId, db.folders, db.decks, db.cards, now, descendantsOf]);
 
-  const topFolders = useMemo(() => db.folders.filter((f) => f.parentId === null), [db.folders]);
-
-  const folderItems: LibraryItem[] = useMemo(
-    () =>
-      topFolders.map((f) => {
-        const childIds = new Set([
-          f.id,
-          ...db.folders.filter((x) => x.parentId === f.id).map((x) => x.id),
-        ]);
-        const decks = db.decks.filter((d) => d.folderId && childIds.has(d.folderId));
-        const deckIds = new Set(decks.map((d) => d.id));
-        const due = db.cards.filter((c) => deckIds.has(c.deckId) && isDue(c, now)).length;
-        return {
-          id: f.id,
-          title: f.name,
-          icon: f.icon,
-          color: f.color,
-          texture: f.texture,
-          meta: `${plural(decks.length, "deck")} · ${due} due`,
-          dueCount: due,
-        };
-      }),
-    [topFolders, db.folders, db.decks, db.cards, now],
-  );
-
-  const items = folderId ? deckItems : folderItems;
+  /** Which ids on this level are folders, so opening one routes correctly. */
+  const folderIdsHere = useMemo(() => new Set(db.folders.map((f) => f.id)), [db.folders]);
 
   const scopedDue = folderId
-    ? deckItems.reduce((sum, i) => sum + i.dueCount, 0)
+    ? descendantsOf(folderId).due
     : db.cards.filter((c) => isDue(c, now)).length;
+
+  /** The path back up. At arbitrary depth a single "Library" link is a lie. */
+  const trail = useMemo(() => {
+    const out: { id: string; name: string }[] = [];
+    const byId = new Map(db.folders.map((f) => [f.id, f]));
+    let cursorId: string | null = folderId ?? null;
+    const seen = new Set<string>();
+    while (cursorId !== null && !seen.has(cursorId)) {
+      seen.add(cursorId);
+      const f = byId.get(cursorId);
+      if (!f) break;
+      out.unshift({ id: f.id, name: f.name });
+      cursorId = f.parentId;
+    }
+    return out;
+  }, [folderId, db.folders]);
 
   // The counter only means something where the modes cycle through one card.
   const showCounter = mode === "stack" || mode === "carousel";
@@ -107,7 +150,7 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
 
   const greeting = folderId
     ? (folder?.name ?? "Folder")
-    : db.folders.length === 0
+    : db.folders.length === 0 && db.decks.length === 0
       ? "Start your library"
       : scopedDue > 0
         ? "Rise and review"
@@ -137,18 +180,41 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
       {demo && <DemoBanner />}
 
       {folderId && (
-        <div className="mx-auto w-full max-w-5xl px-6">
+        <nav
+          aria-label="Breadcrumb"
+          className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-1 px-6"
+        >
           <Link
             href={basePath}
             onClick={() => play("back")}
-            className="group text-foreground-faint hover:text-foreground inline-flex min-h-11 max-w-[14rem] items-center gap-1.5 text-sm transition-colors"
+            className="group text-foreground-faint hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors"
           >
             <span className="transition-transform group-hover:-translate-x-0.5">
               <ArrowLeftIcon size={13} />
             </span>
-            <span className="truncate">Library</span>
+            <span>Library</span>
           </Link>
-        </div>
+          {trail.map((step, i) => (
+            <span key={step.id} className="flex items-center gap-1">
+              <span className="text-foreground-faint" aria-hidden>
+                /
+              </span>
+              {i === trail.length - 1 ? (
+                <span aria-current="page" className="max-w-[9rem] truncate text-sm">
+                  {step.name}
+                </span>
+              ) : (
+                <Link
+                  href={`${basePath}/folders/${step.id}`}
+                  onClick={() => play("back")}
+                  className="text-foreground-faint hover:text-foreground inline-flex min-h-11 max-w-[9rem] items-center truncate text-sm transition-colors"
+                >
+                  {step.name}
+                </Link>
+              )}
+            </span>
+          ))}
+        </nav>
       )}
 
       <header className={`mx-auto w-full max-w-5xl px-6 text-center ${folderId ? "mt-4" : ""}`}>
@@ -159,16 +225,12 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
       </header>
 
       <p className="text-foreground-faint mt-8 text-center text-[11px] tracking-[0.18em] uppercase">
-        {folderId ? "Decks" : "Your library"}
+        {folderId ? "Inside" : "Your library"}
       </p>
       <p className="text-foreground-faint mt-1 text-center text-sm">
-        {folderId
-          ? items.length === 0
-            ? "no decks yet"
-            : `${plural(items.length, "deck")} · ${scopedDue} due`
-          : db.folders.length === 0
-            ? "nothing here yet"
-            : plural(topFolders.length, "folder")}
+        {items.length === 0
+          ? "nothing here yet"
+          : `${plural(items.length, "item")} · ${scopedDue} due`}
       </p>
 
       <div className="mt-1">
@@ -178,47 +240,53 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
           activeIndex={Math.min(activeIndex, items.length)}
           onActiveIndex={setActiveIndex}
           onOpen={(id) =>
-            router.push(folderId ? `${basePath}/decks/${id}` : `${basePath}/folders/${id}`)
+            router.push(
+              folderIdsHere.has(id) ? `${basePath}/folders/${id}` : `${basePath}/decks/${id}`,
+            )
           }
           onReview={(id) =>
             router.push(
-              folderId ? `${basePath}/decks/${id}/review` : `${basePath}/folders/${id}/review`,
+              folderIdsHere.has(id)
+                ? `${basePath}/folders/${id}/review`
+                : `${basePath}/decks/${id}/review`,
             )
           }
           onEdit={(id, patch) =>
-            folderId
-              ? db.updateDeck(id, {
-                  title: patch.name,
-                  icon: patch.icon,
-                  color: patch.color,
-                  texture: patch.texture,
-                })
-              : db.updateFolder(id, {
+            folderIdsHere.has(id)
+              ? db.updateFolder(id, {
                   name: patch.name,
                   icon: patch.icon,
                   color: patch.color,
                   texture: patch.texture,
                 })
+              : db.updateDeck(id, {
+                  title: patch.name,
+                  icon: patch.icon,
+                  color: patch.color,
+                  texture: patch.texture,
+                })
           }
-          onDelete={folderId ? db.deleteDeck : db.deleteFolder}
+          onDelete={(id) => (folderIdsHere.has(id) ? db.deleteFolder(id) : db.deleteDeck(id))}
+          /*
+           * `P2-C-02` — creation is inline and IN THE SHAPE OF THE THING BEING
+           * CREATED: the form is a card in the fan, wearing the colour and the
+           * texture it will keep. What KIND it makes follows the toggle below,
+           * so a folder and a deck can both be made at any level (`P2-C-01`).
+           */
           onCreate={(input) =>
-            folderId
-              ? db.createDeck({
+            createKind === "folder"
+              ? db.createFolder({ ...input, parentId: folderId ?? null })
+              : db.createDeck({
                   title: input.name,
                   icon: input.icon,
                   color: input.color,
                   texture: input.texture,
-                  folderId,
+                  folderId: folderId ?? null,
                 })
-              : db.createFolder(input)
           }
-          createLabel={folderId ? "New deck" : "New folder"}
-          createDoodle={folderId ? "doc-add" : "folder-add"}
-          emptyHint={
-            folderId
-              ? "Decks hold your cards. Make one to begin."
-              : "Folders hold your decks. Make one to begin."
-          }
+          createLabel={createKind === "folder" ? "New folder" : "New deck"}
+          createDoodle={createKind === "folder" ? "folder-add" : "doc-add"}
+          emptyHint="Folders hold decks, decks hold cards, and a folder can hold folders."
         />
       </div>
 
@@ -254,12 +322,32 @@ export function LibraryView({ basePath, demo = false, folderId }: Props) {
 
             <span className="bg-border mx-0.5 h-5 w-px" aria-hidden />
 
+            {/*
+             * `P2-C-01` — a folder and a deck can both be made HERE, whatever
+             * "here" is. The toggle picks which; the primary action opens the
+             * inline creation card in that shape (`P2-C-02`).
+             */}
             <ToolButton
-              label={folderId ? "New deck" : "New folder"}
+              label="Make a folder"
+              pressed={createKind === "folder"}
+              onSelect={() => setCreateKind("folder")}
+            >
+              <Doodle slug="folder-add" size={18} />
+            </ToolButton>
+            <ToolButton
+              label="Make a deck"
+              pressed={createKind === "deck"}
+              onSelect={() => setCreateKind("deck")}
+            >
+              <Doodle slug="doc-add" size={18} />
+            </ToolButton>
+
+            <ToolButton
+              label={createKind === "folder" ? "New folder" : "New deck"}
               emphasis="primary"
               onSelect={() => setActiveIndex(items.length)}
             >
-              <Doodle slug={folderId ? "doc-add" : "folder-add"} size={20} />
+              <Doodle slug="plus" size={20} />
             </ToolButton>
           </>
         }

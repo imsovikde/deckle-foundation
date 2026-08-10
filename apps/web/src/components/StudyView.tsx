@@ -148,20 +148,25 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
       <LogoCorner />
       <ChromeControls onSearch={onSearch} streak={streak} onStreak={onStreak} />
 
+      {/*
+       * ONE READOUT, NOT THREE STACKED LABELS.
+       *
+       * This printed the figure, then the word "Study" in caps EIGHT REM below
+       * it, then the same figure again in prose — three lines saying one thing,
+       * and between them they pushed the first control below the fold on a
+       * phone. The label leads quietly, the number is the headline, the sentence
+       * under it is the context, and the plan starts immediately after.
+       */}
       <header className="mx-auto w-full max-w-2xl px-5 text-center">
-        <h1 className="font-serif text-3xl tracking-tight xl:text-4xl">
+        <p className="text-foreground-faint text-[11px] tracking-[0.18em] uppercase">Study</p>
+        <h1 className="mt-1 font-serif text-4xl tracking-tight tabular-nums xl:text-5xl">
           {!study.ready
-            ? "Study"
+            ? "—"
             : study.subjects.length === 0
               ? "Start studying"
-              : todayMinutes > 0
-                ? formatMinutes(todayMinutes)
-                : "Study"}
+              : formatMinutes(todayMinutes)}
         </h1>
-        <p className="text-foreground-faint mt-8 text-center text-[11px] tracking-[0.18em] uppercase">
-          Study
-        </p>
-        <p className="text-foreground-faint mt-1 text-center text-sm">
+        <p className="text-foreground-faint mt-1 text-sm">
           {!study.ready
             ? " "
             : study.subjects.length === 0
@@ -171,7 +176,7 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
                  * desk with a phone is not three hours of study, and a headline
                  * that claims it is has lied about the student's preparation.
                  */
-                `${formatMinutes(todayMinutes)} focused today${
+                `focused today${
                   study.streak.current > 0 ? ` · ${study.streak.current}-day streak` : ""
                 }`}
         </p>

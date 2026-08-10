@@ -219,6 +219,8 @@ export function useStudyPlan(demo = false): PlanApi {
     }
 
     const maxMarks = planning.reduce((n, x) => Math.max(n, x.marks ?? 0), 0);
+    // Syllabus position, for the tiebreak among equally-scored candidates.
+    const subjectOrder = new Map(study.subjects.map((s, i) => [s.id, i]));
 
     return planning.map((node) => {
       const subject = study.subjectById(node.subjectId);
@@ -233,6 +235,7 @@ export function useStudyPlan(demo = false): PlanApi {
         priority: node.priority,
         recentLossRate: lossRate.get(node.id) ?? null,
         targetRetention: subject?.targetRetention ?? 0.9,
+        sequence: (subjectOrder.get(node.subjectId) ?? 99) * 1000 + node.order,
       };
       return scoreNode(candidate, context, maxMarks, debtBySubject.get(node.subjectId) ?? 0);
     });
