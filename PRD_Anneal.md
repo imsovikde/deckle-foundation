@@ -842,6 +842,49 @@ dueAt = logicalDayOf(now) + round(I)
 | **S-38** | The review forecast projects 30 days ahead so users can plan around exams. | Should |
 | **S-39** | Study contribution to the daily activity intensity score is based jointly on review count and session duration, with a per-day cap (H-49). | Must |
 
+#### 7.7.1 Study tracking extensions — P2
+
+Added 2026-08-10. `S-01`–`S-39` above specify study as **subject → topic with spaced review**. That
+is necessary and it is not sufficient for the product the owner has specified: a **complete study
+tracker**, organised the way a school student's work is actually organised, planned against a real
+exam date.
+
+These rules close that gap. **The normative statement of each is here; the reasoning, the research
+behind it, the algorithm and the acceptance criteria are in [`docs/P2.md`](./docs/P2.md).** Where
+the two differ, this table wins.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| **P2-S-01** | Every level of the study hierarchy is optional except Subject and Chapter. Subject → Chapter with no board, grade or book must be reachable and loggable in ≤ 3 interactions (ZF-1). | Must |
+| **P2-S-02** | An education board is a **preset that seeds** editable entities, never a schema that constrains. Everything it creates is renameable, reorderable and deletable afterwards. | Must |
+| **P2-S-03** | A **Book** level exists between Subject and Chapter. A subject may have several books; chapter numbering is per-book. Supersedes the free-text `sourceRef` on Topic as the way a chapter is identified. | Must |
+| **P2-S-04** | **Chapter** is the unit of planning and of memory state. Sessions, coverage, retention projection and the daily plan all attach to a chapter. | Must |
+| **P2-S-05** | Board presets shipped at P2: CBSE (priority), CISCE (ICSE/ISC), WBBSE/WBCHSE, Maharashtra, Cambridge (IGCSE + A-Level), IB (MYP + DP incl. core), AP, and Generic (default). Presets are **data**, so adding a board is never a code release. | Must |
+| **P2-S-10** | A chapter carries an FSRS-6 memory state (stability, difficulty, retrievability), using the same implementation as the card scheduler. One memory model, two callers. | Must |
+| **P2-S-13** | Where a subject has an exam date `E`, the scheduler targets **`R(E) ≥ target`**, not `R(today) ≥ 0.9`. Revision is placed so retention lands on the day of the paper. | Must |
+| **P2-S-15** | Chapters are weighted by marks/weightage where known, and by user priority otherwise. | Should |
+| **P2-S-18** | The Study destination opens on a **ranked daily plan**, each entry carrying its duration and a reason drawn from a closed set. | Must |
+| **P2-S-21** | The plan is a suggestion. Nothing is locked or hidden because it is not on it; dismissing costs one tap. ZF outranks the algorithm. | Must |
+| **P2-S-22** | Every recommendation is explainable in one tap, showing the numbers behind it. | Must |
+| **P2-S-23** | Projections made on thin evidence are shown as a range with a stated confidence, never a single confident number. | Must |
+| **P2-S-24** | The product never predicts a mark or a grade. It predicts retention of logged material only. | Must |
+| **P2-S-25** | The 24-hour dial is the primary session-logging surface: one drag sets start, end and duration together. | Must |
+| **P2-S-26** | The dial is never the only path. Numeric duration entry and a start/stop timer must exist and write identical records (rule 2, accessibility). | Must |
+| **P2-S-28** | Breaks are recorded and subtracted. Records store **elapsed** and **focused** separately; every headline figure is focused unless labelled otherwise. Adding a break happens after the session is saved and can never block the log. | Must |
+| **P2-S-30** | The end-of-session recall rating is one tap (Again/Hard/Good/Easy) and is skippable. | Must |
+| **P2-S-32** | Study sessions are append-only. Edits write `supersedesId`; deletes tombstone. Historical study data is never destroyed or silently rewritten (non-negotiable rule 3). | Must |
+| **P2-S-33** | A subject may carry several exam events (unit test, pre-board, P1/P2/P3), each with a date, a weight and a **syllabus scope** that may be a subset of chapters. | Must |
+| **P2-S-35** | Exam countdowns are readouts, not pressure devices. No alarm colour, iconography or escalating language. | Must |
+| **P2-S-36** | Habits, Study and Cards each have **their own** activity calendar. They are never merged into one grid — they measure incomparable quantities. | Must |
+| **P2-S-38** | Each activity calendar supports year, month and week views. | Must |
+| **P2-S-39** | Tapping a day opens that day's full detail **in place**, on the same page. Past days are editable from that view through the append-only path. | Must |
+| **P2-S-41** | Study has a charts surface: hours per subject over time, coverage vs. time remaining, projected `R(E)` per chapter, focused-vs-elapsed ratio, technique mix, time-of-day distribution. | Must |
+| **P2-S-42** | Charts are built on the Recharts composition beneath `@shadcn/chart` with `ChartStyle` removed — `dangerouslySetInnerHTML` is banned by FE-03 and the injected style element is blocked by the CSP (FE-01) regardless. See `data-visualization.md` §3.1. | Must |
+| **P2-C-01** | Card folders nest to arbitrary depth; decks may sit at any level. | Must |
+| **P2-C-02** | Folder and deck creation happens **inline, in the shape of the thing being created** — the form is itself a card wearing the chosen colour and texture. No modal, no separate route. | Must |
+| **P2-C-06** | A card with a 600-character answer renders correctly at 320 px: it scrolls within the card and never overflows, clips, or displaces the chrome. | Must |
+| **P2-C-10** | Cards use FSRS-6, the same implementation as P2-S-10, with per-user parameter optimisation once history allows. | Must |
+
 ### 7.8 Study data model (logical)
 
 ```typescript

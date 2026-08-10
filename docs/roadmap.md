@@ -310,7 +310,36 @@ as a dependency. Two consequences:
   replacing it** (2026-08-02) — reconciling it with `PRD:S-01..S-39`, migrating the client-side
   library to the repository boundary from `S4`, and moving scheduling into `packages/domain` as a
   pure function. Until then no other slice may build on its interaction model.
+
+**Amended 2026-08-10 — S8 is split, and its scope grows.** The owner has specified **complete study
+tracking**: boards, subjects, books, chapters, exam-anchored planning, dial-based session logging
+with breaks, three separate activity calendars and a charts surface. `PRD:S-01..S-39` describe
+subjects, topics and spaced review; they do **not** describe any of that. The gap is closed by
+`PRD` §7.7.1 (`P2-S-*`, `P2-C-*`) and specified in full in [`P2.md`](./P2.md).
+
+That is more than one slice can hold, so S8 becomes three:
+
+- **S8a — Study structure.** Board presets as data, Subject → Book → Chapter → Topic, exam events
+  with per-chapter syllabus scope. `PRD:P2-S-01..P2-S-05`, `P2-S-33`, `P2-S-35`.
+- **S8b — Sessions and the log.** The 24-hour dial, the numeric and timer paths, breaks,
+  elapsed-vs-focused, the append-only correction path, the three calendars and the day-detail view.
+  `PRD:P2-S-25..P2-S-32`, `P2-S-36..P2-S-40`.
+- **S8c — FSRS and the planner.** FSRS-6 as one pure implementation serving both chapters and
+  cards; exam-anchored target retention; the ranked, reasoned, explainable daily plan; the charts
+  surface. `PRD:P2-S-10..P2-S-24`, `P2-S-41..P2-S-42`. **The most novel logic in the product —
+  review it line by line.**
+
+The card rebuild (`P2-C-*`, `P2.md` §9) is restoration of the adopted reference design and rides
+with S8c, since it shares the FSRS implementation.
+
+> **Known gap in the coverage gate.** `check:roadmap-coverage` matches rule IDs against
+> `[A-Z]{1,3}-[0-9]{1,3}`, which `P2-S-01` does not satisfy — so the `P2-*` rules are invisible to
+> it and are **not** currently enforced by `pnpm verify`. They are governed instead by `P2.md` §11's
+> acceptance list. When S8a starts, either give them a checkable prefix or widen the checker; do not
+> leave them unenforced once they are being built against.
+
 **Status:** not started
+
 
 ### S9 — The Activity Grid and the metric registry
 **Outcome:** the day-cell primitive at every scale, the intensity score, and the server-side metric
@@ -531,7 +560,9 @@ verification. Claude may set the first three. Only Rohit's explicit yes sets `do
 | S5 | Event log and derived engines | verify green |
 | S6 | Habits, end to end | verify green |
 | S7 | Tasks, end to end | not started |
-| S8 | Study, active recall, FSRS | not started |
+| S8a | Study structure — boards, subjects, books, chapters, exams | not started |
+| S8b | Study sessions — the dial, breaks, the three calendars | not started |
+| S8c | FSRS, the exam-anchored planner, charts, card rebuild | not started |
 | S9 | Activity Grid and metric registry | not started |
 | S10 | Chart builder and Insights | not started |
 | S11 | Trash, restore, purge, deletion | not started |

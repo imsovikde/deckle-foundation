@@ -12,6 +12,7 @@ Zero-friction personal operating system: **habits + tasks + study retention**, o
 | `SECURITY.md` | Public vulnerability-disclosure policy |
 | `docs/design-system/` (7 files) + `packages/design/` | The DRD — every visual and motion decision. See the table below |
 | **`docs/roadmap.md`** | **The build programme.** What is built, in what order, and when a slice is done |
+| `docs/P2.md` | **Study tracking and the card rebuild.** The pain points, the research, the exam-anchored algorithm, the session dial, the three calendars. Normative rules live in `PRD` §7.7.1 (`P2-S-*`, `P2-C-*`); this is the reasoning and the acceptance list |
 
 **Precedence: TRD > PRD > DRD.** Where the DRD disagrees with the PRD or TRD on anything, the DRD is
 wrong. Within the space the PRD and TRD leave open, the DRD is the authority on visual identity — it
