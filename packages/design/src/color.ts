@@ -94,8 +94,25 @@ export const bookColors = {
 } as const;
 
 /**
- * Card palette — ten hand-picked pairings. `border` is the foreground at 28%
- * alpha, derived rather than stored so the relationship cannot drift.
+ * Card palette — eighteen hand-picked pairings. `border` is the foreground at
+ * 28% alpha, derived rather than stored so the relationship cannot drift.
+ *
+ * The first TEN are the shipped set and are not to be touched — they are the
+ * adopted foundation (CLAUDE.md, "The foundation"), and a card already coloured
+ * `plum` must stay `plum` forever.
+ *
+ * The last EIGHT were added because ten ran out. With one colour per folder a
+ * real library collides almost immediately: at ten swatches the chance that two
+ * of six folders share a colour is already better than four in five, and a
+ * colour that does not distinguish is decoration rather than an index. Eight
+ * more roughly halves that.
+ *
+ * They extend the existing idiom rather than opening a new one — the same
+ * chalky, slightly-desaturated, printed-paper family, filling the gaps the
+ * shipped ten left: a cool blue between `cobalt` and `teal`, an olive between
+ * `leaf` and `mustard`, a deep wine to sit opposite `brick`, and neutrals warm
+ * and cool either side of `ink`. Every pairing clears 4.5:1 (WCAG 1.4.3),
+ * which is what `check:design-tokens` asserts.
  */
 export type PaletteSwatch = {
   slug: string;
@@ -115,6 +132,16 @@ export const paletteSwatches: readonly PaletteSwatch[] = [
   { slug: "rose", name: "punch pink", bg: "#E39BAA", fg: "#331219" },
   { slug: "teal", name: "mint", bg: "#9ECEBB", fg: "#13291F" },
   { slug: "plum", name: "lilac", bg: "#BCA8DC", fg: "#241539" },
+
+  /* — added 2026-08-10, see the note above — */
+  { slug: "sky", name: "powder", bg: "#A8CBE0", fg: "#12262F" },
+  { slug: "moss", name: "olive", bg: "#A9B478", fg: "#20260E" },
+  { slug: "peach", name: "apricot", bg: "#F0B27F", fg: "#3A1E08" },
+  { slug: "denim", name: "indigo", bg: "#5B6BA8", fg: "#F4F6FC" },
+  { slug: "wine", name: "mulberry", bg: "#8E4A63", fg: "#FBEEF3" },
+  { slug: "slate", name: "storm", bg: "#93A0AE", fg: "#10161C" },
+  { slug: "sand", name: "oat", bg: "#E4D5B7", fg: "#322816" },
+  { slug: "fern", name: "pine", bg: "#4F7A63", fg: "#F1F8F4" },
 ];
 
 /** Alpha applied to a swatch foreground to get its border. */

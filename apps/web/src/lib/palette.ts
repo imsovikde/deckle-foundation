@@ -1,9 +1,10 @@
 /**
  * Card colour hashing helpers.
  *
- * The palette itself lives in `@anneal/design` (CLAUDE.md rule 14) — the same
- * ten swatches generate the `.swatch-*` CSS classes and the React Native target,
- * so a colour cannot be written twice.
+ * The palette itself lives in `@anneal/design` (CLAUDE.md rule 14) — one array
+ * of swatches generates the `.swatch-*` CSS classes and the React Native
+ * target, so a colour cannot be written twice. Nothing here may assume how many
+ * there are; the count grew from ten to eighteen on 2026-08-10.
  */
 
 import { mixHex, paletteSwatches, swatchBorderAlpha } from "@anneal/design";

@@ -131,6 +131,62 @@ export const paletteSwatches = [
     "bg": "#BCA8DC",
     "fg": "#241539",
     "borderAlpha": 0.28
+  },
+  {
+    "slug": "sky",
+    "name": "powder",
+    "bg": "#A8CBE0",
+    "fg": "#12262F",
+    "borderAlpha": 0.28
+  },
+  {
+    "slug": "moss",
+    "name": "olive",
+    "bg": "#A9B478",
+    "fg": "#20260E",
+    "borderAlpha": 0.28
+  },
+  {
+    "slug": "peach",
+    "name": "apricot",
+    "bg": "#F0B27F",
+    "fg": "#3A1E08",
+    "borderAlpha": 0.28
+  },
+  {
+    "slug": "denim",
+    "name": "indigo",
+    "bg": "#5B6BA8",
+    "fg": "#F4F6FC",
+    "borderAlpha": 0.28
+  },
+  {
+    "slug": "wine",
+    "name": "mulberry",
+    "bg": "#8E4A63",
+    "fg": "#FBEEF3",
+    "borderAlpha": 0.28
+  },
+  {
+    "slug": "slate",
+    "name": "storm",
+    "bg": "#93A0AE",
+    "fg": "#10161C",
+    "borderAlpha": 0.28
+  },
+  {
+    "slug": "sand",
+    "name": "oat",
+    "bg": "#E4D5B7",
+    "fg": "#322816",
+    "borderAlpha": 0.28
+  },
+  {
+    "slug": "fern",
+    "name": "pine",
+    "bg": "#4F7A63",
+    "fg": "#F1F8F4",
+    "borderAlpha": 0.28
   }
 ] as const;
 
