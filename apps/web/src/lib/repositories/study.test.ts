@@ -267,3 +267,180 @@ describe("ownership is never taken from input", () => {
     expect(repo.log(scopeless, session(node.id))).toBeNull();
   });
 });
+
+/* ------------------------------------------------------------------ */
+/* S8a — boards, and the promise that a preset only SEEDS              */
+/* ------------------------------------------------------------------ */
+
+describe("board presets (P2-S-02, P2-S-05)", () => {
+  it("seeds CBSE Class 12 Science as ordinary, deletable nodes", () => {
+    const repo = build();
+    const me = actor("me");
+
+    const created = repo.seedBoard(me, { boardId: "cbse", programmeId: "cbse-12-science" });
+    expect(created.length).toBeGreaterThan(4);
+
+    const physics = created.find((s) => s.name === "Physics")!;
+    expect(physics).toBeDefined();
+
+    const chapters = repo.nodes(me).filter((n) => n.subjectId === physics.id && n.planningUnit);
+    expect(chapters.length).toBeGreaterThan(10);
+
+    // Ordinary rows: loggable immediately, renameable, and deletable. Deleting
+    // HALF of them leaves the rest untouched — the acceptance criterion this
+    // exists to hold (`P2.md` §11.1).
+    const first = chapters[0]!;
+    expect(repo.log(me, session(first.id))).not.toBeNull();
+    expect(repo.renameNode(me, first.id, "Renamed")?.name).toBe("Renamed");
+
+    const doomed = chapters.slice(0, Math.floor(chapters.length / 2));
+    for (const n of doomed) repo.archiveNode(me, n.id);
+
+    const left = repo.nodes(me).filter((n) => n.subjectId === physics.id && n.planningUnit);
+    expect(left).toHaveLength(chapters.length - doomed.length);
+    // And the session survives its node being archived (`P2-S-32`).
+    expect(studySessions(repo.events(me))).toHaveLength(1);
+  });
+
+  it("expresses the IB DP core, which is not a subject and not optional", () => {
+    const repo = build();
+    const me = actor("me");
+    const created = repo.seedBoard(me, { boardId: "ib", programmeId: "ib-dp" });
+    const names = created.map((s) => s.name);
+    expect(names).toContain("Theory of Knowledge");
+    expect(names).toContain("Extended Essay");
+    expect(names).toContain("CAS");
+
+    // Each is loggable on day one, which is the whole test: the core is held by
+    // the same recursion as everything else, with no special case anywhere.
+    for (const core of created.filter((s) => s.name === "CAS")) {
+      const node = repo.nodes(me).find((n) => n.subjectId === core.id && n.planningUnit);
+      expect(node).toBeDefined();
+      expect(repo.log(me, session(node!.id))).not.toBeNull();
+    }
+  });
+
+  it("preserves the book -> chapter parent chain a preset declares", () => {
+    const repo = build();
+    const me = actor("me");
+    repo.seedBoard(me, { boardId: "cbse", programmeId: "cbse-10" });
+    const nodes = repo.nodes(me);
+    const books = nodes.filter((n) => n.kind === "book");
+    expect(books.length).toBeGreaterThan(0);
+    for (const b of books) {
+      // A book is structure, not a planning unit — the chapters under it are.
+      expect(b.planningUnit).toBe(false);
+      expect(nodes.some((n) => n.parentId === b.id)).toBe(true);
+    }
+  });
+
+  it("refuses an unknown board rather than creating something arbitrary", () => {
+    const repo = build();
+    const me = actor("me");
+    expect(repo.seedBoard(me, { boardId: "nope", programmeId: "nope" })).toEqual([]);
+    expect(repo.seedBoard(me, { boardId: "cbse", programmeId: "not-a-programme" })).toEqual([]);
+    expect(repo.subjects(me)).toEqual([]);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* S8a — exams                                                         */
+/* ------------------------------------------------------------------ */
+
+describe("exams (P2-S-33 … P2-S-35, P2-S-48 … P2-S-50)", () => {
+  it("carries several papers per subject, each with its own syllabus", () => {
+    const repo = build();
+    const me = actor("me");
+    const { subject, node } = seed(repo, me);
+    const second = repo.createNode(me, { subjectId: subject.id, name: "Optics" })!;
+
+    const preBoard = repo.createExam(me, {
+      subjectId: subject.id,
+      name: "Pre-board",
+      date: "2026-12-01",
+      scope: { kind: "nodes", nodeIds: [node.id] },
+    })!;
+    const board = repo.createExam(me, {
+      subjectId: subject.id,
+      name: "Board",
+      date: "2027-03-01",
+    })!;
+
+    expect(repo.exams(me)).toHaveLength(2);
+    expect(preBoard.scope).toEqual({ kind: "nodes", nodeIds: [node.id] });
+    expect(board.scope).toEqual({ kind: "all" });
+    // The subset is the point: `second` is outside the pre-board's syllabus.
+    expect(preBoard.scope.kind === "nodes" && preBoard.scope.nodeIds).not.toContain(second.id);
+  });
+
+  it("refuses a scope naming a node the actor does not own (AZ-06)", () => {
+    const repo = build();
+    const me = actor("me");
+    const them = actor("them");
+    const mine = seed(repo, me);
+    const theirs = seed(repo, them, "Chemistry");
+
+    expect(
+      repo.createExam(me, {
+        subjectId: mine.subject.id,
+        name: "Snoop",
+        date: "2027-01-01",
+        scope: { kind: "nodes", nodeIds: [theirs.node.id] },
+      }),
+    ).toBeNull();
+    expect(repo.exams(me)).toEqual([]);
+  });
+
+  it("edits a goal forever, and stores the target score without scoring it", () => {
+    const repo = build();
+    const me = actor("me");
+    const { subject } = seed(repo, me);
+    const exam = repo.createExam(me, {
+      subjectId: subject.id,
+      name: "Board",
+      date: "2027-03-01",
+    })!;
+    expect(exam.goal.targetRetention).toBe(0.9);
+    expect(exam.goal.targetScore).toBeNull();
+
+    const moved = repo.updateExam(me, exam.id, {
+      date: "2027-02-17",
+      goal: { targetScore: 95, maxScore: 100 },
+    })!;
+    expect(moved.date).toBe("2027-02-17");
+    expect(moved.goal.targetScore).toBe(95);
+    // `P2-S-50` — nothing derived from it. The DTO has no projected field, and
+    // this assertion is what stops one being added without a deliberate change.
+    expect(Object.keys(moved.goal).sort()).toEqual([
+      "coverageBy",
+      "maxScore",
+      "targetRetention",
+      "targetScore",
+    ]);
+  });
+
+  it("clamps the target retention to the band, in the domain (P2-S-14)", () => {
+    const repo = build();
+    const me = actor("me");
+    const { subject } = seed(repo, me);
+    expect(repo.setTargetRetention(me, subject.id, 0.5)?.targetRetention).toBe(0.7);
+    expect(repo.setTargetRetention(me, subject.id, 1.5)?.targetRetention).toBe(0.98);
+    expect(repo.setTargetRetention(me, subject.id, 0.85)?.targetRetention).toBe(0.85);
+  });
+
+  it("keeps exams out of another actor's reach", () => {
+    const repo = build();
+    const me = actor("me");
+    const them = actor("them");
+    const { subject } = seed(repo, me);
+    const exam = repo.createExam(me, {
+      subjectId: subject.id,
+      name: "Board",
+      date: "2027-03-01",
+    })!;
+    expect(repo.exams(them)).toEqual([]);
+    expect(repo.updateExam(them, exam.id, { name: "Hijacked" })).toBeNull();
+    expect(repo.deleteExam(them, exam.id)).toBe(false);
+    expect(repo.exams(me)[0]!.name).toBe("Board");
+  });
+});

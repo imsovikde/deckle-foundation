@@ -7,7 +7,15 @@
  */
 
 import { z } from "zod";
-import { MINUTES_PER_DAY, STUDY_TECHNIQUES } from "@anneal/domain";
+import {
+  MAX_TARGET_RETENTION,
+  MIN_TARGET_RETENTION,
+  MINUTES_PER_DAY,
+  NODE_KINDS,
+  STUDY_TECHNIQUES,
+} from "@anneal/domain";
+
+const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD");
 
 /* ------------------------------------------------------------------ */
 /* Structure — P2-S-06, the recursive node                             */
@@ -20,8 +28,11 @@ import { MINUTES_PER_DAY, STUDY_TECHNIQUES } from "@anneal/domain";
  * nothing else. No code may branch on it to decide what may contain what —
  * books genuinely disagree about their own shape, and a model that ranks these
  * is wrong for somebody no matter which order it picks.
+ *
+ * The tuple lives in `@anneal/domain` so the board presets and this schema
+ * cannot drift apart; a second copy here would eventually disagree.
  */
-export const nodeKindSchema = z.enum(["book", "unit", "chapter", "section", "topic"]);
+export const nodeKindSchema = z.enum(NODE_KINDS);
 export type NodeKind = z.infer<typeof nodeKindSchema>;
 
 export const createSubjectSchema = z.object({
@@ -39,6 +50,12 @@ export const subjectDtoSchema = z.object({
   colour: z.string().nullable(),
   order: z.number().int(),
   archivedAt: z.string().nullable(),
+  /**
+   * `P2-S-14`. Per-subject, because a language paper and a physics paper do not
+   * deserve the same target and forcing one number on both is how a plan becomes
+   * impossible.
+   */
+  targetRetention: z.number().min(MIN_TARGET_RETENTION).max(MAX_TARGET_RETENTION),
 });
 export type SubjectDto = z.infer<typeof subjectDtoSchema>;
 
@@ -56,6 +73,10 @@ export const createNodeSchema = z.object({
    * derived on read, so history simply re-aggregates.
    */
   planningUnit: z.boolean().default(true),
+  /** Marks or weightage where the board publishes it, else `null` (`P2-S-15`). */
+  marks: z.number().nonnegative().max(1000).nullable().default(null),
+  /** The student's own emphasis where marks are unknown. 0 normal, 1 high. */
+  priority: z.number().int().min(0).max(1).default(0),
 });
 export type CreateNodeInput = z.input<typeof createNodeSchema>;
 
@@ -68,6 +89,10 @@ export const nodeDtoSchema = z.object({
   planningUnit: z.boolean(),
   order: z.number().int(),
   archivedAt: z.string().nullable(),
+  marks: z.number().nullable(),
+  priority: z.number().int(),
+  /** Deck ids linked to this node (`P2-S-16`). Empty is the normal case. */
+  deckIds: z.array(z.string().min(1)).max(50),
 });
 export type NodeDto = z.infer<typeof nodeDtoSchema>;
 
@@ -112,3 +137,82 @@ export const logStudySchema = z.object({
   supersedesId: z.string().optional(),
 });
 export type LogStudyInput = z.infer<typeof logStudySchema>;
+
+/* ------------------------------------------------------------------ */
+/* Exams and goals — P2-S-33 … P2-S-35, P2-S-48 … P2-S-50              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The syllabus an exam actually covers (`P2-S-33`).
+ *
+ * `nodes` is not an optimisation — a pre-board over half the syllabus is the
+ * normal case, and a schema that could only say "this subject has a date" would
+ * make the planner pull the entire syllabus forward for it.
+ */
+export const examScopeSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("all") }),
+  z.object({ kind: z.literal("nodes"), nodeIds: z.array(z.string().min(1)).min(1).max(500) }),
+]);
+
+/**
+ * `P2-S-48`. Stored explicitly, because "am I on track?" needs a track.
+ *
+ * `targetScore` is validated as a plain number and NOTHING consumes it except
+ * effort allocation. `P2-S-50`: storing an aspiration is not a licence to score
+ * against it, and there is no field here — and no endpoint anywhere — that
+ * returns a projected mark.
+ */
+export const examGoalSchema = z.object({
+  targetRetention: z.number().min(MIN_TARGET_RETENTION).max(MAX_TARGET_RETENTION),
+  coverageBy: isoDay.nullable().default(null),
+  targetScore: z.number().nonnegative().max(10_000).nullable().default(null),
+  maxScore: z.number().positive().max(10_000).nullable().default(null),
+});
+
+export const createExamSchema = z.object({
+  subjectId: z.string().min(1),
+  name: z.string().trim().min(1).max(80),
+  date: isoDay,
+  startMinute: z
+    .number()
+    .int()
+    .min(0)
+    .max(MINUTES_PER_DAY - 1)
+    .nullable()
+    .default(null),
+  weight: z.number().positive().max(100).default(1),
+  scope: examScopeSchema.default({ kind: "all" }),
+  goal: examGoalSchema.optional(),
+});
+export type CreateExamInput = z.input<typeof createExamSchema>;
+
+export const examDtoSchema = z.object({
+  id: z.string().min(1),
+  subjectId: z.string(),
+  name: z.string(),
+  date: isoDay,
+  startMinute: z.number().int().nullable(),
+  weight: z.number(),
+  scope: examScopeSchema,
+  goal: examGoalSchema,
+});
+export type ExamDto = z.infer<typeof examDtoSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Board seeding — P2-S-02, P2-S-05                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Apply a board preset.
+ *
+ * Only two ids cross the boundary, and they are validated against the shipped
+ * table on the far side. Nothing about the preset's CONTENT is accepted from the
+ * caller: a client that could post arbitrary subject and chapter trees under the
+ * name of a board is a client that can write anything it likes into someone's
+ * syllabus with one request (`AZ-06`, deny by default).
+ */
+export const seedBoardSchema = z.object({
+  boardId: z.string().min(1).max(64),
+  programmeId: z.string().min(1).max(64),
+});
+export type SeedBoardInput = z.infer<typeof seedBoardSchema>;

@@ -25,3 +25,5 @@ export const DOMAIN_SCHEMA_VERSION = 1 as const;
 
 export * from "./event-log.js";
 export * from "./study.js";
+export * from "./boards.js";
+export * from "./exams.js";

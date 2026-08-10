@@ -730,6 +730,10 @@
   transition-duration: 500ms;
 }
 
+.accent-sunset {
+  accent-color: var(--sunset-orange);
+}
+
 /* ---------------------------------------------------------------- */
 /* Activity grid intensity                                          */
 /* ---------------------------------------------------------------- */

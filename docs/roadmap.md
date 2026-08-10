@@ -317,28 +317,64 @@ with breaks, three separate activity calendars and a charts surface. `PRD:S-01..
 subjects, topics and spaced review; they do **not** describe any of that. The gap is closed by
 `PRD` §7.7.1 (`P2-S-*`, `P2-C-*`) and specified in full in [`P2.md`](./P2.md).
 
-That is more than one slice can hold, so S8 becomes three:
-
-- **S8a — Study structure.** Board presets as data, Subject → Book → Chapter → Topic, exam events
-  with per-chapter syllabus scope. `PRD:P2-S-01..P2-S-05`, `P2-S-33`, `P2-S-35`.
-- **S8b — Sessions and the log.** The 24-hour dial, the numeric and timer paths, breaks,
-  elapsed-vs-focused, the append-only correction path, the three calendars and the day-detail view.
-  `PRD:P2-S-25..P2-S-32`, `P2-S-36..P2-S-40`.
-- **S8c — FSRS and the planner.** FSRS-6 as one pure implementation serving both chapters and
-  cards; exam-anchored target retention; the ranked, reasoned, explainable daily plan; the charts
-  surface. `PRD:P2-S-10..P2-S-24`, `P2-S-41..P2-S-42`. **The most novel logic in the product —
-  review it line by line.**
+That is more than one slice can hold, so S8 becomes three. Each is its own sub-slice below with its
+own `**Rules:**` block, which is what the coverage gate reads.
 
 The card rebuild (`P2-C-*`, `P2.md` §9) is restoration of the adopted reference design and rides
 with S8c, since it shares the FSRS implementation.
 
-> **Known gap in the coverage gate.** `check:roadmap-coverage` matches rule IDs against
-> `[A-Z]{1,3}-[0-9]{1,3}`, which `P2-S-01` does not satisfy — so the `P2-*` rules are invisible to
-> it and are **not** currently enforced by `pnpm verify`. They are governed instead by `P2.md` §11's
-> acceptance list. When S8a starts, either give them a checkable prefix or widen the checker; do not
-> leave them unenforced once they are being built against.
+> **The coverage gap is closed — 2026-08-10.** `check:roadmap-coverage` matched rule IDs against
+> `[A-Z]{1,3}-[0-9]{1,3}`, which `P2-S-01` cannot satisfy, so every `P2-*` rule was invisible to
+> `pnpm verify`: undefined, uncitable, unenforced. The checker now carries a `P2-[SC]-nn` alternation
+> ahead of the general one and its range parser splits on the FINAL hyphen, so `PRD:P2-S-01..P2-S-08`
+> expands the way `PRD:H-01..H-15` always did. The twenty `P2` rules that existed only in `P2.md`
+> were added to `PRD` §7.7.1 at the same time, because a rule the PRD does not define is a rule this
+> gate cannot see. All 64 are now assigned below.
 
-**Status:** not started
+**Status:** superseded by S8a / S8b / S8c
+
+### S8a — Study structure: boards, nodes, exams
+**Outcome:** board presets as **data**, the recursive subject → node tree with a planning-unit flag,
+and exam events carrying a date, a weight, a syllabus scope that may be a subset of nodes, and a
+stored goal.
+**Rules:** `PRD:P2-S-01..P2-S-08` · `PRD:P2-S-33..P2-S-35` · `PRD:P2-S-48..P2-S-50`
+**DRD:** `UI-UX.md` §5.4 · `motion.md` §5.1
+**Depends on:** S8
+**Done when:** seeding *CBSE · Class 12 · Science* produces ordinary editable nodes and half of them
+can be deleted without breaking anything; IB DP's assessed core (TOK/EE/CAS) is expressible in the
+same model; an exam's scope can name a subset of chapters; no countdown uses alarm colour or
+escalating language (`P2-S-35`).
+**Status:** verify green
+
+### S8b — Sessions, the record, and the evidence types
+**Outcome:** week view on all three calendars, past-day correction through the append-only path,
+multi-node sessions by splitting the arc, the remaining optional session fields, and practice tests
+and mistakes as their own evidence types.
+**Rules:** `PRD:P2-S-25..P2-S-32` · `PRD:P2-S-36..P2-S-40` · `PRD:P2-S-51` · `PRD:P2-S-52` ·
+`PRD:P2-S-54`
+**DRD:** `UI-UX.md` §6, §6.1.1 · `design.md` §3.7.1
+**Depends on:** S8a
+**Done when:** every calendar offers year/month/week; a past day is correctable from its own detail
+view and the correction appends rather than mutates; a practice test records which nodes lost marks;
+a mistake is retired by later evidence rather than deleted.
+**Status:** verify green
+
+### S8c — FSRS, the exam-anchored planner, charts, and the card rebuild
+**Outcome:** FSRS-6 as one pure implementation for cards; a **separate** tier-2 retention estimate
+for planning nodes that consumes it and is never labelled FSRS; exam-anchored target retention; the
+ranked, reasoned, explainable daily plan; the charts surface; and the card system restored to the
+adopted reference design. **The most novel logic in the product — review it line by line.**
+**Rules:** `PRD:P2-S-10..P2-S-24` · `PRD:P2-S-41..P2-S-47` · `PRD:P2-S-53` ·
+`PRD:P2-C-01..P2-C-10`
+**DRD:** `data-visualization.md` §3.1, §7 · `UI-UX.md` §5.4 · `motion.md` §5.1
+**Depends on:** S8b
+**Done when:** an uncovered node reports `unknown` and never a low score; a node with linked cards
+reports `measured` while the same node with sessions only reports `estimated`/`assumed` and the
+difference is visible; setting an exam date visibly moves the plan; every plan entry's reason is the
+name of its own highest-contributing score term; no derived value is written to storage; charts
+render with zero `dangerouslySetInnerHTML` and zero CSP violations; a 600-character answer scrolls
+inside the card at 320 px without moving the chrome.
+**Status:** verify green
 
 
 ### S9 — The Activity Grid and the metric registry
@@ -560,9 +596,9 @@ verification. Claude may set the first three. Only Rohit's explicit yes sets `do
 | S5 | Event log and derived engines | verify green |
 | S6 | Habits, end to end | verify green |
 | S7 | Tasks, end to end | not started |
-| S8a | Study structure — boards, subjects, books, chapters, exams | not started |
-| S8b | Study sessions — the dial, breaks, the three calendars | not started |
-| S8c | FSRS, the exam-anchored planner, charts, card rebuild | not started |
+| S8a | Study structure — boards, subjects, books, chapters, exams | verify green |
+| S8b | Study sessions — the dial, breaks, the three calendars | verify green |
+| S8c | FSRS, the exam-anchored planner, charts, card rebuild | verify green |
 | S9 | Activity Grid and metric registry | not started |
 | S10 | Chart builder and Insights | not started |
 | S11 | Trash, restore, purge, deletion | not started |

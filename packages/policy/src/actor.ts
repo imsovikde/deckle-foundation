@@ -79,6 +79,12 @@ export type ResourceType =
   /** A study subject, and the recursive planning nodes under it (`P2-S-06`). */
   | "STUDY_SUBJECT"
   | "STUDY_NODE"
+  /**
+   * A dated exam on a subject, with its scope and its stored goal (`P2-S-33`,
+   * `P2-S-48`). Its own type rather than a field on the subject, because a
+   * subject carries SEVERAL papers and each has its own syllabus.
+   */
+  | "STUDY_EXAM"
   | "EVENT"
   | "FOLDER"
   | "DECK"

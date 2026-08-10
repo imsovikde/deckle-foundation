@@ -19,10 +19,18 @@ const ROADMAP = join(root, "docs", "roadmap.md");
 
 // A definition is a markdown table row whose FIRST cell is nothing but the rule
 // ID, optionally wrapped in ** or `. Inline mentions elsewhere are references.
-// Two shapes: hyphenated rules (H-01, AU-15, S-17a) and the PRD's unhyphenated
-// goal / non-goal scope IDs (G0-G9, NG1-NG11) — NG2 and NG5 carry the two open
-// conflicts, so they are tracked rather than silently excluded.
-const ID = "[A-Z]{1,3}-[0-9]{1,3}[a-z]?|NG[0-9]{1,2}|G[0-9]";
+// Three shapes: the P2 extension rules (P2-S-01, P2-C-10, P2-S-18b), hyphenated
+// rules (H-01, AU-15, S-17a), and the PRD's unhyphenated goal / non-goal scope
+// IDs (G0-G9, NG1-NG11) — NG2 and NG5 carry the two open conflicts, so they are
+// tracked rather than silently excluded.
+//
+// P2 COMES FIRST IN THE ALTERNATION AND MUST STAY THERE. `[A-Z]{1,3}` cannot
+// match `P2` (it contains a digit), so before this prefix existed every
+// `P2-S-*` rule was invisible to this gate: not defined, not citable, and
+// therefore not enforced by `pnpm verify` at all. That gap was recorded in
+// docs/roadmap.md under S8 and is closed here, before anything was built
+// against those rules.
+const ID = "P2-[SC]-[0-9]{1,3}[a-z]?|[A-Z]{1,3}-[0-9]{1,3}[a-z]?|NG[0-9]{1,2}|G[0-9]";
 const DEF_ROW = new RegExp(`^\\|\\s*(?:\\*\\*|\`)*\\s*(${ID})\\s*(?:\\*\\*|\`)*\\s*\\|`);
 // A citation is PRD:H-01, or a compact inclusive range PRD:H-01..H-15 which
 // expands to every DEFINED id sharing that prefix inside the bounds. Ranges keep
@@ -31,8 +39,10 @@ const CITE = new RegExp(`\\b(PRD|TRD):(${ID})(?:\\.\\.(${ID}))?`, "g");
 
 function expand(doc, from, to, defs) {
   if (!to) return [`${doc}:${from}`];
+  // The prefix is everything before the FINAL hyphen, so `P2-S-01` ranges on
+  // `P2-S` exactly as `H-01` ranges on `H`.
   const parse = (s) => {
-    const m = /^([A-Z]{1,3})-([0-9]{1,3})([a-z]?)$/.exec(s);
+    const m = /^(P2-[SC]|[A-Z]{1,3})-([0-9]{1,3})([a-z]?)$/.exec(s);
     return m ? { pre: m[1], n: Number(m[2]) } : null;
   };
   const a = parse(from);

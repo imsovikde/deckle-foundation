@@ -25,6 +25,7 @@ const RESOURCE_TYPES: readonly ResourceType[] = [
   "HABIT_LOG",
   "STUDY_SUBJECT",
   "STUDY_NODE",
+  "STUDY_EXAM",
   "EVENT",
   "FOLDER",
   "DECK",
@@ -81,6 +82,13 @@ const EXPECTED: Record<string, boolean> = {
   "STUDY_NODE:delete": true,
   "STUDY_NODE:aggregate": true,
   "STUDY_NODE:export": true,
+
+  "STUDY_EXAM:read": true,
+  "STUDY_EXAM:create": true,
+  "STUDY_EXAM:update": true, // a goal is editable forever (P2-S-49)
+  "STUDY_EXAM:delete": true,
+  "STUDY_EXAM:aggregate": true,
+  "STUDY_EXAM:export": true,
 
   "EVENT:read": true,
   "EVENT:create": true,

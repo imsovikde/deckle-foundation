@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { activityIntensityPercent, durations, pressScale, springs, stagger } from "@anneal/design";
 import { MINUTES_PER_DAY, focusedMinutes, type StudySession } from "@anneal/domain";
@@ -8,9 +8,10 @@ import { ChromeControls, LogoCorner, SunsetAura } from "./Chrome";
 import { BottomBar } from "./BottomBar";
 import { useAppNav } from "./AppNav";
 import { StudyKnob } from "./StudyKnob";
+import { BoardSheet, ExamCountdownStrip, ExamSheet } from "./StudySyllabus";
+import { Sheet } from "./Sheet";
 import { HoldToDelete } from "./pickers";
 import { Doodle } from "./primitives";
-import { CloseIcon } from "./icons";
 import { useSound } from "./providers";
 import { cn } from "@/lib/utils";
 import { monthGrid, monthsOfYear, MONTH_LABELS, WEEKDAY_LABELS } from "@/lib/schedule";
@@ -71,6 +72,9 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
   const [typed, setTyped] = useState("");
   /** The row that just appeared. Breaks and the rating live there (`P2-S-28`). */
   const [justSaved, setJustSaved] = useState<string | null>(null);
+  const [boardOpen, setBoardOpen] = useState(false);
+  /** The subject whose exams are open, or `null`. `P2-S-33`. */
+  const [examSubject, setExamSubject] = useState<string | null>(null);
 
   const nodes = study.nodes;
 
@@ -169,26 +173,48 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
       </header>
 
       {study.ready && study.subjects.length === 0 ? (
-        <EmptyState onCreate={(name) => study.createSubject(name)} />
+        <EmptyState
+          onCreate={(name) => study.createSubject(name)}
+          onBoard={() => setBoardOpen(true)}
+        />
       ) : (
         <div className="mx-auto mt-6 w-full max-w-2xl px-5">
           {/* What the hours attach to. One tap opens the picker. */}
-          <button
-            type="button"
-            onClick={() => {
-              play("click");
-              setPicking(true);
-            }}
-            className="border-border hover:border-border-strong mx-auto flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 text-sm"
-          >
-            <Doodle slug="note" size={16} />
-            <span className="truncate">
-              {activeSubject?.name ?? "Choose"}
-              {activeNode && activeNode.name !== activeSubject?.name ? (
-                <span className="text-foreground-faint"> · {activeNode.name}</span>
-              ) : null}
-            </span>
-          </button>
+          <div className="flex items-center justify-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                play("click");
+                setPicking(true);
+              }}
+              className="border-border hover:border-border-strong flex min-h-11 min-w-0 items-center gap-2 rounded-full border px-4 text-sm"
+            >
+              <Doodle slug={activeSubject?.icon ?? "note"} size={16} />
+              <span className="truncate">
+                {activeSubject?.name ?? "Choose"}
+                {activeNode && activeNode.name !== activeSubject?.name ? (
+                  <span className="text-foreground-faint"> · {activeNode.name}</span>
+                ) : null}
+              </span>
+            </button>
+            {/*
+             * `P2-S-33` is one tap from the logging surface, not buried in a
+             * settings screen. Setting a date is the single act that turns this
+             * from a log into a plan, and it has to be reachable at the moment
+             * the student is thinking about the subject.
+             */}
+            <button
+              type="button"
+              onClick={() => {
+                play("click");
+                setExamSubject(activeNode?.subjectId ?? study.subjects[0]?.id ?? null);
+              }}
+              aria-label="Exam dates for this subject"
+              className="border-border hover:border-border-strong flex size-11 shrink-0 items-center justify-center rounded-full border"
+            >
+              <Doodle slug="calendar" size={16} />
+            </button>
+          </div>
 
           <div className="mt-5">
             {mode === "dial" && (
@@ -323,6 +349,8 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
             </section>
           )}
 
+          <ExamCountdownStrip study={study} onOpen={(id) => setExamSubject(id)} />
+
           <StudyCalendar activity={study.activity} today={study.today} />
 
           <History sessions={study.sessions} today={study.today} nodeName={study.nodeById} />
@@ -334,10 +362,28 @@ export function StudyView({ basePath = "/app" }: { basePath?: string }) {
         onClose={() => setPicking(false)}
         study={study}
         activeNodeId={activeNodeId}
+        onBoard={() => {
+          setPicking(false);
+          setBoardOpen(true);
+        }}
         onPick={(id) => {
           setNodeId(id);
           setPicking(false);
         }}
+      />
+
+      <BoardSheet
+        open={boardOpen}
+        onClose={() => setBoardOpen(false)}
+        study={study}
+        onSeeded={() => setNodeId(null)}
+      />
+
+      <ExamSheet
+        open={examSubject !== null}
+        onClose={() => setExamSubject(null)}
+        study={study}
+        subject={examSubject ? study.subjectById(examSubject) : undefined}
       />
 
       <BottomBar destinations={destinations} />
@@ -807,7 +853,13 @@ function History({
 }
 
 /** `P2-S-08` — a subject and its first loggable node, from one field. */
-function EmptyState({ onCreate }: { onCreate: (name: string) => void }) {
+function EmptyState({
+  onCreate,
+  onBoard,
+}: {
+  onCreate: (name: string) => void;
+  onBoard: () => void;
+}) {
   const [name, setName] = useState("");
   const { play } = useSound();
   return (
@@ -840,6 +892,22 @@ function EmptyState({ onCreate }: { onCreate: (name: string) => void }) {
           Add
         </button>
       </form>
+      {/*
+       * The board route is offered SECOND and never in the way (`P2-S-01`).
+       * Typing one subject and starting must stay the shortest path; a preset is
+       * a convenience for the student who wants their whole syllabus at once,
+       * not a step everybody has to walk through first.
+       */}
+      <button
+        type="button"
+        onClick={() => {
+          play("click");
+          onBoard();
+        }}
+        className="text-foreground-faint hover:text-foreground mt-4 min-h-11 text-xs"
+      >
+        or start from a board
+      </button>
     </div>
   );
 }
@@ -858,128 +926,176 @@ function NodeSheet({
   study,
   activeNodeId,
   onPick,
+  onBoard,
 }: {
   open: boolean;
   onClose: () => void;
   study: ReturnType<typeof useStudy>;
   activeNodeId: string | null;
   onPick: (id: string) => void;
+  onBoard: () => void;
 }) {
-  const reduce = useReducedMotion() ?? false;
   const { play } = useSound();
   const [adding, setAdding] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [newSubject, setNewSubject] = useState("");
-  const closeRef = useRef<HTMLButtonElement>(null);
+  /** Which subject is open for editing. Picking stays one tap when it is not. */
+  const [editing, setEditing] = useState<string | null>(null);
+  /** Collapsed by default: a seeded board is two hundred rows (`P2-S-05`). */
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    closeRef.current?.focus();
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  const toggle = (id: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[120] flex items-end justify-center sm:items-center"
-        >
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="bg-background/60 absolute inset-0 backdrop-blur-sm"
-          />
-          <motion.div
-            role="dialog"
-            aria-label="Choose what you studied"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            transition={reduce ? { duration: durations.none } : springs.overlay}
-            className="border-border bg-surface relative max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-t-2xl border p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:pb-4"
-          >
-            <div className="mb-3 flex items-center gap-2">
-              <h2 className="font-serif text-xl">What did you study?</h2>
+    <Sheet open={open} onClose={onClose} title="What did you study?">
+      {study.subjects.map((subject) => {
+        const tree = study.treeFor(subject.id);
+        const isOpen = expanded.has(subject.id) || study.subjects.length === 1;
+        const editable = editing === subject.id;
+        return (
+          <section key={subject.id} className="border-border/70 border-b py-2 last:border-b-0">
+            <div className="flex items-center gap-1">
               <button
-                ref={closeRef}
                 type="button"
-                onClick={onClose}
-                aria-label="Close"
-                className="text-foreground-faint hover:text-foreground ml-auto flex size-11 items-center justify-center rounded-full"
+                onClick={() => {
+                  play("click");
+                  toggle(subject.id);
+                }}
+                aria-expanded={isOpen}
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-1 text-left"
               >
-                <CloseIcon size={18} />
+                <Doodle slug={subject.icon} size={15} />
+                <span className="truncate text-sm">{subject.name}</span>
+                <span className="text-foreground-faint shrink-0 text-[11px] tabular-nums">
+                  {tree.filter((n) => n.planningUnit).length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  play("click");
+                  setEditing(editable ? null : subject.id);
+                  setExpanded((prev) => new Set(prev).add(subject.id));
+                }}
+                aria-pressed={editable}
+                aria-label={`Edit ${subject.name}`}
+                className={cn(
+                  "flex size-11 shrink-0 items-center justify-center rounded-full",
+                  editable ? "text-foreground" : "text-foreground-faint hover:text-foreground",
+                )}
+              >
+                <Doodle slug="pencil" size={14} />
               </button>
             </div>
 
-            {study.subjects.map((subject) => (
-              <section key={subject.id} className="mb-4">
-                <p className="text-foreground-faint mb-1 text-[10px] tracking-[0.18em] uppercase">
-                  {subject.name}
-                </p>
-                <ul className="flex flex-col">
-                  {study.treeFor(subject.id).map((node: NodeInTree) => (
-                    <li key={node.id}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          play("click");
-                          onPick(node.id);
-                        }}
-                        aria-current={node.id === activeNodeId ? "true" : undefined}
-                        className={cn(
-                          "flex min-h-11 w-full items-center rounded-lg px-2 text-left text-sm",
-                          node.id === activeNodeId
-                            ? "bg-surface-raised text-foreground"
-                            : "text-foreground-weak hover:text-foreground",
-                          node.depth === 1 && "pl-6",
-                          node.depth === 2 && "pl-10",
-                          node.depth >= 3 && "pl-14",
-                        )}
-                      >
-                        <span className="truncate">{node.name}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-
-                {adding === subject.id ? (
-                  <form
-                    className="mt-1 flex items-center gap-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const trimmed = draft.trim();
-                      if (!trimmed) return;
-                      play("commit");
-                      study.createNode({ subjectId: subject.id, name: trimmed, kind: "chapter" });
-                      setDraft("");
-                    }}
-                  >
-                    <input
-                      autoFocus
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      placeholder="Chapter name"
-                      aria-label={`New chapter in ${subject.name}`}
-                      className="border-border bg-background min-h-11 flex-1 rounded-lg border px-2 text-sm"
-                    />
+            {/*
+             * `grid-template-rows: 0fr -> 1fr`, never `height: auto` — Motion
+             * measures `auto` once and the value goes stale the moment a chapter
+             * is added or removed, which with a two-hundred-row board is the
+             * difference between a list and a clipped list.
+             */}
+            <DisclosureRows open={isOpen}>
+              <ul className="flex flex-col">
+                {tree.map((node: NodeInTree) => (
+                  <li key={node.id} className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => {
-                        setAdding(null);
-                        setDraft("");
+                        play("click");
+                        onPick(node.id);
                       }}
-                      className="text-foreground-faint hover:text-foreground min-h-11 px-2 text-xs"
+                      aria-current={node.id === activeNodeId ? "true" : undefined}
+                      className={cn(
+                        "flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-sm",
+                        node.id === activeNodeId
+                          ? "bg-surface-raised text-foreground"
+                          : "text-foreground-weak hover:text-foreground",
+                        node.depth === 1 && "pl-6",
+                        node.depth === 2 && "pl-10",
+                        node.depth >= 3 && "pl-14",
+                      )}
                     >
-                      done
+                      <span className="truncate">{node.name}</span>
+                      {!node.planningUnit && (
+                        <span className="text-foreground-faint shrink-0 text-[10px]">
+                          {node.kind}
+                        </span>
+                      )}
                     </button>
-                  </form>
-                ) : (
+                    {editable && (
+                      <>
+                        {/*
+                         * `P2-S-07` — the planning unit is a FLAG, movable at any
+                         * time. Moving it rewrites nothing: sessions attach to
+                         * node ids and every figure is derived on read, so the
+                         * same history simply re-aggregates at the new level.
+                         */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            play("click");
+                            study.updateNode(node.id, { planningUnit: !node.planningUnit });
+                          }}
+                          aria-pressed={node.planningUnit}
+                          aria-label={`Plan against ${node.name}`}
+                          className={cn(
+                            "flex size-11 shrink-0 items-center justify-center rounded-full",
+                            node.planningUnit ? "text-foreground" : "text-foreground-faint",
+                          )}
+                        >
+                          <Doodle slug={node.planningUnit ? "tick" : "square"} size={13} />
+                        </button>
+                        <HoldToDelete
+                          onDelete={() => study.archiveNode(node.id)}
+                          label={`Remove ${node.name}`}
+                          hint=""
+                          size={24}
+                        />
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
+
+              {adding === subject.id ? (
+                <form
+                  className="mt-1 flex items-center gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const trimmed = draft.trim();
+                    if (!trimmed) return;
+                    play("commit");
+                    study.createNode({ subjectId: subject.id, name: trimmed, kind: "chapter" });
+                    setDraft("");
+                  }}
+                >
+                  <input
+                    autoFocus
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder="Chapter name"
+                    aria-label={`New chapter in ${subject.name}`}
+                    className="border-border bg-background min-h-11 flex-1 rounded-lg border px-2 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAdding(null);
+                      setDraft("");
+                    }}
+                    className="text-foreground-faint hover:text-foreground min-h-11 px-2 text-xs"
+                  >
+                    done
+                  </button>
+                </form>
+              ) : (
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -990,38 +1106,78 @@ function NodeSheet({
                   >
                     + chapter
                   </button>
-                )}
-              </section>
-            ))}
+                  {editable && (
+                    <span className="ml-auto flex items-center gap-1 pr-1">
+                      <span className="text-foreground-faint text-[11px]">remove subject</span>
+                      <HoldToDelete
+                        onDelete={() => {
+                          study.archiveSubject(subject.id);
+                          setEditing(null);
+                        }}
+                        label={`Remove ${subject.name}`}
+                        hint=""
+                        size={24}
+                      />
+                    </span>
+                  )}
+                </div>
+              )}
+            </DisclosureRows>
+          </section>
+        );
+      })}
 
-            <form
-              className="border-border/70 flex items-center gap-2 border-t pt-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const trimmed = newSubject.trim();
-                if (!trimmed) return;
-                play("commit");
-                study.createSubject(trimmed);
-                setNewSubject("");
-              }}
-            >
-              <input
-                value={newSubject}
-                onChange={(e) => setNewSubject(e.target.value)}
-                placeholder="New subject"
-                aria-label="New subject"
-                className="border-border bg-background min-h-11 flex-1 rounded-lg border px-2 text-sm"
-              />
-              <button
-                type="submit"
-                className="border-border hover:border-border-strong inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 text-xs"
-              >
-                Add
-              </button>
-            </form>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      <form
+        className="border-border/70 mt-3 flex items-center gap-2 border-t pt-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const trimmed = newSubject.trim();
+          if (!trimmed) return;
+          play("commit");
+          study.createSubject(trimmed);
+          setNewSubject("");
+        }}
+      >
+        <input
+          value={newSubject}
+          onChange={(e) => setNewSubject(e.target.value)}
+          placeholder="New subject"
+          aria-label="New subject"
+          className="border-border bg-background min-h-11 flex-1 rounded-lg border px-2 text-sm"
+        />
+        <button
+          type="submit"
+          className="border-border hover:border-border-strong inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 text-xs"
+        >
+          Add
+        </button>
+      </form>
+
+      <button
+        type="button"
+        onClick={() => {
+          play("click");
+          onBoard();
+        }}
+        className="text-foreground-faint hover:text-foreground mt-1 min-h-11 w-full text-left text-xs"
+      >
+        or add a whole board
+      </button>
+    </Sheet>
+  );
+}
+
+/** `grid-template-rows` disclosure. Never `height: auto` — see the note above. */
+function DisclosureRows({ open, children }: { open: boolean; children: React.ReactNode }) {
+  const reduce = useReducedMotion() ?? false;
+  return (
+    <motion.div
+      initial={false}
+      animate={{ gridTemplateRows: open ? "1fr" : "0fr" }}
+      transition={reduce ? { duration: durations.none } : springs.panel}
+      className="grid overflow-hidden"
+    >
+      <div className="min-h-0">{children}</div>
+    </motion.div>
   );
 }

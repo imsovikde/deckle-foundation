@@ -22,15 +22,29 @@
 
 import { authorize, type ActorContext } from "@anneal/policy";
 import {
+  createExamSchema,
   createNodeSchema,
   createSubjectSchema,
+  examDtoSchema,
+  examGoalSchema,
   logStudySchema,
   nodeDtoSchema,
+  seedBoardSchema,
   subjectDtoSchema,
+  type ExamDto,
   type NodeDto,
   type SubjectDto,
 } from "@anneal/contracts";
-import { appendEvent, type LoggedEvent, type StudyPayload } from "@anneal/domain";
+import {
+  DEFAULT_TARGET_RETENTION,
+  appendEvent,
+  clampTargetRetention,
+  defaultGoal,
+  programmeById,
+  seedPlan,
+  type LoggedEvent,
+  type StudyPayload,
+} from "@anneal/domain";
 import type { StorageAdapter } from "./storage.js";
 
 /* ------------------------------------------------------------------ */
@@ -46,6 +60,7 @@ type SubjectRow = {
   order: number;
   archivedAt: string | null;
   createdAt: string;
+  targetRetention?: number;
 };
 
 type NodeRow = {
@@ -59,10 +74,27 @@ type NodeRow = {
   order: number;
   archivedAt: string | null;
   createdAt: string;
+  marks?: number | null;
+  priority?: number;
+  deckIds?: string[];
+};
+
+type ExamRow = {
+  id: string;
+  ownerId: string;
+  subjectId: string;
+  name: string;
+  date: string;
+  startMinute: number | null;
+  weight: number;
+  scope: ExamDto["scope"];
+  goal: ExamDto["goal"];
+  createdAt: string;
 };
 
 const SUBJECTS_KEY = "anneal-study-subjects";
 const NODES_KEY = "anneal-study-nodes";
+const EXAMS_KEY = "anneal-study-exams";
 const EVENTS_KEY = "anneal-events";
 
 const toSubjectDto = (row: SubjectRow): SubjectDto =>
@@ -73,6 +105,9 @@ const toSubjectDto = (row: SubjectRow): SubjectDto =>
     colour: row.colour,
     order: row.order,
     archivedAt: row.archivedAt,
+    // A row written before the field existed reads as the default rather than
+    // failing the DTO parse and vanishing from the picker.
+    targetRetention: row.targetRetention ?? DEFAULT_TARGET_RETENTION,
   });
 
 const toNodeDto = (row: NodeRow): NodeDto =>
@@ -82,11 +117,24 @@ const toNodeDto = (row: NodeRow): NodeDto =>
     parentId: row.parentId,
     name: row.name,
     kind: row.kind,
-    // A row written before the flag existed reads as a planning unit rather
-    // than failing the DTO parse and vanishing from the picker.
     planningUnit: row.planningUnit ?? true,
     order: row.order,
     archivedAt: row.archivedAt,
+    marks: row.marks ?? null,
+    priority: row.priority ?? 0,
+    deckIds: row.deckIds ?? [],
+  });
+
+const toExamDto = (row: ExamRow): ExamDto =>
+  examDtoSchema.parse({
+    id: row.id,
+    subjectId: row.subjectId,
+    name: row.name,
+    date: row.date,
+    startMinute: row.startMinute,
+    weight: row.weight,
+    scope: row.scope,
+    goal: row.goal,
   });
 
 export type StudyRepositoryDeps = {
@@ -106,6 +154,10 @@ export class StudyRepository {
 
   private nodeRows(): NodeRow[] {
     return this.deps.storage.read<NodeRow[]>(NODES_KEY, []);
+  }
+
+  private examRows(): ExamRow[] {
+    return this.deps.storage.read<ExamRow[]>(EXAMS_KEY, []);
   }
 
   private allEvents(): LoggedEvent[] {
@@ -155,6 +207,7 @@ export class StudyRepository {
       order: rows.length,
       archivedAt: null,
       createdAt: now,
+      targetRetention: DEFAULT_TARGET_RETENTION,
     };
     this.deps.storage.write(SUBJECTS_KEY, [...rows, row]);
 
@@ -172,10 +225,118 @@ export class StudyRepository {
         order: 0,
         archivedAt: null,
         createdAt: now,
+        marks: null,
+        priority: 0,
+        deckIds: [],
       },
     ]);
 
     return toSubjectDto(row);
+  }
+
+  /**
+   * `P2-S-14` — the per-subject target retention.
+   *
+   * Clamped to 0.7 … 0.98 in the domain, not here, so the web tier and a future
+   * API cannot disagree about the band. The projected hour cost of a change is
+   * a PURE function the caller shows BEFORE calling this — see `planner.ts`.
+   * Nothing derived is written by this method (`P2-S-47`); it stores an
+   * intention, and every figure that depends on it is recomputed on read.
+   */
+  setTargetRetention(actor: ActorContext, id: string, target: number): SubjectDto | null {
+    const rows = this.subjectRows();
+    const existing = rows.find((r) => r.id === id);
+    const decision = authorize(actor, "update", {
+      type: "STUDY_SUBJECT",
+      id,
+      ...(existing ? { ownerId: existing.ownerId } : {}),
+    });
+    if (!decision.allow || !existing) return null;
+
+    const next: SubjectRow = {
+      ...existing,
+      targetRetention: clampTargetRetention(target),
+      ownerId: existing.ownerId,
+    };
+    this.deps.storage.write(
+      SUBJECTS_KEY,
+      rows.map((r) => (r.id === id ? next : r)),
+    );
+    return toSubjectDto(next);
+  }
+
+  /**
+   * Apply a board preset (`P2-S-02`, `P2-S-05`).
+   *
+   * WHAT MAKES THIS "SEEDS, NEVER CONSTRAINS": every row written below is
+   * byte-identical in shape to one the student typed by hand. No `boardId` is
+   * recorded on the subject, no node is flagged as preset-owned, and nothing
+   * downstream can ask where a node came from — which is what makes it
+   * impossible for any later code to lock, hide, or refuse to delete something
+   * "because the board says so".
+   *
+   * The preset's CONTENT is read from the shipped table, never from the input
+   * (`AZ-06`). Two ids come in; a validated programme comes out or the call
+   * fails closed.
+   */
+  seedBoard(actor: ActorContext, input: unknown): SubjectDto[] {
+    const decision = authorize(actor, "create", { type: "STUDY_SUBJECT" });
+    if (!decision.allow) return [];
+    if (!authorize(actor, "create", { type: "STUDY_NODE" }).allow) return [];
+
+    const parsed = seedBoardSchema.safeParse(input);
+    if (!parsed.success) return [];
+
+    const programme = programmeById(parsed.data.boardId, parsed.data.programmeId);
+    if (!programme) return [];
+
+    const { ownerId } = decision.rowFilter;
+    const now = new Date(this.deps.clock.now()).toISOString();
+    const subjectRows = this.subjectRows();
+    const nodeRows = this.nodeRows();
+
+    const created: SubjectRow[] = [];
+    const newNodes: NodeRow[] = [];
+
+    for (const plan of seedPlan(programme)) {
+      const subject: SubjectRow = {
+        id: this.deps.ids.nextId(),
+        ownerId,
+        name: plan.name,
+        icon: plan.icon,
+        colour: null,
+        order: subjectRows.length + created.length,
+        archivedAt: null,
+        createdAt: now,
+        targetRetention: DEFAULT_TARGET_RETENTION,
+      };
+      created.push(subject);
+
+      // Ids are minted in plan order, so a child's `parentIndex` always points
+      // at a row that already has one.
+      const ids = plan.nodes.map(() => this.deps.ids.nextId());
+      plan.nodes.forEach((n, i) => {
+        newNodes.push({
+          id: ids[i]!,
+          ownerId,
+          subjectId: subject.id,
+          parentId: n.parentIndex === null ? null : (ids[n.parentIndex] ?? null),
+          name: n.name,
+          kind: n.kind,
+          planningUnit: n.planningUnit,
+          order: i,
+          archivedAt: null,
+          createdAt: now,
+          marks: n.marks,
+          priority: 0,
+          deckIds: [],
+        });
+      });
+    }
+
+    this.deps.storage.write(SUBJECTS_KEY, [...subjectRows, ...created]);
+    this.deps.storage.write(NODES_KEY, [...nodeRows, ...newNodes]);
+    return created.map(toSubjectDto);
   }
 
   renameSubject(actor: ActorContext, id: string, name: string): SubjectDto | null {
@@ -229,6 +390,13 @@ export class StudyRepository {
         n.subjectId === id && n.ownerId === existing.ownerId ? { ...n, archivedAt: at } : n,
       ),
     );
+    // The subject's exams go with it. An exam is a plan for a syllabus that is
+    // no longer on screen, and leaving it would keep pulling a hidden subject
+    // into the countdown. The SESSIONS are untouched, as above.
+    this.deps.storage.write(
+      EXAMS_KEY,
+      this.examRows().filter((e) => !(e.subjectId === id && e.ownerId === existing.ownerId)),
+    );
     return true;
   }
 
@@ -280,9 +448,95 @@ export class StudyRepository {
       order: nodes.filter((n) => n.subjectId === subject.id).length,
       archivedAt: null,
       createdAt: new Date(this.deps.clock.now()).toISOString(),
+      marks: parsed.data.marks,
+      priority: parsed.data.priority,
+      deckIds: [],
     };
     this.deps.storage.write(NODES_KEY, [...nodes, row]);
     return toNodeDto(row);
+  }
+
+  /**
+   * The editable planning attributes of a node.
+   *
+   * `planningUnit` is here because `P2-S-07` requires it to be movable at any
+   * time, and moving it REWRITES NOTHING: sessions attach to node ids and every
+   * statistic is derived on read (`P2-S-47`), so history simply re-aggregates at
+   * the new level. `marks` and `priority` feed the planner's `weight` term
+   * (`P2-S-15`).
+   */
+  updateNode(
+    actor: ActorContext,
+    id: string,
+    patch: { planningUnit?: boolean; marks?: number | null; priority?: number },
+  ): NodeDto | null {
+    const rows = this.nodeRows();
+    const existing = rows.find((r) => r.id === id);
+    const decision = authorize(actor, "update", {
+      type: "STUDY_NODE",
+      id,
+      ...(existing ? { ownerId: existing.ownerId } : {}),
+    });
+    if (!decision.allow || !existing) return null;
+
+    const fields = createNodeSchema
+      .pick({ planningUnit: true, marks: true, priority: true })
+      .partial()
+      .safeParse(patch);
+    if (!fields.success) return null;
+
+    // Absent keys are DROPPED rather than spread as `undefined`: under
+    // `exactOptionalPropertyTypes` an explicit `undefined` is a different thing
+    // from "not supplied", and spreading one would blank a field the caller
+    // never mentioned.
+    const { planningUnit, marks, priority } = fields.data;
+    const next: NodeRow = {
+      ...existing,
+      ...(planningUnit !== undefined ? { planningUnit } : {}),
+      ...(marks !== undefined ? { marks } : {}),
+      ...(priority !== undefined ? { priority } : {}),
+      ownerId: existing.ownerId,
+    };
+    this.deps.storage.write(
+      NODES_KEY,
+      rows.map((r) => (r.id === id ? next : r)),
+    );
+    return toNodeDto(next);
+  }
+
+  /**
+   * Link or unlink a deck (`P2-S-16`, `P2-S-17`).
+   *
+   * NON-DESTRUCTIVE IN BOTH DIRECTIONS, and that is structural rather than
+   * remembered: the link is a list of deck ids ON THE NODE, so unlinking edits
+   * this array and cannot reach a card, while archiving a node leaves every deck
+   * exactly where it was. Nothing in the card store points back.
+   */
+  linkDeck(actor: ActorContext, nodeId: string, deckId: string, linked: boolean): NodeDto | null {
+    const rows = this.nodeRows();
+    const existing = rows.find((r) => r.id === nodeId);
+    const decision = authorize(actor, "update", {
+      type: "STUDY_NODE",
+      id: nodeId,
+      ...(existing ? { ownerId: existing.ownerId } : {}),
+    });
+    if (!decision.allow || !existing) return null;
+    if (!authorize(actor, "read", { type: "DECK", id: deckId, ownerId: existing.ownerId }).allow)
+      return null;
+
+    const current = existing.deckIds ?? [];
+    const deckIds = linked
+      ? current.includes(deckId)
+        ? current
+        : [...current, deckId]
+      : current.filter((d) => d !== deckId);
+
+    const next: NodeRow = { ...existing, deckIds, ownerId: existing.ownerId };
+    this.deps.storage.write(
+      NODES_KEY,
+      rows.map((r) => (r.id === nodeId ? next : r)),
+    );
+    return toNodeDto(next);
   }
 
   renameNode(actor: ActorContext, id: string, name: string): NodeDto | null {
@@ -339,6 +593,156 @@ export class StudyRepository {
       ),
     );
     return true;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Exams — P2-S-33 … P2-S-35, P2-S-48 … P2-S-50                      */
+  /* ---------------------------------------------------------------- */
+
+  exams(actor: ActorContext): ExamDto[] {
+    const decision = authorize(actor, "read", { type: "STUDY_EXAM" });
+    if (!decision.allow) return [];
+    const { ownerId } = decision.rowFilter;
+    return this.examRows()
+      .filter((r) => r.ownerId === ownerId)
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+      .map(toExamDto);
+  }
+
+  createExam(actor: ActorContext, input: unknown): ExamDto | null {
+    const decision = authorize(actor, "create", { type: "STUDY_EXAM" });
+    if (!decision.allow) return null;
+
+    const parsed = createExamSchema.safeParse(input);
+    if (!parsed.success) return null;
+    const { ownerId } = decision.rowFilter;
+
+    // `AZ-06` — the subject AND every node named in the scope must belong to
+    // this owner. A scope naming someone else's chapters is a read primitive
+    // dressed as a timetable entry.
+    const subject = this.subjectRows().find((s) => s.id === parsed.data.subjectId);
+    if (!subject || subject.ownerId !== ownerId) return null;
+
+    const scope = this.narrowScope(parsed.data.scope, subject.id, ownerId);
+    if (scope === null) return null;
+
+    const row: ExamRow = {
+      id: this.deps.ids.nextId(),
+      ownerId,
+      subjectId: subject.id,
+      name: parsed.data.name,
+      date: parsed.data.date,
+      startMinute: parsed.data.startMinute,
+      weight: parsed.data.weight,
+      scope,
+      goal: parsed.data.goal ?? defaultGoal(),
+      createdAt: new Date(this.deps.clock.now()).toISOString(),
+    };
+    this.deps.storage.write(EXAMS_KEY, [...this.examRows(), row]);
+    return toExamDto(row);
+  }
+
+  /**
+   * `P2-S-49` — a goal is editable forever, and the edit visibly moves the plan.
+   *
+   * It moves the plan because nothing derived is stored (`P2-S-47`): there is no
+   * cache to invalidate and no snapshot to rewrite, so the next read of the
+   * planner already reflects this. That is the whole reason `P2-S-47` is worth
+   * its cost.
+   */
+  updateExam(
+    actor: ActorContext,
+    id: string,
+    patch: {
+      name?: string;
+      date?: string;
+      startMinute?: number | null;
+      weight?: number;
+      scope?: ExamDto["scope"];
+      goal?: Partial<ExamDto["goal"]>;
+    },
+  ): ExamDto | null {
+    const rows = this.examRows();
+    const existing = rows.find((r) => r.id === id);
+    const decision = authorize(actor, "update", {
+      type: "STUDY_EXAM",
+      id,
+      ...(existing ? { ownerId: existing.ownerId } : {}),
+    });
+    if (!decision.allow || !existing) return null;
+
+    const fields = createExamSchema
+      .pick({ name: true, date: true, startMinute: true, weight: true })
+      .partial()
+      .safeParse(patch);
+    if (!fields.success) return null;
+    // As in `updateNode`: absent keys are dropped, never spread as `undefined`.
+    const supplied = Object.fromEntries(
+      Object.entries(fields.data).filter(([, v]) => v !== undefined),
+    );
+
+    let scope = existing.scope;
+    if (patch.scope !== undefined) {
+      const narrowed = this.narrowScope(patch.scope, existing.subjectId, existing.ownerId);
+      if (narrowed === null) return null;
+      scope = narrowed;
+    }
+
+    let goal = existing.goal;
+    if (patch.goal !== undefined) {
+      const merged = examGoalSchema.safeParse({ ...existing.goal, ...patch.goal });
+      if (!merged.success) return null;
+      goal = merged.data;
+    }
+
+    const next: ExamRow = { ...existing, ...supplied, scope, goal, ownerId: existing.ownerId };
+    this.deps.storage.write(
+      EXAMS_KEY,
+      rows.map((r) => (r.id === id ? next : r)),
+    );
+    return toExamDto(next);
+  }
+
+  deleteExam(actor: ActorContext, id: string): boolean {
+    const rows = this.examRows();
+    const existing = rows.find((r) => r.id === id);
+    const decision = authorize(actor, "delete", {
+      type: "STUDY_EXAM",
+      id,
+      ...(existing ? { ownerId: existing.ownerId } : {}),
+    });
+    if (!decision.allow || !existing) return false;
+    // An exam is an intention, not a record of what happened, so removing it
+    // destroys no history — every session logged against its syllabus is in the
+    // event log and stays there (`P2-S-32`).
+    this.deps.storage.write(
+      EXAMS_KEY,
+      rows.filter((r) => r.id !== id),
+    );
+    return true;
+  }
+
+  /**
+   * Keep a scope to nodes this owner actually has, inside this subject.
+   *
+   * Returns `null` — fail closed — when the caller named a node that is not
+   * theirs, rather than quietly dropping it: silently accepting a scope that
+   * differs from the one submitted would give the student a plan built on a
+   * syllabus they did not describe.
+   */
+  private narrowScope(
+    scope: ExamDto["scope"],
+    subjectId: string,
+    ownerId: string,
+  ): ExamDto["scope"] | null {
+    if (scope.kind === "all") return scope;
+    const mine = new Set(
+      this.nodeRows()
+        .filter((n) => n.ownerId === ownerId && n.subjectId === subjectId)
+        .map((n) => n.id),
+    );
+    if (scope.nodeIds.some((id) => !mine.has(id))) return null;
+    return { kind: "nodes", nodeIds: [...new Set(scope.nodeIds)] };
   }
 
   /* ---------------------------------------------------------------- */

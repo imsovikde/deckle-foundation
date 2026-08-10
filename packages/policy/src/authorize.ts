@@ -86,6 +86,15 @@ const SCOPE_TABLE: Record<string, Scope> = {
   "STUDY_NODE:delete": "study:write",
   "STUDY_NODE:export": "export",
 
+  // Exams answer to `study:*` and never to `habits:*`. A partner granted sight
+  // of someone's habits has not been granted their exam timetable (rule 12).
+  "STUDY_EXAM:read": "study:read",
+  "STUDY_EXAM:aggregate": "study:read",
+  "STUDY_EXAM:create": "study:write",
+  "STUDY_EXAM:update": "study:write",
+  "STUDY_EXAM:delete": "study:write",
+  "STUDY_EXAM:export": "export",
+
   "EVENT:read": "events:read",
   "EVENT:aggregate": "events:read",
   "EVENT:create": "events:write",

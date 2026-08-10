@@ -267,6 +267,11 @@ const structuralUtilities = (): string =>
       "transition-property: background-color, border-color;",
       `transition-duration: ${cssDurations.surface}ms;`,
     ]),
+    // `<input type="range">` paints its own track and thumb from `accent-color`.
+    // A native control is the right control here — keyboard, screen reader and
+    // pointer all work without a line of code — but its tint still has to come
+    // from a token rather than the browser's default blue.
+    block(".accent-sunset", ["accent-color: var(--sunset-orange);"]),
   ].join("\n\n");
 
 const section = (title: string, body: string): string =>

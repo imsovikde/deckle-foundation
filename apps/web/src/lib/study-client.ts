@@ -1,16 +1,26 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import type { CreateNodeInput, LogStudyInput, NodeDto, SubjectDto } from "@anneal/contracts";
+import type {
+  CreateExamInput,
+  CreateNodeInput,
+  ExamDto,
+  LogStudyInput,
+  NodeDto,
+  SeedBoardInput,
+  SubjectDto,
+} from "@anneal/contracts";
 import {
   SNAP_MINUTES,
   focusedByDay,
   focusedMinutes,
   medianSessionMinutes,
+  parentMap,
   sessionsForNode,
   studySessions,
   studyStreak,
   studyTotals,
+  type Exam,
   type LoggedEvent,
   type StudySession,
 } from "@anneal/domain";
@@ -41,6 +51,7 @@ const repository = new StudyRepository({
 
 const SUBJECTS_KEY = "anneal-study-subjects";
 const NODES_KEY = "anneal-study-nodes";
+const EXAMS_KEY = "anneal-study-exams";
 const EVENTS_KEY = "anneal-events";
 const TIMER_KEY = "anneal-study-timer";
 
@@ -59,6 +70,7 @@ const NO_TIMER: StudyTimer | null = null;
 /** Stable empty snapshots — a new `[]` per render restarts React forever. */
 const NO_SUBJECTS: SubjectDto[] = [];
 const NO_NODES: NodeDto[] = [];
+const NO_EXAMS: ExamDto[] = [];
 const NO_EVENTS: LoggedEvent[] = [];
 
 const memoise = <T>(key: () => unknown, compute: () => T, empty: T) => {
@@ -77,16 +89,19 @@ const memoise = <T>(key: () => unknown, compute: () => T, empty: T) => {
 
 const rawSubjects = () => localStorageAdapter.read(SUBJECTS_KEY, NO_SUBJECTS);
 const rawNodes = () => localStorageAdapter.read(NODES_KEY, NO_NODES);
+const rawExams = () => localStorageAdapter.read(EXAMS_KEY, NO_EXAMS);
 const rawEvents = () => localStorageAdapter.read(EVENTS_KEY, NO_EVENTS);
 
 const selectSubjects = memoise(rawSubjects, () => repository.subjects(localActor()), NO_SUBJECTS);
 const selectNodes = memoise(rawNodes, () => repository.nodes(localActor()), NO_NODES);
+const selectExams = memoise(rawExams, () => repository.exams(localActor()), NO_EXAMS);
 const selectEvents = memoise(rawEvents, () => repository.events(localActor()), NO_EVENTS);
 
 const subscribeAll = (onChange: () => void) => {
   const offs = [
     localStorageAdapter.subscribe(SUBJECTS_KEY, onChange),
     localStorageAdapter.subscribe(NODES_KEY, onChange),
+    localStorageAdapter.subscribe(EXAMS_KEY, onChange),
     localStorageAdapter.subscribe(EVENTS_KEY, onChange),
     localStorageAdapter.subscribe(TIMER_KEY, onChange),
   ];
@@ -128,6 +143,7 @@ const flatten = (nodes: readonly NodeDto[], subjectId: string): NodeInTree[] => 
 export type StudyApi = {
   subjects: SubjectDto[];
   nodes: NodeDto[];
+  exams: ExamDto[];
   events: LoggedEvent[];
   today: string;
   ready: boolean;
@@ -136,13 +152,30 @@ export type StudyApi = {
   treeFor: (subjectId: string) => NodeInTree[];
   nodeById: (id: string) => NodeDto | undefined;
   subjectById: (id: string) => SubjectDto | undefined;
+  /** Every node's parent, for exam-scope inheritance (`P2-S-33`). */
+  parents: ReadonlyMap<string, string | null>;
+  /** The exams as the domain wants them — the DTO is already that shape. */
+  examModels: readonly Exam[];
 
   createSubject: (name: string) => SubjectDto | null;
   renameSubject: (id: string, name: string) => void;
   archiveSubject: (id: string) => void;
-  createNode: (input: Omit<CreateNodeInput, "planningUnit">) => NodeDto | null;
+  setTargetRetention: (id: string, target: number) => void;
+  seedBoard: (input: SeedBoardInput) => SubjectDto[];
+  createNode: (
+    input: Omit<CreateNodeInput, "planningUnit" | "marks" | "priority">,
+  ) => NodeDto | null;
   renameNode: (id: string, name: string) => void;
   archiveNode: (id: string) => void;
+  updateNode: (
+    id: string,
+    patch: { planningUnit?: boolean; marks?: number | null; priority?: number },
+  ) => void;
+  linkDeck: (nodeId: string, deckId: string, linked: boolean) => void;
+
+  createExam: (input: CreateExamInput) => ExamDto | null;
+  updateExam: (id: string, patch: Parameters<StudyRepository["updateExam"]>[2]) => void;
+  deleteExam: (id: string) => void;
 
   log: (input: Omit<LogStudyInput, "zone">) => LoggedEvent | null;
   withdraw: (eventId: string) => void;
@@ -170,6 +203,7 @@ export type StudyApi = {
 export function useStudy(): StudyApi {
   const subjects = useSyncExternalStore(subscribeAll, selectSubjects, () => NO_SUBJECTS);
   const nodes = useSyncExternalStore(subscribeAll, selectNodes, () => NO_NODES);
+  const exams = useSyncExternalStore(subscribeAll, selectExams, () => NO_EXAMS);
   const events = useSyncExternalStore(subscribeAll, selectEvents, () => NO_EVENTS);
   const timer = useSyncExternalStore(
     subscribeAll,
@@ -200,6 +234,14 @@ export function useStudy(): StudyApi {
   const treeFor = useCallback((subjectId: string) => flatten(nodes, subjectId), [nodes]);
   const nodeById = useCallback((id: string) => nodes.find((n) => n.id === id), [nodes]);
   const subjectById = useCallback((id: string) => subjects.find((s) => s.id === id), [subjects]);
+  const parents = useMemo(() => parentMap(nodes), [nodes]);
+  /*
+   * `ExamDto` and the domain's `Exam` are the same shape by construction — the
+   * schema was written from the domain type. Widening here rather than mapping
+   * keeps them provably identical: a divergence is a type error, not a silent
+   * drift between two hand-written copies.
+   */
+  const examModels = useMemo<readonly Exam[]>(() => exams, [exams]);
 
   const createSubject = useCallback(
     (name: string) => repository.createSubject(localActor(), { name }),
@@ -211,9 +253,17 @@ export function useStudy(): StudyApi {
   const archiveSubject = useCallback((id: string) => {
     repository.archiveSubject(localActor(), id);
   }, []);
+  const setTargetRetention = useCallback((id: string, target: number) => {
+    repository.setTargetRetention(localActor(), id, target);
+  }, []);
+  const seedBoard = useCallback(
+    (input: SeedBoardInput) => repository.seedBoard(localActor(), input),
+    [],
+  );
 
   const createNode = useCallback(
-    (input: Omit<CreateNodeInput, "planningUnit">) => repository.createNode(localActor(), input),
+    (input: Omit<CreateNodeInput, "planningUnit" | "marks" | "priority">) =>
+      repository.createNode(localActor(), input),
     [],
   );
   const renameNode = useCallback((id: string, name: string) => {
@@ -221,6 +271,29 @@ export function useStudy(): StudyApi {
   }, []);
   const archiveNode = useCallback((id: string) => {
     repository.archiveNode(localActor(), id);
+  }, []);
+  const updateNode = useCallback(
+    (id: string, patch: { planningUnit?: boolean; marks?: number | null; priority?: number }) => {
+      repository.updateNode(localActor(), id, patch);
+    },
+    [],
+  );
+  const linkDeck = useCallback((nodeId: string, deckId: string, linked: boolean) => {
+    repository.linkDeck(localActor(), nodeId, deckId, linked);
+  }, []);
+
+  const createExam = useCallback(
+    (input: CreateExamInput) => repository.createExam(localActor(), input),
+    [],
+  );
+  const updateExam = useCallback(
+    (id: string, patch: Parameters<StudyRepository["updateExam"]>[2]) => {
+      repository.updateExam(localActor(), id, patch);
+    },
+    [],
+  );
+  const deleteExam = useCallback((id: string) => {
+    repository.deleteExam(localActor(), id);
   }, []);
 
   const log = useCallback(
@@ -286,18 +359,28 @@ export function useStudy(): StudyApi {
   return {
     subjects,
     nodes,
+    exams,
     events,
     today,
     ready,
     treeFor,
     nodeById,
     subjectById,
+    parents,
+    examModels,
     createSubject,
     renameSubject,
     archiveSubject,
+    setTargetRetention,
+    seedBoard,
     createNode,
     renameNode,
     archiveNode,
+    updateNode,
+    linkDeck,
+    createExam,
+    updateExam,
+    deleteExam,
     log,
     withdraw,
     timer,

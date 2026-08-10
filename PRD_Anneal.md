@@ -867,8 +867,14 @@ the two differ, this table wins.
 | **P2-S-11** | **Planning nodes carry a separate retention estimate that consumes tier 1 and is never labelled FSRS.** Evidence by descending strength: practice test, linked-card performance, self-rated recall, retrieval session, reading session. Corrects the earlier draft: FSRS parameters are fitted to atomic items and applying them to a chapter is a category error. | Must |
 | **P2-S-12** | A node never studied has **no** state. It is *uncovered*, not "0% retained", and must never render as a low retention score. | Must |
 | **P2-S-13** | Where a subject has an exam date `E`, the scheduler targets **`R(E) ≥ target`**, not `R(today) ≥ 0.9`. Revision is placed so retention lands on the day of the paper. | Must |
+| **P2-S-14** | `target` defaults to **0.9** and is per-subject adjustable within 0.7–0.98. Raising it **must show its projected hour cost before the change commits** — an invisible cost is how a student ends up with an impossible plan. | Must |
 | **P2-S-15** | Chapters are weighted by marks/weightage where known, and by user priority otherwise. | Should |
+| **P2-S-16** | A deck may be **linked to a planning node**. Where it is, the node's retention estimate is informed by its cards' observed retrievability, and a card review may satisfy part of the node's revision requirement. | Should |
+| **P2-S-17** | The deck↔node link is **optional and non-destructive in both directions**: unlinking never deletes cards, deleting a node never deletes its decks. | Must |
 | **P2-S-18** | The Study destination opens on a **ranked daily plan**, each entry carrying its duration and a reason drawn from a closed set. | Must |
+| **P2-S-18b** | The plan proposes the **next best action**, not the oldest due item. `overdue` is one term inside the score, never the sort key. | Must |
+| **P2-S-19** | The plan fits the student's **stated available hours** for the day, defaulting to their trailing median actual hours when nothing is stated. | Must |
+| **P2-S-20** | Each entry carries a suggested **technique**, biased to the two high-utility ones (retrieval practice, spaced revision). Rereading is suggested only for material that is *uncovered*, never as revision. | Should |
 | **P2-S-21** | The plan is a suggestion. Nothing is locked or hidden because it is not on it; dismissing costs one tap. ZF outranks the algorithm. | Must |
 | **P2-S-22** | Every recommendation is explainable in one tap, showing the numbers behind it. | Must |
 | **P2-S-23** | Projections made on thin evidence are shown as a range with a stated confidence, never a single confident number. | Must |
@@ -886,19 +892,32 @@ the two differ, this table wins.
 | **P2-S-54** | The **minimum viable session record is node + duration**. Every other field is optional or inferred. This is the figure ZF-1 is measured against. | Must |
 | **P2-S-25** | The 24-hour dial is the primary session-logging surface: one drag sets start, end and duration together. | Must |
 | **P2-S-26** | The dial is never the only path. Numeric duration entry and a start/stop timer must exist and write identical records (rule 2, accessibility). | Must |
+| **P2-S-27** | The arc snaps to **5 minutes** by default, with fine drag available. Precision beyond that is false precision on a self-reported figure. | Must |
 | **P2-S-28** | Breaks are recorded and subtracted. Records store **elapsed** and **focused** separately; every headline figure is focused unless labelled otherwise. Adding a break happens after the session is saved and can never block the log. | Must |
+| **P2-S-29** | One session, one node by default, with **multi-node sessions supported by splitting the arc** into contiguous segments that each write their own record. Attribution to a node is what makes the planner possible. | Must |
 | **P2-S-30** | The end-of-session recall rating is one tap (Again/Hard/Good/Easy) and is skippable. | Must |
+| **P2-S-31** | Sessions additionally capture, **all optional**: technique, focus rating, distraction count, location, and a free note. | Should |
 | **P2-S-32** | Study sessions are append-only. Edits write `supersedesId`; deletes tombstone. Historical study data is never destroyed or silently rewritten (non-negotiable rule 3). | Must |
 | **P2-S-33** | A subject may carry several exam events (unit test, pre-board, P1/P2/P3), each with a date, a weight and a **syllabus scope** that may be a subset of chapters. | Must |
+| **P2-S-34** | The **nearest exam whose scope contains a node** supplies the `E` used for that node in P2-S-13. Nodes outside a near exam's scope are not pulled forward for it. | Must |
 | **P2-S-35** | Exam countdowns are readouts, not pressure devices. No alarm colour, iconography or escalating language. | Must |
 | **P2-S-36** | Habits, Study and Cards each have **their own** activity calendar. They are never merged into one grid — they measure incomparable quantities. | Must |
+| **P2-S-37** | Each calendar uses the **existing** Activity Grid component and intensity formula (`design.md`; not re-derived). Only the driving metric differs: completions, focused hours, cards reviewed. | Must |
 | **P2-S-38** | Each activity calendar supports year, month and week views. | Must |
 | **P2-S-39** | Tapping a day opens that day's full detail **in place**, on the same page. Past days are editable from that view through the append-only path. | Must |
+| **P2-S-40** | A past day's entries are **editable from the day-detail view**, writing corrections through P2-S-32's append-only path, and a session may be logged onto a past day. | Must |
 | **P2-S-41** | Study has a charts surface: hours per subject over time, coverage vs. time remaining, projected `R(E)` per chapter, focused-vs-elapsed ratio, technique mix, time-of-day distribution. | Must |
 | **P2-S-42** | Charts are built on the Recharts composition beneath `@shadcn/chart` with `ChartStyle` removed — `dangerouslySetInnerHTML` is banned by FE-03 and the injected style element is blocked by the CSP (FE-01) regardless. See `data-visualization.md` §3.1. | Must |
+| **P2-S-43** | Every chart obeys `data-visualization.md`'s statistical-honesty section: no truncated y-axis on a magnitude comparison, no trend line through too few points, and projections carry their interval (P2-S-23). | Must |
 | **P2-C-01** | Card folders nest to arbitrary depth; decks may sit at any level. | Must |
 | **P2-C-02** | Folder and deck creation happens **inline, in the shape of the thing being created** — the form is itself a card wearing the chosen colour and texture. No modal, no separate route. | Must |
+| **P2-C-03** | Folders render as the **fan**: overlapping rotated cards with the focused card raised, spreading on entry. The product's signature surface. | Must |
+| **P2-C-04** | Deck detail: breadcrumb, serif title with icon, `N cards · N due`, an **inline** add-card form collapsing to a single `+ Add a card` line, then the card list with per-card edit and delete. | Must |
+| **P2-C-05** | Review: deck name in letterspaced caps, `N to review`, the card centred, tap to flip, a bottom pill carrying the remaining count, and an `All caught up.` empty state routing back to the deck. | Must |
 | **P2-C-06** | A card with a 600-character answer renders correctly at 320 px: it scrolls within the card and never overflows, clips, or displaces the chrome. | Must |
+| **P2-C-07** | The loading state is the **soft blurred sunset orb**, centred, and nothing else. | Should |
+| **P2-C-08** | Textures animate **wherever they are drawn**. Canvas textures stay `IntersectionObserver`-gated and share the one existing ticker; a second animation loop is a defect. | Must |
+| **P2-C-09** | The texture set is extended in the existing generated idiom — printed, halftoned, hand-worked, procedural — never bitmaps. | Should |
 | **P2-C-10** | Cards use FSRS-6, the same implementation as P2-S-10, with per-user parameter optimisation once history allows. | Must |
 
 ### 7.8 Study data model (logical)
