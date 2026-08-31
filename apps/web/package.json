@@ -34,7 +34,7 @@
     "ts-fsrs": "^5.4.1"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.2",
+    "@opennextjs/cloudflare": "^1.20.4",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.18.0",
     "@types/react": "^19.2.17",
@@ -44,6 +44,6 @@
     "tailwindcss": "^4",
     "typescript": "^5.9.3",
     "vitest": "^4.1.10",
-    "wrangler": "^4.115.0"
+    "wrangler": "^4.127.0"
   }
 }
