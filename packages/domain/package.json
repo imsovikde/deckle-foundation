@@ -24,7 +24,7 @@
   "dependencies": {},
   "devDependencies": {
     "typescript": "^5.9.3",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   },
   "description": "Pure, deterministic business logic. Zero I/O, zero platform APIs."
 }
