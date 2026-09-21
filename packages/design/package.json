@@ -28,7 +28,7 @@
   "dependencies": {},
   "devDependencies": {
     "typescript": "^5.9.3",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   },
   "description": "The single source of truth for every Anneal design value. Zero platform imports; web CSS and the React Native target are both generated from it."
 }
